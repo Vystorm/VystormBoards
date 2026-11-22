@@ -32,7 +32,16 @@ public final class Leaderboards {
     private final Set<String> seeded = new HashSet<>();
     private boolean dirty;
 
-    /** "stat", "placeholder", "objective", "minigames" or "" for an unknown source. */
+    /**
+     * Id of a ranking another plugin declares in Vystorm Core's placeholders: {@code namespace:key} (namespace a letter
+     * followed by letters and digits, key lower-case letters, digits and "-"; any case).
+     */
+    static final java.util.regex.Pattern RANKING_ID = java.util.regex.Pattern.compile("(?i)[a-z][a-z0-9]{0,31}:[a-z0-9-]{1,32}");
+
+    /**
+     * "stat", "placeholder", "objective", "minigames", "ranking" (a ranking of another plugin, {@code namespace:key}) or ""
+     * for an unknown source. The first four prefixes win: a plugin namespace called "stat" is never asked.
+     */
     public static String kind(String source) {
         if (source == null) return "";
         int colon = source.indexOf(':');
@@ -40,7 +49,7 @@ public final class Leaderboards {
         String kind = source.substring(0, colon).toLowerCase(Locale.ROOT);
         return switch (kind) {
             case "stat", "placeholder", "objective", "minigames" -> kind;
-            default -> "";
+            default -> RANKING_ID.matcher(source).matches() ? "ranking" : "";
         };
     }
 
@@ -131,7 +140,9 @@ public final class Leaderboards {
     /**
      * Value as shown on the board: {@code number} (1,234), {@code decimal} (1,234.56), {@code time} (statistic ticks →
      * "3d 4h", "2h 5m", "45m"), {@code seconds} (same from seconds), {@code distance} (centimetres → "1.2 km", "340 m"),
-     * {@code duration} (milliseconds → "1:01.234", from one hour on "1:02:03.456"; course times of Vystorm Minigames).
+     * {@code duration} (milliseconds → "1:01.234", from one hour on "1:02:03.456"; course times of Vystorm Minigames),
+     * {@code duration-ticks} (ticks shown the same way: 20 → "0:01.000"), {@code blocks} (blocks → "850 m", from 1000 on
+     * "1.25 km").
      */
     public static String format(double value, String format) {
         String kind = format == null ? "number" : format.toLowerCase(Locale.ROOT);
@@ -140,6 +151,8 @@ public final class Leaderboards {
             case "time" -> duration((long) (value / 20));
             case "seconds" -> duration((long) value);
             case "duration" -> millis(Math.round(value));
+            case "duration-ticks" -> millis(Math.round(value * 50));
+            case "blocks" -> value >= 1000 ? String.format(Locale.ROOT, "%,.2f km", value / 1000) : String.format(Locale.ROOT, "%,d m", Math.round(value));
             case "distance" -> value >= 100_000 ? String.format(Locale.ROOT, "%,.1f km", value / 100_000) : String.format(Locale.ROOT, "%,d m", (long) (value / 100));
             default -> value == Math.rint(value) ? String.format(Locale.ROOT, "%,d", (long) value) : String.format(Locale.ROOT, "%,.1f", value);
         };

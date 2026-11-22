@@ -108,6 +108,13 @@ public final class BoardsPlugin extends JavaPlugin implements Listener {
     /** minigames:COURSE sources in use: read from Vystorm Minigames on the same timer as the sampled ones. */
     private Set<String> courseSources = new HashSet<>();
     private MinigamesSource minigames = new MinigamesSource(Bukkit::getServicesManager, this::getLogger);
+    /** namespace:key sources in use: rankings of other plugins, read through Vystorm Core's placeholders on the same timer. */
+    private Set<String> rankingSources = new HashSet<>();
+    /** minigames: sources that Vystorm Minigames declares as Core rankings at the last sample (read like namespace:key). */
+    private Set<String> coreCourses = Set.of();
+    private PlaceholderRankings placeholderRankings = new PlaceholderRankings(this::rankingReader, this::getLogger);
+    private RankingReader rankingReader;
+    private boolean rankingReaderChecked;
     private final Set<String> badSources = new HashSet<>();
     /** Poll ids used by click areas on the boards (shown in /boards poll before the first vote). */
     private final Set<String> boardPolls = new java.util.TreeSet<>();
@@ -156,7 +163,10 @@ public final class BoardsPlugin extends JavaPlugin implements Listener {
         guestbooksFile = new File(getDataFolder(), "guestbooks.yml");
         saved = readData(guestbooksFile);
         if (saved != null) guestbooks.load(saved);
-        composer.rankings(this::ranking);
+        composer.rankings(new Composer.Rankings() {
+            @Override public List<Leaderboards.Ranked> ranking(String source, boolean lowest) { return BoardsPlugin.this.ranking(source, lowest); }
+            @Override public Board.Top effective(Board.Top top) { return BoardsPlugin.this.effective(top); }
+        });
         load();
         editor = new BoardEditor(this, core, boardsFile.toPath());
         editor.registerPanel();
@@ -198,7 +208,7 @@ public final class BoardsPlugin extends JavaPlugin implements Listener {
             @Override public Polls polls() { return polls; }
             @Override public Guestbooks guestbooks() { return guestbooks; }
             @Override public java.util.Collection<String> rankingSources() { return rankingTops.keySet(); }
-            @Override public List<Leaderboards.Ranked> ranking(String source) { Board.Top top = rankingTops.get(source); return BoardsPlugin.this.ranking(source, top != null && top.lowest()); }
+            @Override public List<Leaderboards.Ranked> ranking(String source) { return BoardsPlugin.this.ranking(source, lowest(source)); }
             @Override public String format(String source, double value) { return BoardsPlugin.this.format(source, value); }
             @Override public int boards() { return boards.size(); }
         }, key -> lang == null ? key : lang.ref(key));
@@ -304,7 +314,11 @@ public final class BoardsPlugin extends JavaPlugin implements Listener {
         // tests build the plugin without field initialisers: create the Minigames parts here when missing
         if (courseSources == null) courseSources = new HashSet<>();
         if (minigames == null) minigames = new MinigamesSource(Bukkit::getServicesManager, this::getLogger);
+        if (rankingSources == null) rankingSources = new HashSet<>();
+        if (coreCourses == null) coreCourses = Set.of();
+        if (placeholderRankings == null) placeholderRankings = new PlaceholderRankings(this::rankingReader, this::getLogger);
         courseSources.clear();
+        rankingSources.clear();
         boardPolls.clear();
         resolveRenderMode();
         double configuredDistance = getConfig().getDouble("packet-view-distance", 48);
@@ -343,9 +357,10 @@ public final class BoardsPlugin extends JavaPlugin implements Listener {
                     boards.put(name.toLowerCase(Locale.ROOT), runtime);
                     for (Board.Top top : board.tops()) {
                         String kind = Leaderboards.kind(top.source());
-                        if (kind.isEmpty()) { getLogger().warning("Board '" + name + "': unknown ranking source '" + top.source() + "' (use stat:, placeholder:, objective: or minigames:)"); continue; }
+                        if (kind.isEmpty()) { getLogger().warning("Board '" + name + "': unknown ranking source '" + top.source() + "' (use stat:, placeholder:, objective:, minigames: or the namespace:key of another plugin's ranking)"); continue; }
                         rankingTops.putIfAbsent(top.source(), top);
                         if (kind.equals("minigames")) courseSources.add(top.source());
+                        else if (kind.equals("ranking")) rankingSources.add(top.source());
                         else if (!kind.equals("objective")) sampled.add(top.source());
                     }
                     for (Board.Click click : board.clicks) {
@@ -361,7 +376,10 @@ public final class BoardsPlugin extends JavaPlugin implements Listener {
         }
         if (packetMode && packets.count() > 0) tasks.timer(1, 1, packets::tick);
         minigames.retain(courseSources);
-        if (rankingsOn && (!sampled.isEmpty() || !courseSources.isEmpty())) {
+        Set<String> viaCore = new HashSet<>(rankingSources);
+        viaCore.addAll(courseSources);
+        placeholderRankings.retain(viaCore);
+        if (rankingsOn && (!sampled.isEmpty() || !courseSources.isEmpty() || !rankingSources.isEmpty())) {
             int seconds = Math.clamp(getConfig().getInt("leaderboards.sample-seconds", 60), 5, 3600);
             tasks.timer(40, seconds * 20L, this::sample);
             seed();
@@ -550,9 +568,59 @@ public final class BoardsPlugin extends JavaPlugin implements Listener {
         return switch (Leaderboards.kind(source)) {
             case "stat", "placeholder" -> leaderboards.ranking(source, lowest);
             case "objective" -> objective(source, lowest);
-            case "minigames" -> minigames == null ? List.of() : minigames.ranking(source, lowest);
+            case "minigames" -> coreCourses != null && coreCourses.contains(source) && placeholderRankings != null
+                    ? placeholderRankings.ranking(source, lowest)
+                    : minigames == null ? List.of() : minigames.ranking(source, lowest);
+            case "ranking" -> placeholderRankings == null ? List.of() : placeholderRankings.ranking(source, lowest);
             default -> List.of();
         };
+    }
+
+    /**
+     * Rankings of other plugins through Vystorm Core's placeholders, or null on a Core without them (asked once). The
+     * class that names Core's ranking types is first loaded here, after the capability check.
+     */
+    RankingReader rankingReader() {
+        if (rankingReaderChecked) return rankingReader;
+        rankingReaderChecked = true;
+        if (core == null) return null;
+        rankingReader = rankingReader(CoreApi.has("placeholder-rankings"), core::placeholders, getLogger());
+        return rankingReader;
+    }
+
+    /** The reader for {@code coreHasRankings}; null without the capability, or when Core refuses (logged once). */
+    static RankingReader rankingReader(boolean coreHasRankings, java.util.function.Supplier<Vystorm.vystorm_core._advancedMethods.placeholderHandler.PlaceholderInterface> placeholders,
+                                       java.util.logging.Logger log) {
+        if (!coreHasRankings) return null;
+        try { return CoreRankings.of(placeholders.get()); }
+        catch (RuntimeException | LinkageError refused) {
+            if (log != null) log.warning("Rankings of other plugins cannot be read: " + refused);
+            return null;
+        }
+    }
+
+    /** Whether a source is read through Core's placeholder rankings (namespace:key, or a minigames: course Minigames declares). */
+    private boolean viaCore(String source) {
+        String kind = Leaderboards.kind(source);
+        return kind.equals("ranking") || (kind.equals("minigames") && coreCourses != null && coreCourses.contains(source));
+    }
+
+    /** The element with the order and format its ranking describes, where the element set none. */
+    Board.Top effective(Board.Top top) {
+        if (top == null || placeholderRankings == null || !viaCore(top.source())) return top;
+        return placeholderRankings.info(top.source()).map(info -> top.defaults(info.lowest(), info.format())).orElse(top);
+    }
+
+    /** The first top element of a source as drawn (order and format filled in), null if no board shows it. */
+    private Board.Top topOf(String source) { return effective(rankingTops.get(source)); }
+
+    /** Smallest value first for this source: the element's order, the ranking's own, else the kind's default. */
+    private boolean lowest(String source) {
+        Board.Top top = topOf(source);
+        if (top != null) return top.lowest();
+        if (Leaderboards.kind(source).equals("ranking") && placeholderRankings != null)
+            return placeholderRankings.declared(source).map(RankingReader.Info::lowest).orElse(false);
+        return Board.lowestFirst(null, source);
     }
 
     private List<Leaderboards.Ranked> objective(String source, boolean lowest) {
@@ -579,7 +647,15 @@ public final class BoardsPlugin extends JavaPlugin implements Listener {
     private void sample() {
         long now = System.currentTimeMillis();
         if (!sampled.isEmpty()) for (Player player : Bukkit.getOnlinePlayers()) sample(player, now);
-        minigames.sample(courseSources, id -> { Player online = Bukkit.getPlayer(id); return online == null ? null : online.getName(); });
+        java.util.function.Function<UUID, String> onlineName = id -> { Player online = Bukkit.getPlayer(id); return online == null ? null : online.getName(); };
+        // a minigames: course that Vystorm Minigames declares as a Core ranking is read through Core; the rest by reflection
+        coreCourses = courseSources.isEmpty() || !placeholderRankings.available() ? Set.of() : Set.copyOf(placeholderRankings.declaredAmong(courseSources));
+        Set<String> throughCore = new HashSet<>(rankingSources);
+        throughCore.addAll(coreCourses);
+        placeholderRankings.sample(throughCore, onlineName);
+        Set<String> reflective = new HashSet<>(courseSources);
+        reflective.removeAll(coreCourses);
+        minigames.sample(reflective, onlineName);
         scheduleSave();
     }
 
@@ -685,24 +761,41 @@ public final class BoardsPlugin extends JavaPlugin implements Listener {
     boolean playerMenuOn() { return rankingsOn && playerMenuOn && !rankingTops.isEmpty(); }
 
     /** Name of a ranking in chat and menus: the element's label or a readable form of the source. */
-    String label(String source) {
+    String label(String source) { return label(null, source); }
+
+    /** The same for {@code viewer}: a ranking of another plugin without an element label shows its own label in the viewer's language. */
+    String label(CommandSender viewer, String source) {
         Board.Top top = rankingTops.get(source);
-        return top != null && !top.label().isBlank() ? top.label() : Leaderboards.label(source);
+        if (top != null && !top.label().isBlank()) return top.label();
+        if (viaCore(source) && placeholderRankings != null) {
+            var info = placeholderRankings.info(source).or(() -> placeholderRankings.declared(source));
+            if (info.isPresent() && !info.get().label().isBlank()) return text(viewer, info.get().label());
+        }
+        return Leaderboards.label(source);
+    }
+
+    /** A plain text or a language reference of another plugin, for {@code viewer}. */
+    private String text(CommandSender viewer, String textOrRef) {
+        try { return core == null ? textOrRef : core.lang().resolve(viewer, textOrRef); }
+        catch (RuntimeException failure) { return textOrRef; }
     }
 
     /** The places of a player in every ranking in use (label → place), for the player menu and chat. */
     Map<String, Leaderboards.Ranked> places(String player) {
         Map<String, Leaderboards.Ranked> places = new LinkedHashMap<>();
         for (Board.Top top : rankingTops.values()) {
-            Leaderboards.Ranked place = Leaderboards.find(ranking(top.source(), top.lowest()), player);
+            Leaderboards.Ranked place = Leaderboards.find(ranking(top.source(), lowest(top.source())), player);
             if (place != null) places.put(top.source(), place);
         }
         return places;
     }
 
     String format(String source, double value) {
-        Board.Top top = rankingTops.get(source);
-        return Leaderboards.format(value, top == null ? "number" : top.format());
+        Board.Top top = topOf(source);
+        if (top != null) return Leaderboards.format(value, top.format());
+        String format = Leaderboards.kind(source).equals("ranking") && placeholderRankings != null
+                ? placeholderRankings.declared(source).map(RankingReader.Info::format).orElse("number") : "number";
+        return Leaderboards.format(value, format);
     }
 
     /** Sends a player's places in all rankings to {@code viewer} (player menu click). */
@@ -833,7 +926,9 @@ public final class BoardsPlugin extends JavaPlugin implements Listener {
                 signature.append(viewer != null && allowed(viewer, gated.permission()));
                 sign(signature, gated.element(), board, viewer, now);
             }
-            case Board.Top top -> {
+            case Board.Top written -> {
+                Board.Top top = effective(written);
+                signature.append(top.format()).append(top.lowest()).append(';');
                 for (Leaderboards.Ranked row : Composer.rows(ranking(top.source(), top.lowest()), top, viewer == null ? "" : viewer.getName())) {
                     signature.append(row.rank()).append(row.name()).append('=').append(row.value()).append(top.heads() && assets.face(row.name()) != null).append(';');
                 }
@@ -1134,7 +1229,7 @@ public final class BoardsPlugin extends JavaPlugin implements Listener {
                 .sub("remove", s -> gate(s, p, Feature.BOARDS).arg(Arg.word("name").suggests((ctx, prefix) -> new ArrayList<>(p.boards.keySet())))
                         .executes(ctx -> p.remove(ctx.sender(), legacy(ctx, "remove"))))
                 .sub("render", s -> gate(s, p, Feature.BOARDS, Feature.RENDER_INFO).executes(ctx -> p.render(ctx.sender())))
-                .sub("top", s -> gate(s, p, Feature.BOARDS, Feature.RANKINGS).arg(Arg.word("source").optional().suggests((ctx, prefix) -> new ArrayList<>(p.rankingTops.keySet())))
+                .sub("top", s -> gate(s, p, Feature.BOARDS, Feature.RANKINGS).arg(Arg.word("source").optional().suggests((ctx, prefix) -> p.topSuggestions()))
                         .arg(Arg.choice("action", "reset").optional())
                         .arg(Arg.choice("confirm", "confirm").optional())
                         .executes(ctx -> p.top(ctx.sender(), legacy(ctx, "top"))))
@@ -1193,14 +1288,30 @@ public final class BoardsPlugin extends JavaPlugin implements Listener {
         return lang.component(sender, key).clickEvent(ClickEvent.runCommand(command));
     }
 
+    /** Completion of /boards top: the sources on the boards, then the rankings other plugins declare in Core. */
+    List<String> topSuggestions() {
+        java.util.LinkedHashSet<String> out = new java.util.LinkedHashSet<>(rankingTops.keySet());
+        if (placeholderRankings != null) for (RankingReader.Info info : placeholderRankings.declared()) out.add(info.id());
+        return new ArrayList<>(out);
+    }
+
     /** /boards top – rankings in use; /boards top SOURCE [reset] – first places, or forget the stored values. */
     void top(CommandSender sender, String[] args) {
         if (!rankingsOn) { lang.send(sender, "feature-off"); return; }
         if (args.length < 2) {
             lang.send(sender, "top-list-header", "count", rankingTops.size());
             for (Board.Top top : rankingTops.values()) {
-                core.compat().platform().sendMessage(sender, lang.component(sender, "top-list-entry", "name", label(top.source()), "source", top.source(),
-                        "players", ranking(top.source(), top.lowest()).size()).clickEvent(ClickEvent.runCommand("/boards top " + top.source())));
+                core.compat().platform().sendMessage(sender, lang.component(sender, "top-list-entry", "name", label(sender, top.source()), "source", top.source(),
+                        "players", ranking(top.source(), lowest(top.source())).size()).clickEvent(ClickEvent.runCommand("/boards top " + top.source())));
+            }
+            // rankings that other Vystorm plugins declare in Core (0.67.0), whether a board shows them or not
+            List<RankingReader.Info> declared = placeholderRankings == null ? List.of() : placeholderRankings.declared();
+            if (!declared.isEmpty()) {
+                lang.send(sender, "top-registered-header", "count", declared.size());
+                for (RankingReader.Info info : declared) {
+                    core.compat().platform().sendMessage(sender, lang.component(sender, "top-registered-entry", "name", text(sender, info.label()),
+                            "source", info.id(), "plugin", info.plugin()).clickEvent(ClickEvent.runCommand("/boards top " + info.id())));
+                }
             }
             return;
         }
@@ -1210,6 +1321,7 @@ public final class BoardsPlugin extends JavaPlugin implements Listener {
             if (unreadable.contains(leaderboardsFile)) { lang.send(sender, "failed"); return; }
             if (Leaderboards.kind(source).equals("objective")) { lang.send(sender, "top-reset-objective"); return; }
             if (Leaderboards.kind(source).equals("minigames")) { lang.send(sender, "top-reset-minigames"); return; }
+            if (Leaderboards.kind(source).equals("ranking")) { lang.send(sender, "top-reset-ranking"); return; }
             if (args.length < 4 || !args[3].equalsIgnoreCase("confirm")) {
                 core.compat().platform().sendMessage(sender, lang.component(sender, "top-reset-ask", "source", source).append(Component.space())
                         .append(button(sender, "button-confirm", "/boards top " + source + " reset confirm")));
@@ -1222,10 +1334,12 @@ public final class BoardsPlugin extends JavaPlugin implements Listener {
             lang.send(sender, "top-reset", "source", source);
             return;
         }
-        Board.Top top = rankingTops.get(source);
-        boolean lowest = top != null && top.lowest();
+        boolean lowest = lowest(source);
         List<Leaderboards.Ranked> ranking = ranking(source, lowest);
-        lang.send(sender, "top-header", "name", label(source), "source", source, "players", ranking.size());
+        // a ranking of another plugin that no board shows is read at once (this runs on the server thread)
+        if (ranking.isEmpty() && rankingsOn && Leaderboards.kind(source).equals("ranking") && !rankingTops.containsKey(source) && placeholderRankings != null)
+            ranking = placeholderRankings.read(source, lowest, id -> { Player online = Bukkit.getPlayer(id); return online == null ? null : online.getName(); });
+        lang.send(sender, "top-header", "name", label(sender, source), "source", source, "players", ranking.size());
         if (ranking.isEmpty()) lang.send(sender, "top-empty");
         for (Leaderboards.Ranked row : ranking.subList(0, Math.min(10, ranking.size()))) {
             lang.send(sender, "top-entry", "rank", row.rank(), "name", row.name(), "value", format(source, row.value()));

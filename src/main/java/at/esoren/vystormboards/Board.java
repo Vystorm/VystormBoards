@@ -31,9 +31,25 @@ public final class Board {
      * A ranking ({@code source}: stat:…, placeholder:…, objective:…, minigames:…) drawn as {@code rows} lines of rank, face,
      * name and value. {@code lowest} ranks the smallest value first; {@code highlight} marks the viewer and adds their own place
      * below the list when they are not in it (makes the board per player). {@code label} names it in menus and chat.
+     * {@code orderSet} and {@code formatSet} say whether the element wrote {@code order} and {@code format} itself; a ranking
+     * of another plugin (source {@code namespace:key}) otherwise takes them from the ranking's own description.
      */
     public record Top(String source, int x, int y, int w, int rows, int size, int rgb, int valueRgb, boolean heads, boolean medals,
-                      String format, boolean lowest, boolean highlight, String font, String label) implements Element {}
+                      String format, boolean lowest, boolean highlight, String font, String label, boolean orderSet, boolean formatSet) implements Element {
+        /** An element whose order and format count as written (as every top element before 1.21.0). */
+        public Top(String source, int x, int y, int w, int rows, int size, int rgb, int valueRgb, boolean heads, boolean medals,
+                   String format, boolean lowest, boolean highlight, String font, String label) {
+            this(source, x, y, w, rows, size, rgb, valueRgb, heads, medals, format, lowest, highlight, font, label, true, true);
+        }
+
+        /** The same element with the order and format a ranking describes, where the element did not set them. */
+        public Top defaults(boolean rankingLowest, String rankingFormat) {
+            boolean useOrder = !orderSet, useFormat = !formatSet && rankingFormat != null;
+            if (!useOrder && !useFormat) return this;
+            return new Top(source, x, y, w, rows, size, rgb, valueRgb, heads, medals, useFormat ? rankingFormat : format,
+                    useOrder ? rankingLowest : lowest, highlight, font, label, true, true);
+        }
+    }
 
     /**
      * A clickable area; {@code command} runs as the player or the console, {@code message} is sent to the player.
@@ -248,7 +264,8 @@ public final class Board {
                         Math.clamp(e.getInt("size", 16), 6, 128), color(e.getString("color"), 0xFFFFFF), color(e.getString("value-color"), 0xE3B04B),
                         e.getBoolean("heads", true), e.getBoolean("medals", true), e.getString("format", "number"),
                         lowestFirst(e.getString("order"), e.getString("source", "")), e.getBoolean("highlight", false),
-                        e.getString("font", "SansSerif"), e.getString("label", ""));
+                        e.getString("font", "SansSerif"), e.getString("label", ""),
+                        orderWritten(e.getString("order")), e.isSet("format"));
                 default -> {
                     Align align;
                     try { align = Align.valueOf(e.getString("align", "left").toUpperCase(Locale.ROOT)); } catch (IllegalArgumentException wrong) { align = Align.LEFT; }
@@ -267,6 +284,12 @@ public final class Board {
      * {@code order} of a top element: ascending/lowest = smallest value first, descending/highest = largest first.
      * Without (or with an unknown) order, minigames: sources (course times) start with the lowest, all others with the highest.
      */
+    /** Whether {@code order} names a known order; an unknown word counts as not written. */
+    static boolean orderWritten(String order) {
+        String value = order == null ? "" : order.trim().toLowerCase(Locale.ROOT);
+        return List.of("ascending", "lowest", "descending", "highest").contains(value);
+    }
+
     static boolean lowestFirst(String order, String source) {
         String value = order == null ? "" : order.trim().toLowerCase(Locale.ROOT);
         return switch (value) {

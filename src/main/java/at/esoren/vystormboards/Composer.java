@@ -37,6 +37,9 @@ public final class Composer {
     /** Sorted rankings for {@code top} elements (best first); empty when the source is unknown or rankings are off. */
     public interface Rankings {
         List<Leaderboards.Ranked> ranking(String source, boolean lowest);
+
+        /** The element with the order and format its ranking describes where it set none (rankings of other plugins). */
+        default Board.Top effective(Board.Top top) { return top; }
     }
 
     private final Images images;
@@ -149,7 +152,9 @@ public final class Composer {
         return shown;
     }
 
-    private void drawTop(Graphics2D g, Board.Top top, String viewer, int boardWidth) {
+    private void drawTop(Graphics2D g, Board.Top element, String viewer, int boardWidth) {
+        Board.Top effective = rankings.effective(element);
+        Board.Top top = effective == null ? element : effective;
         List<Leaderboards.Ranked> ranking = rankings.ranking(top.source(), top.lowest());
         List<Leaderboards.Ranked> shown = rows(ranking, top, viewer);
         int box = top.w() > 0 ? top.w() : boardWidth - top.x();

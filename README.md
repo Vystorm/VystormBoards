@@ -41,7 +41,7 @@ elements:
   - {type: top, source: "objective:kills", rows: 5, order: highest}
 ```
 
-- **Sources:** `stat:NAME` for any Minecraft statistic (`PLAY_ONE_MINUTE`, `PLAYER_KILLS`, `DEATHS`, `JUMP`, `MINE_BLOCK:DIAMOND_ORE`, `KILL_ENTITY:ZOMBIE` …), `placeholder:%…%` for any PlaceholderAPI number, `objective:NAME` for a scoreboard objective (live), `minigames:COURSE` for the best times of a Vystorm Minigames course.
+- **Sources:** `stat:NAME` for any Minecraft statistic (`PLAY_ONE_MINUTE`, `PLAYER_KILLS`, `DEATHS`, `JUMP`, `MINE_BLOCK:DIAMOND_ORE`, `KILL_ENTITY:ZOMBIE` …), `placeholder:%…%` for any PlaceholderAPI number, `objective:NAME` for a scoreboard objective (live), `minigames:COURSE` for the best times of a Vystorm Minigames course, `NAMESPACE:KEY` for a ranking another Vystorm plugin offers (1.21.0, see below).
 - Statistic and placeholder values are read from online players every `sample-seconds` and when they leave, and kept in `leaderboards.yml`, so the ranking also lists offline players. The first time a statistic ranking is used, the saved statistics of offline players are read once (spread over several ticks), so playtime rankings are complete right away.
 - **Course times from Vystorm Minigames (1.20.0):** `source: "minigames:COURSE"` shows the best times of a jump and run course, fastest first, offline players included. Vystorm Minigames is a coming plugin that is not released yet, so this ranking stays empty until it is. Boards reads them on the same `sample-seconds` timer; Minigames is no dependency, and while it is not installed or knows no such course the ranking stays empty (one line in the console per source). Boards keeps no copy of these times, so `/boards top minigames:COURSE reset` only tells you to reset them in Minigames. Example:
 
@@ -51,8 +51,37 @@ elements:
   - {type: top, source: "minigames:spawn_run", x: 16, y: 48, width: 480, rows: 10, size: 18, format: duration, highlight: true, label: "Spawn run"}
 ```
 
-- **Options:** `rows` (1-50), `size`, `color`, `value-color`, `format` (`number`, `decimal`, `time` for statistic ticks, `seconds`, `distance` for centimetre statistics, `duration` for milliseconds shown as `1:01.234`, from one hour on `1:02:03.456`), `order` (`descending` or `highest`: largest value first, the default; `ascending` or `lowest`: smallest value first, the default for `minigames:` sources), `heads`, `medals`, `font`, `label` (name in chat and menus) and `highlight: true` (the viewer's row is yellow and their own place is added below the list; makes the board per player).
-- `/boards top` lists the rankings on your boards (click one), `/boards top SOURCE` shows the first ten in chat, `/boards top SOURCE reset` forgets the stored values.
+### Rankings from other Vystorm plugins (1.21.0)
+
+Other Vystorm plugins offer rankings through Vystorm Core 0.67.0 or newer. `/boards top` lists the ones on your server with their names (tab completion knows them too), and `/vadmin placeholders rankings` shows them with their placeholders.
+
+| You write | Meaning |
+| --- | --- |
+| `source: "NAMESPACE:KEY"` | The ranking KEY of the plugin with the placeholder namespace NAMESPACE, for example `estates:area`, `paddock:race-records`, `locks:containers`, `gallery:votes` |
+| no `order` | The ranking's own order (best times lowest first, counts highest first) |
+| `order: ascending` / `descending` | Your own order, applied to the best 100 rows the plugin gives |
+| no `format` | The ranking's own format: `number`, `decimal`, `duration` (milliseconds), `duration-ticks` (ticks as a time) or `blocks` (`850 m`, `1.25 km`) |
+| `format: ...` | Any format from the options below |
+| `rows`, `heads`, `medals`, `highlight`, `label`, ... | As for every ranking |
+
+Offline players are included; faces and `highlight: true` come from the players in the ranking. The rows are read every `sample-seconds`, never while a board is drawn. A ranking that no plugin offers (yet), or a Vystorm Core older than 0.67.0, gives the empty "no data" look and one console line per source; a plugin that starts later shows up at the next sample. `stat:`, `placeholder:`, `objective:` and `minigames:` keep their meaning, so a plugin namespace with one of these names is never asked. Boards keeps no copy of these rankings: `/boards top SOURCE reset` only says to change them in their plugin. Two examples, each with a text element above as heading:
+
+```yaml
+elements:
+  - {type: text, text: "<gold>Biggest landowners", x: 16, y: 12, size: 22}
+  - {type: top, source: "estates:area", x: 16, y: 48, width: 480, rows: 10, highlight: true}
+```
+
+```yaml
+elements:
+  - {type: text, text: "<gold>Course record holders", x: 16, y: 12, size: 22}
+  - {type: top, source: "paddock:race-records", x: 16, y: 48, width: 480, rows: 10, size: 18, medals: true}
+```
+
+Any text on a board can also show these values directly through Core's placeholders, for example `%vystorm_estates_top_area_1_name%` or `{paddock:rank_race-records}`.
+
+- **Options:** `rows` (1-50), `size`, `color`, `value-color`, `format` (`number`, `decimal`, `time` for statistic ticks, `seconds`, `distance` for centimetre statistics, `duration` for milliseconds shown as `1:01.234`, from one hour on `1:02:03.456`, `duration-ticks` for ticks shown the same way, `blocks` for a distance in blocks such as `850 m` or `1.25 km`), `order` (`descending` or `highest`: largest value first, the default; `ascending` or `lowest`: smallest value first, the default for `minigames:` sources; rankings of other plugins bring their own), `heads`, `medals`, `font`, `label` (the ranking's name in `/boards top` and the player menu; it is not drawn on the board: put a `text` element above the ranking as its heading, as in the Minigames example) and `highlight: true` (the viewer's row is yellow and their own place is added below the list; makes the board per player).
+- `/boards top` lists the rankings on your boards and the rankings other Vystorm plugins offer (click one), `/boards top SOURCE` shows the first ten in chat, `/boards top SOURCE reset` forgets the stored values.
 - **Player menu**: sneak and right-click a player to see their places in all rankings.
 
 ## Guestbooks (1.14.0)
