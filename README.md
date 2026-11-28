@@ -3,6 +3,7 @@
 **Live billboards for your server.** Hang a board of any size on a wall with one command and fill it with images, styled texts, live placeholders, player faces and buttons. Every player can see their own version: "Hello Steve", their rank, their balance.
 
 - `/boards create <name> <width> <height>` while looking at a wall: invisible glow frames with maps appear, the block you look at is the top-left corner. Up to 16x16 frames.
+- Or from the menu: `/boards` opens **New board** (name, width and height), then **Choose wall** and left-click the wall block for the top-left corner while an outline shows the board's size (with Vystorm Core 0.71.0 or newer; with an older Core the menu hands you a chat button that uses the wall you look at, as the command does). The page editor has a **New board** button too.
 - Content in `boards.yml`: rectangles, images (PNG/JPG from `images/`, fitted and dithered for the map palette), MiniMessage texts in any font and size with alignment and shadow, player heads.
 - Placeholders `{player}` `{world}` `{online}` `{max}` `{time}` `{date}`, countdowns `{countdown:2026-12-24T18:00|Merry Christmas!}` (time left, then the text after `|`), plus every PlaceholderAPI placeholder when installed.
 - Per-player rendering only where needed; content is recomposed only when it actually changes, at most every `refresh-seconds`.
@@ -137,7 +138,7 @@ The optional `clicks[].navigate` key defaults to empty (ordinary click action). 
 
 ## Commands
 
-`/boards create NAME WIDTH HEIGHT`, `/boards info NAME`, `/boards list`, `/boards remove NAME`, `/boards reload`, `/boards top [SOURCE] [reset]`, `/boards poll [ID] [close|open|reset]`, `/boards deadline ID [TIME|clear]`, `/boards render` (render mode and packet counters).
+`/boards` (New board form, or your open page-editor draft), `/boards create NAME WIDTH HEIGHT`, `/boards info NAME`, `/boards list`, `/boards remove NAME`, `/boards reload`, `/boards top [SOURCE] [reset]`, `/boards poll [ID] [close|open|reset]`, `/boards deadline ID [TIME|clear]`, `/boards render` (render mode and packet counters).
 
 ## Permissions
 

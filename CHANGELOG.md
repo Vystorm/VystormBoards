@@ -1,3 +1,10 @@
+## 1.22.0 — 2026-11-27
+
+- New boards can be made from a menu instead of typing `/boards create NAME WIDTH HEIGHT`. `/boards` opens **New board** (when you have no page-editor draft open; with a draft it opens the draft as before): type the name, set the width and height (1 to 16 frames), then click **Choose wall**. The menu closes, you point at the wall and left-click the block that becomes the top-left corner. A particle outline shows where the board's frames will hang, green where it fits and red with the reason where it does not (no solid wall behind, something in front). The board is made with the same checks and the same starter content as the command, and you come back to the form with the result. The page editor has a **New board** button as well.
+- Pointing at the wall needs Vystorm Core 0.71.0 or newer. With an older Core, **Choose wall** closes the menu and puts a **[Create here]** button into the chat: look at the wall block for the top-left corner and click it, which runs the same command on the wall you look at.
+- The menu works as a Vystorm Screen and as a chest menu (Spigot, Paper 1.20.6, screens switched off): in the chest, click the name to type it and left- or right-click width and height to change them.
+- Same permission as the command (`vystormboards.admin`). `/boards create` keeps working as before, also from the console. No new config keys. Still works with Vystorm Core 0.65.0 or newer.
+
 ## 1.21.0 — 2026-11-22
 
 - Boards can show the rankings that other Vystorm plugins offer: write the plugin's ranking id as the source, for example `{type: top, source: "estates:area", rows: 10}` for the biggest landowners of Vystorm Estates or `{type: top, source: "paddock:race-records", rows: 10}` for the record holders of Vystorm Paddock. Faces, medals and `highlight: true` work as in every other ranking, and players who are offline stay in the list. The ranking says itself whether the smallest or the largest value comes first and how its values look (times, distances, numbers); `order` and `format` in the element still win.

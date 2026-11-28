@@ -140,6 +140,7 @@ final class BoardEditor implements Listener {
                     plugin.lang().component(p, "editor.elements", "count", d.elements(i).size())), who -> page(who, at));
         }
         h.set(45, item(p, Material.WRITABLE_BOOK, "add-page"), who -> { if (!d.addPage(-1)) plugin.lang().send(who, "editor.invalid"); pages(who); });
+        h.set(47, item(Material.ITEM_FRAME, plugin.lang().component(p, "new-board.title")), who -> { who.closeInventory(); Bukkit.getScheduler().runTask(plugin, () -> { if (who.isOnline()) plugin.openNewBoard(who); }); });
         h.set(49, item(Material.CLOCK, plugin.lang().component(p, "editor.interval", "seconds", d.interval())), who -> prompt(who, "interval-prompt", Integer.toString(d.interval()), text -> {
             try { d.interval(Integer.parseInt(text.strip())); } catch (RuntimeException invalid) { plugin.lang().send(who, "editor.invalid"); } pages(who);
         }));

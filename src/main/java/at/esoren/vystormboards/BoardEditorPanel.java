@@ -108,6 +108,11 @@ final class BoardEditorPanel implements BoardEditor.PanelView {
                 if (!List.of("pages", "elements").contains(value)) return invalid();
                 tabs.put(id, value.toString());
             }
+            case "new-board" -> {
+                // the draft stays open; /boards edit returns to it
+                action.closeAndThen(plugin::openNewBoard);
+                return Result.ok();
+            }
             case "save", "preview", "discard" -> {
                 action.closeAndThen(next -> editor.handoff(next, view.session(), view.revision(), operation, view.page()));
                 return Result.ok();
@@ -192,7 +197,8 @@ final class BoardEditorPanel implements BoardEditor.PanelView {
                         button(ctx, view, actions, "save", "editor.save", Material.EMERALD).primary()
                                 .confirm(ctx.text("editor.save"), ctx.text("editor.confirm")),
                         button(ctx, view, actions, "discard", "editor.discard", Material.BARRIER).danger()
-                                .confirm(ctx.text("editor.discard"), ctx.text("panel.discard-confirm")));
+                                .confirm(ctx.text("editor.discard"), ctx.text("panel.discard-confirm")),
+                        button(ctx, view, actions, "new-board", "new-board.title", Material.ITEM_FRAME).ghost());
     }
 
     private static Ui.Button button(PanelContext ctx, Overview view, Actions actions, String id, String key, Material icon) {

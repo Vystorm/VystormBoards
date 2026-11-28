@@ -79,6 +79,8 @@ public final class BoardsPlugin extends JavaPlugin implements Listener {
     private Assets assets;
     private Composer composer;
     private BoardEditor editor;
+    /** Menu "New board" (1.22.0); null when Core refused the panel. */
+    private NewBoardPanel newBoard;
     private File boardsFile;
     private NamespacedKey boardKey;
     private final Map<String, BoardRuntime> boards = new LinkedHashMap<>();
@@ -170,6 +172,8 @@ public final class BoardsPlugin extends JavaPlugin implements Listener {
         load();
         editor = new BoardEditor(this, core, boardsFile.toPath());
         editor.registerPanel();
+        try { newBoard = NewBoardPanel.register(this, core); }
+        catch (RuntimeException failure) { getLogger().fine("New board menu unavailable; /boards create still works: " + failure); }
         getServer().getPluginManager().registerEvents(editor, this);
         getServer().getPluginManager().registerEvents(this, this);
         handleSharedEvents(core.priority().stages());
@@ -233,6 +237,7 @@ public final class BoardsPlugin extends JavaPlugin implements Listener {
     @Override
     public void onDisable() {
         if (editor != null) editor.close();
+        if (newBoard != null) { try { newBoard.close(); } catch (RuntimeException ignored) { } newBoard = null; }
         if (tasks != null) tasks.close();
         saveData();
         if (packets != null) packets.clear();
@@ -1195,7 +1200,7 @@ public final class BoardsPlugin extends JavaPlugin implements Listener {
     static CommandSpec commandSpec(BoardsPlugin p) {
         return CommandSpec.command("boards")
                 .permission("vystormboards.admin")
-                .executes(ctx -> { if (ctx.sender() instanceof org.bukkit.entity.Player player && !p.editorOff) p.editor.open(player, null); else p.list(ctx.sender()); })
+                .executes(ctx -> { if (ctx.sender() instanceof org.bukkit.entity.Player player && !p.editorOff) p.menu(player); else p.list(ctx.sender()); })
                 .sub("edit", s -> gate(s, p, Feature.BOARDS, Feature.EDITOR).playerOnly().arg(Arg.word("name").optional().suggests((ctx, prefix) -> new ArrayList<>(p.boards.keySet())))
                         .executes(ctx -> p.edit(ctx.player(), ctx.get("name"))))
                 .sub("create", s -> gate(s, p, Feature.BOARDS)
@@ -1259,6 +1264,17 @@ public final class BoardsPlugin extends JavaPlugin implements Listener {
             out.add(value.toString());
         }
         return out.toArray(String[]::new);
+    }
+
+    /** {@code /boards} in game: the open page-editor draft, else the "New board" form (1.22.0), else the editor's usage line. */
+    void menu(Player player) {
+        if (editor.session(player) != null || newBoard == null || !newBoard.open(player)) editor.open(player, null);
+    }
+
+    /** The "New board" button of the page editor; the usage line of {@code /boards create} when the menu is unavailable. */
+    void openNewBoard(Player player) {
+        if (off(player, Feature.BOARDS)) return;
+        if (newBoard == null || !newBoard.open(player)) lang.send(player, "usage-create");
     }
 
     /** {@code /boards edit [NAME]}: the page editor, unless it is switched off (page-editor.enabled). */
@@ -1452,19 +1468,57 @@ public final class BoardsPlugin extends JavaPlugin implements Listener {
         return "|".repeat(filled) + ".".repeat(10 - filled);
     }
 
+    /** A message for the admin: a language key and its placeholder values ({@code created} when a board was made). */
+    record Outcome(String key, Object... values) {
+        boolean created() { return "created".equals(key); }
+    }
+
+    /** Why no board {@code name} can be made (bad name, taken, unreadable boards.yml); null when the name is free. */
+    private Outcome nameProblem(String name) {
+        if (!name.matches("[a-z0-9_-]{1,32}")) return new Outcome("bad-name");
+        if (boards.containsKey(name)) return new Outcome("exists", "name", name);
+        YamlConfiguration yaml = readBoards();
+        if (yaml == null) return new Outcome("failed");
+        ConfigurationSection savedBoards = yaml.getConfigurationSection("boards");
+        if (savedBoards != null && savedBoards.getKeys(false).stream().anyMatch(name::equalsIgnoreCase)) return new Outcome("exists", "name", name);
+        return null;
+    }
+
+    /** The checks of {@code /boards create} before the wall: switch, name and size (menu "New board"). Null when fine. */
+    Outcome newBoardProblem(String name, int width, int height) {
+        if (!on(Feature.BOARDS)) return new Outcome("feature-off");
+        Outcome bad = nameProblem(name);
+        if (bad != null) return bad;
+        if (width < 1 || height < 1 || width > 16 || height > 16) return new Outcome("bad-size");
+        return null;
+    }
+
+    /** Whether a {@code width} x {@code height} board fits on {@code face} of {@code wall}; null when it does. */
+    Outcome room(Block wall, BlockFace face, int width, int height) { return roomAt(wall, face, width, height); }
+
+    private Outcome roomAt(Block wall, BlockFace face, int width, int height) {
+        if (wall == null || face == null || face.getModY() != 0 || face.getModX() != 0 && face.getModZ() != 0) return new Outcome("look-at-wall");
+        int fx = face.getModX(), fz = face.getModZ();
+        Block first = wall.getRelative(face);
+        // the block you look at is the top-left corner
+        for (int ty = 0; ty < height; ty++) for (int tx = 0; tx < width; tx++) {
+            int[] at = Geometry.tile(first.getX(), first.getY(), first.getZ(), fx, fz, tx, ty);
+            Block spot = wall.getWorld().getBlockAt(at[0], at[1], at[2]);
+            Block behind = spot.getRelative(face.getOppositeFace());
+            if (!spot.isPassable() || !behind.getType().isSolid() || !spot.getWorld().getNearbyEntities(org.bukkit.util.BoundingBox.of(spot).expand(-0.05), e -> e instanceof org.bukkit.entity.Hanging).isEmpty()) {
+                return new Outcome("no-room", "x", Integer.toString(at[0]), "y", Integer.toString(at[1]), "z", Integer.toString(at[2]));
+            }
+        }
+        return null;
+    }
+
     void create(CommandSender sender, String[] args) {
         if (off(sender, Feature.BOARDS)) return;
         Player player = sender instanceof Player p ? p : null;
         if (args.length < 4 || player == null && args.length < 9) { lang.send(sender, player == null ? "usage-create-console" : "usage-create"); return; }
         String name = args[1].toLowerCase(Locale.ROOT);
-        if (!name.matches("[a-z0-9_-]{1,32}")) { lang.send(sender, "bad-name"); return; }
-        if (boards.containsKey(name)) { lang.send(sender, "exists", "name", name); return; }
-        YamlConfiguration yaml = readBoards();
-        if (yaml == null) { lang.send(sender, "failed"); return; }
-        ConfigurationSection savedBoards = yaml.getConfigurationSection("boards");
-        if (savedBoards != null && savedBoards.getKeys(false).stream().anyMatch(name::equalsIgnoreCase)) {
-            lang.send(sender, "exists", "name", name); return;
-        }
+        Outcome bad = nameProblem(name);
+        if (bad != null) { lang.send(sender, bad.key(), bad.values()); return; }
         int width, height;
         try { width = Integer.parseInt(args[2]); height = Integer.parseInt(args[3]); } catch (NumberFormatException wrong) { lang.send(sender, "usage-create"); return; }
         if (width < 1 || height < 1 || width > 16 || height > 16) { lang.send(sender, "bad-size"); return; }
@@ -1482,19 +1536,27 @@ public final class BoardsPlugin extends JavaPlugin implements Listener {
             wall = player.getTargetBlockExact(10);
             face = core.compat().platform().getTargetBlockFace(player, 10);
         }
-        if (wall == null || face == null || face.getModY() != 0 || face.getModX() != 0 && face.getModZ() != 0) { lang.send(sender, "look-at-wall"); return; }
+        Outcome outcome = writeBoard(name, width, height, wall, face, readBoards());
+        lang.send(sender, outcome.key(), outcome.values());
+    }
+
+    /**
+     * Menu "New board" after the wall was picked: every check of {@code /boards create} again (another admin may have
+     * taken the name or hung something there meanwhile), then the same board is written.
+     */
+    Outcome createBoard(String name, int width, int height, Block wall, BlockFace face) {
+        Outcome bad = newBoardProblem(name, width, height);
+        if (bad != null) return bad;
+        return writeBoard(name, width, height, wall, face, readBoards());
+    }
+
+    /** Writes a new board to boards.yml and loads it; the name and size are checked by the caller. */
+    private Outcome writeBoard(String name, int width, int height, Block wall, BlockFace face, YamlConfiguration yaml) {
+        Outcome noRoom = roomAt(wall, face, width, height);
+        if (noRoom != null) return noRoom;
+        if (yaml == null) return new Outcome("failed");
         int fx = face.getModX(), fz = face.getModZ();
         Block first = wall.getRelative(face);
-        // the block you look at is the top-left corner
-        for (int ty = 0; ty < height; ty++) for (int tx = 0; tx < width; tx++) {
-            int[] at = Geometry.tile(first.getX(), first.getY(), first.getZ(), fx, fz, tx, ty);
-            Block spot = wall.getWorld().getBlockAt(at[0], at[1], at[2]);
-            Block behind = spot.getRelative(face.getOppositeFace());
-            if (!spot.isPassable() || !behind.getType().isSolid() || !spot.getWorld().getNearbyEntities(org.bukkit.util.BoundingBox.of(spot).expand(-0.05), e -> e instanceof org.bukkit.entity.Hanging).isEmpty()) {
-                lang.send(sender, "no-room", "x", Integer.toString(at[0]), "y", Integer.toString(at[1]), "z", Integer.toString(at[2]));
-                return;
-            }
-        }
         World world = wall.getWorld();
         List<Integer> maps = new ArrayList<>();
         boolean glow = getConfig().getBoolean("defaults.glow", true);
@@ -1517,9 +1579,9 @@ public final class BoardsPlugin extends JavaPlugin implements Listener {
         yaml.set(base + ".maps", maps);
         yaml.set(base + ".elements", starter(width, height));
         yaml.set(base + ".clicks", List.of());
-        if (!write(boardsFile, yaml)) { lang.send(sender, "failed"); return; }
+        if (!write(boardsFile, yaml)) return new Outcome("failed");
         load();
-        lang.send(sender, "created", "name", name, "size", width + "x" + height);
+        return new Outcome("created", "name", name, "size", width + "x" + height);
     }
 
     /** Starter content for a new board: logo, title, greeting with the viewer's face, online counter. */
