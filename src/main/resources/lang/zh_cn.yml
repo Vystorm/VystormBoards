@@ -338,3 +338,11 @@ new-board:
   chest-change: "左键：+1 · 右键：-1"
   denied: "<red>你不能创建告示板。"
   apply: "确定"
+
+area-flag:
+  click-boards: "展示板交互"
+  click-boards-desc: "禁用后，玩家点击此区域内的展示板方格时，按钮、投票和留言簿均不会响应。"
+  board-frame-protection: "展示板物品展示框保护"
+  board-frame-protection-desc: "禁用后，Boards 将不再阻止玩家在此区域内使用、损坏或打掉展示板的物品展示框。"
+  create-boards: "创建展示板"
+  create-boards-desc: "禁用后，无法将此区域内的墙面方块用作新展示板的左上角。"

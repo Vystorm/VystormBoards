@@ -336,3 +336,11 @@ new-board:
   chest-change: "Clic sinistro: +1 · Clic destro: -1"
   denied: "<red>Non puoi creare bacheche."
   apply: "Applica"
+
+area-flag:
+  click-boards: "Interazioni con i tabelloni"
+  click-boards-desc: "Se questa opzione è negata, i pulsanti, i sondaggi e i libri degli ospiti non rispondono sul riquadro selezionato."
+  board-frame-protection: "Protezione delle cornici"
+  board-frame-protection-desc: "Se questa opzione è negata, Boards consente di usare, danneggiare o rompere le cornici dei tabelloni in questa zona."
+  create-boards: "Creazione di tabelloni"
+  create-boards-desc: "Se questa opzione è negata, non si possono creare tabelloni con l’angolo superiore sinistro su un blocco di parete in questa zona."

@@ -338,3 +338,11 @@ new-board:
   chest-change: "Clic gauche : +1 · Clic droit : -1"
   denied: "<red>Vous ne pouvez pas créer de panneaux."
   apply: "Appliquer"
+
+area-flag:
+  click-boards: "Interactions avec les panneaux"
+  click-boards-desc: "Interdire cette option désactive les boutons, les sondages et les livres d’or sur la case sélectionnée."
+  board-frame-protection: "Protection des cadres"
+  board-frame-protection-desc: "Interdire cette option empêche Boards de bloquer l’utilisation, les dégâts et la destruction des cadres de panneau dans cette zone."
+  create-boards: "Création de panneaux"
+  create-boards-desc: "Interdire cette option empêche de placer de nouveaux panneaux dont le coin supérieur gauche se trouve sur un bloc de mur de cette zone."

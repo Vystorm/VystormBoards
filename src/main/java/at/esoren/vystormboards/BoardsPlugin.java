@@ -30,6 +30,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.OfflinePlayer;
@@ -45,10 +46,12 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.entity.GlowItemFrame;
 import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.hanging.HangingBreakEvent;
+import org.bukkit.event.hanging.HangingBreakByEntityEvent;
 import org.bukkit.event.player.PlayerAnimationEvent;
 import org.bukkit.event.player.PlayerAnimationType;
 import org.bukkit.event.player.PlayerDropItemEvent;
@@ -75,6 +78,9 @@ public final class BoardsPlugin extends JavaPlugin implements Listener {
     /** The Core hub; set first thing in onEnable. */
     private API core;
     private Lang lang;
+    private BoardFlags flags;
+
+    private BoardFlags flags() { return flags == null ? BoardFlags.NONE : flags; }
     private MapColors colors;
     private Assets assets;
     private Composer composer;
@@ -272,7 +278,10 @@ public final class BoardsPlugin extends JavaPlugin implements Listener {
         if (!readConfig() && configLoaded) return;
         configLoaded = true;
         navigation.clear();
-        if (lang != null) lang.reload();
+        if (lang != null) {
+            lang.reload();
+            flags = BoardFlags.load(CoreApi.has("area-flags"), core, this, lang);
+        }
         assets.clear();
         fps = Math.clamp(getConfig().getInt("animation-fps", 4), 1, 10);
         composer.maxFps(fps);
@@ -999,34 +1008,38 @@ public final class BoardsPlugin extends JavaPlugin implements Listener {
     }
 
     /** frame-protection.enabled: board frames cannot be broken, hit, turned or emptied (also while boards.enabled is off). */
-    private boolean protectedFrame(Entity entity) { return on(Feature.FRAME_PROTECTION) && boardFrame(entity); }
+    private boolean protectedFrame(Entity entity, Entity actor) {
+        if (!on(Feature.FRAME_PROTECTION) || !boardFrame(entity)) return false;
+        Player player = actor instanceof Player p ? p : null;
+        if (actor instanceof Projectile shot && shot.getShooter() instanceof Player shooter) player = shooter;
+        return flags().allowed(BoardFlags.Key.FRAME, player, entity.getLocation(), false);
+    }
 
     /** Stage PROTECT, registered in {@link #handleSharedEvents}. */
     public void onBreak(HangingBreakEvent event) {
-        if (protectedFrame(event.getEntity())) event.setCancelled(true);
+        Entity actor = event instanceof HangingBreakByEntityEvent broken ? broken.getRemover() : null;
+        if (protectedFrame(event.getEntity(), actor)) event.setCancelled(true);
     }
 
     /** Stage PROTECT, registered in {@link #handleSharedEvents}: the map stays in the frame and is not turned. */
     public void onFrameUse(PlayerInteractEntityEvent event) {
-        if (protectedFrame(event.getRightClicked())) event.setCancelled(true);
+        if (protectedFrame(event.getRightClicked(), event.getPlayer())) event.setCancelled(true);
     }
 
     /** Stage ACT, registered in {@link #handleSharedEvents} for cancelled clicks too: the right-click on a board. */
     public void onRightClick(PlayerInteractEntityEvent event) {
         if (!boardFrame(event.getRightClicked())) return;
-        if (on(Feature.FRAME_PROTECTION)) event.setCancelled(true);
         if (event.getHand() == org.bukkit.inventory.EquipmentSlot.HAND) click(event.getPlayer(), boardOf(event.getRightClicked()));
     }
 
     /** Stage PROTECT, registered in {@link #handleSharedEvents}: the frame takes no damage. */
     public void onFrameHit(EntityDamageByEntityEvent event) {
-        if (protectedFrame(event.getEntity())) event.setCancelled(true);
+        if (protectedFrame(event.getEntity(), event.getDamager())) event.setCancelled(true);
     }
 
     /** Stage ACT, registered in {@link #handleSharedEvents} for cancelled hits too: the left-click on a board. */
     public void onLeftClick(EntityDamageByEntityEvent event) {
         if (!boardFrame(event.getEntity())) return;
-        if (on(Feature.FRAME_PROTECTION)) event.setCancelled(true);
         if (event.getDamager() instanceof Player player) click(player, boardOf(event.getEntity()));
     }
 
@@ -1100,6 +1113,10 @@ public final class BoardsPlugin extends JavaPlugin implements Listener {
         if (pixel == null) return;
         int index = board.clickAtPage(pixel[0], pixel[1], page(board, player, now), player::hasPermission);
         if (index < 0) return;
+        int[] tile = Geometry.tile(board.x, board.y, board.z, board.facingX, board.facingZ,
+                pixel[0] / Geometry.TILE, pixel[1] / Geometry.TILE);
+        Location clickedTile = new Location(eye.getWorld(), tile[0], tile[1], tile[2]);
+        if (!flags().allowed(BoardFlags.Key.CLICK, player, clickedTile, true)) return;
         Board.Click area = board.clicks.get(index);
         String key = board.name + "#" + index;
         long wait = cooldowns.remaining(player.getUniqueId(), key, now);
@@ -1536,22 +1553,23 @@ public final class BoardsPlugin extends JavaPlugin implements Listener {
             wall = player.getTargetBlockExact(10);
             face = core.compat().platform().getTargetBlockFace(player, 10);
         }
-        Outcome outcome = writeBoard(name, width, height, wall, face, readBoards());
-        lang.send(sender, outcome.key(), outcome.values());
+        Outcome outcome = writeBoard(player, name, width, height, wall, face, readBoards());
+        if (outcome != null) lang.send(sender, outcome.key(), outcome.values());
     }
 
     /**
      * Menu "New board" after the wall was picked: every check of {@code /boards create} again (another admin may have
      * taken the name or hung something there meanwhile), then the same board is written.
      */
-    Outcome createBoard(String name, int width, int height, Block wall, BlockFace face) {
+    Outcome createBoard(Player player, String name, int width, int height, Block wall, BlockFace face) {
         Outcome bad = newBoardProblem(name, width, height);
         if (bad != null) return bad;
-        return writeBoard(name, width, height, wall, face, readBoards());
+        return writeBoard(player, name, width, height, wall, face, readBoards());
     }
 
-    /** Writes a new board to boards.yml and loads it; the name and size are checked by the caller. */
-    private Outcome writeBoard(String name, int width, int height, Block wall, BlockFace face, YamlConfiguration yaml) {
+    /** Returns null on an area denial, for which Core handles player feedback. */
+    private Outcome writeBoard(Player player, String name, int width, int height, Block wall, BlockFace face, YamlConfiguration yaml) {
+        if (wall != null && !flags().allowed(BoardFlags.Key.CREATE, player, wall.getLocation(), true)) return null;
         Outcome noRoom = roomAt(wall, face, width, height);
         if (noRoom != null) return noRoom;
         if (yaml == null) return new Outcome("failed");

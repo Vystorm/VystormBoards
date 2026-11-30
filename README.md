@@ -23,6 +23,16 @@
 - Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2.
 - On older servers, packet rendering uses real item frames and maps when Core's runtime capability probe cannot support client displays. Board content, GIFs, personal pages, clicks, rankings and polls remain available. Ranking sources for materials, entities or statistics absent on that server are skipped and logged; use sources available on that server.
 
+## Area flags
+
+With Vystorm Core 0.74.0 or newer and Vystorm Protect, open **Plugins** in Protect’s area menu to set these flags.
+
+- `click-boards` controls buttons, polls, guestbooks and page navigation at the clicked board tile.
+- `board-frame-protection` controls whether Boards cancels use, damage and break events at a board frame.
+- `create-boards` controls placement from the menu or command at the selected top-left wall block.
+
+The global feature switches still apply. Without area flags, boards behave as before.
+
 ## In-game clock
 
 Use `{world_time}` in a text element to show the viewer's Minecraft world time as `HH:mm` (tick 0 = `06:00`, tick 18000 = `00:00`). It follows sleep, `/time` and a paused daylight cycle, and refreshes with the board's existing refresh interval. `{time}` continues to show the server's real-world clock. No PlaceholderAPI, extra task or world/chunk load is required.

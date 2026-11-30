@@ -3,6 +3,7 @@ package at.esoren.vystormboards;
 import static org.mockito.Mockito.*;
 
 import Vystorm.vystorm_core.API;
+import Vystorm.vystorm_core._advancedMethods.areaHandler.AreaInterface;
 import Vystorm.vystorm_core._advancedMethods.packageHandler.PackageInterface;
 import Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface;
 import Vystorm.vystorm_core._coreMethods.dataStorage.DataStorageInterface;
@@ -17,6 +18,8 @@ final class TestCore {
 
     static API api() {
         API core = mock(API.class);
+        AreaInterface area = mock(AreaInterface.class, RETURNS_DEEP_STUBS);
+        when(core.area()).thenReturn(area);
         GuiInteface gui = mock(GuiInteface.class);
         when(gui.panels()).thenReturn(PanelsInterface.DEFAULT);
         DataStorageInterface data = mock(DataStorageInterface.class);

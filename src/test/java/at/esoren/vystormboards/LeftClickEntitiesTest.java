@@ -2,6 +2,7 @@ package at.esoren.vystormboards;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyDouble;
@@ -18,6 +19,8 @@ import Vystorm.vystorm_core._coreMethods.eventRegulator.EventStage;
 import Vystorm.vystorm_core._coreMethods.eventRegulator.EventStageTesting;
 import Vystorm.vystorm_core.lang.Lang;
 import java.lang.reflect.Field;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -50,6 +53,7 @@ import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockito.ArgumentCaptor;
 import org.mockito.ArgumentMatchers;
 
@@ -122,6 +126,40 @@ class LeftClickEntitiesTest {
     private PlayerAnimationEvent swing() { return stages.fire(new PlayerAnimationEvent(player, PlayerAnimationType.ARM_SWING)); }
 
     private void commandRan(int times) { verify(player, times(times)).performCommand("reward"); }
+
+    @Test
+    void deniedClickChecksTheHitTileAndSkipsTheCommand() throws Exception {
+        BoardFlags flags = mock(BoardFlags.class);
+        set("flags", flags);
+        swing();
+        verify(flags).allowed(BoardFlags.Key.CLICK, player, new Location(world, 0, 0, 0), true);
+        commandRan(0);
+    }
+
+    @Test
+    void deniedProtectionLeavesTheFrameInteractionUncancelled() throws Exception {
+        BoardFlags flags = mock(BoardFlags.class);
+        set("flags", flags);
+        Location location = new Location(world, 4, 6, 8);
+        when(frame.getLocation()).thenReturn(location);
+        assertFalse(stages.fire(new PlayerInteractEntityEvent(player, frame, EquipmentSlot.HAND)).isCancelled());
+        verify(flags).allowed(BoardFlags.Key.FRAME, player, location, false);
+    }
+
+    @Test
+    void deniedCreationStopsBeforeCheckingRoomOrAllocatingMaps(@TempDir Path dir) throws Exception {
+        BoardFlags flags = mock(BoardFlags.class);
+        set("flags", flags);
+        Path file = Files.writeString(dir.resolve("boards.yml"), "boards: {}\n");
+        set("boardsFile", file.toFile());
+        Block wall = mock(Block.class);
+        Location location = new Location(world, 4, 6, 8);
+        when(wall.getLocation()).thenReturn(location);
+        assertNull(boards.createBoard(player, "new", 2, 2, wall, BlockFace.NORTH));
+        verify(flags).allowed(BoardFlags.Key.CREATE, player, location, true);
+        verify(wall, never()).getRelative(BlockFace.NORTH);
+        assertEquals("boards: {}\n", Files.readString(file));
+    }
 
     @Test
     void givenAnItemFrameBoard_whenAPlayerLeftClicksItsClickArea_thenTheActionRunsOnce() {

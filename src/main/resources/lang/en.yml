@@ -338,3 +338,11 @@ new-board:
   chest-change: "Left-click: +1 · Right-click: -1"
   denied: "<red>You may not create boards."
   apply: "Apply"
+
+area-flag:
+  click-boards: "Board interactions"
+  click-boards-desc: "Denying this flag disables board buttons, polls and guestbooks on the clicked tile."
+  board-frame-protection: "Board frame protection"
+  board-frame-protection-desc: "Denying this flag stops Boards from cancelling attempts to use, damage or break board frames here."
+  create-boards: "Board creation"
+  create-boards-desc: "Denying this flag prevents new boards from being placed with their top-left wall block here."

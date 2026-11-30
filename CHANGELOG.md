@@ -1,3 +1,7 @@
+## 1.23.0 (2026-11-29)
+
+- With Vystorm Core 0.74.0 or newer and Vystorm Protect, open **Plugins** in Protect’s area menu to control board clicks (including polls and guestbooks), board frame protection and new board placement. Without these integrations, boards behave as before.
+
 ## 1.22.0 — 2026-11-27
 
 - New boards can be made from a menu instead of typing `/boards create NAME WIDTH HEIGHT`. `/boards` opens **New board** (when you have no page-editor draft open; with a draft it opens the draft as before): type the name, set the width and height (1 to 16 frames), then click **Choose wall**. The menu closes, you point at the wall and left-click the block that becomes the top-left corner. A particle outline shows where the board's frames will hang, green where it fits and red with the reason where it does not (no solid wall behind, something in front). The board is made with the same checks and the same starter content as the command, and you come back to the form with the result. The page editor has a **New board** button as well.

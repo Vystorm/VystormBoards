@@ -71,7 +71,8 @@ final class NewBoardPick {
                     World world = Bukkit.getWorld(face.world());
                     if (world == null) return Result.error(plugin.lang().plain(player, "look-at-wall"));
                     Block wall = world.getBlockAt(face.block().x(), face.block().y(), face.block().z());
-                    BoardsPlugin.Outcome outcome = plugin.createBoard(form.id(), form.width(), form.height(), wall, face.face());
+                    BoardsPlugin.Outcome outcome = plugin.createBoard(player, form.id(), form.width(), form.height(), wall, face.face());
+                    if (outcome == null) return Result.error("");
                     String text = plugin.lang().plain(player, outcome.key(), outcome.values());
                     if (!outcome.created()) return Result.error(text);
                     // the form starts empty again; the size stays for the next board

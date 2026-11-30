@@ -336,3 +336,11 @@ new-board:
   chest-change: "Clique esquerdo: +1 · Clique direito: -1"
   denied: "<red>Você não pode criar quadros."
   apply: "Aplicar"
+
+area-flag:
+  click-boards: "Interações com painéis"
+  click-boards-desc: "Negar esta opção desativa os botões, as enquetes e os livros de visitas na parte do painel que recebeu o clique."
+  board-frame-protection: "Proteção das molduras"
+  board-frame-protection-desc: "Negar esta opção impede que o Boards bloqueie o uso, o dano ou a quebra de molduras de painéis nesta área."
+  create-boards: "Criação de painéis"
+  create-boards-desc: "Negar esta opção impede a criação de painéis cujo canto superior esquerdo fique em um bloco de parede nesta área."

@@ -338,3 +338,11 @@ new-board:
   chest-change: "Linksklick: +1 · Rechtsklick: -1"
   denied: "<red>Du darfst keine Tafeln erstellen."
   apply: "Übernehmen"
+
+area-flag:
+  click-boards: "Tafelinteraktionen"
+  click-boards-desc: "Ist diese Einstellung gesperrt, reagieren Tafelschaltflächen, Abstimmungen und Gästebücher auf der angeklickten Kachel nicht."
+  board-frame-protection: "Schutz der Tafelrahmen"
+  board-frame-protection-desc: "Ist diese Einstellung gesperrt, verhindert Boards hier weder die Benutzung noch die Beschädigung oder Zerstörung von Tafelrahmen."
+  create-boards: "Erstellen von Tafeln"
+  create-boards-desc: "Ist diese Einstellung gesperrt, können hier keine neuen Tafeln mit der linken oberen Ecke an der Wand platziert werden."
