@@ -32,6 +32,7 @@ final class PlaceholderRankings {
     /** Sources that already logged a line; never cleared on reload ("one line per source per server run"). */
     private final Set<String> warned = ConcurrentHashMap.newKeySet();
     private final Map<String, List<Leaderboards.Entry>> rows = new ConcurrentHashMap<>();
+    private final Set<String> failed = ConcurrentHashMap.newKeySet();
     private final Map<String, RankingReader.Info> infos = new ConcurrentHashMap<>();
     private final Map<String, List<Leaderboards.Ranked>> sorted = new ConcurrentHashMap<>();
 
@@ -83,6 +84,7 @@ final class PlaceholderRankings {
         for (String source : new HashSet<>(sources)) {
             List<Leaderboards.Entry> read = List.of();
             RankingReader.Info info = null;
+            failed.remove(key(source));
             if (current == null) {
                 warnOnce(source, "Vystorm Core 0.67.0 or newer is needed for rankings of other plugins");
             } else {
@@ -92,6 +94,7 @@ final class PlaceholderRankings {
                     else read = named(current.top(source, ROWS), onlineName);
                 } catch (RuntimeException | LinkageError failure) {
                     read = List.of();
+                    failed.add(key(source));
                     warnOnce(source, "Vystorm Core could not give it: " + failure);
                 }
             }
@@ -137,6 +140,8 @@ final class PlaceholderRankings {
     }
 
     /** What the declaring plugin says about the ranking, as seen at the last sample; empty when it was not declared. */
+    boolean unavailable(String source) { return failed.contains(key(source)) || !infos.containsKey(key(source)); }
+
     Optional<RankingReader.Info> info(String source) { return Optional.ofNullable(infos.get(key(source))); }
 
     /** Forgets sources no board uses any more (after a reload). */
@@ -145,6 +150,7 @@ final class PlaceholderRankings {
         for (String source : sources) keep.add(key(source));
         rows.keySet().retainAll(keep);
         infos.keySet().retainAll(keep);
+        failed.retainAll(keep);
         sorted.keySet().removeIf(k -> !keep.contains(k.substring(0, k.indexOf('\u0000'))));
     }
 

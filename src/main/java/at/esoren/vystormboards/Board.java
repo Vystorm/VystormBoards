@@ -58,7 +58,14 @@ public final class Board {
      * {@code navigate} (next, previous, auto or a page number) takes precedence over other actions.
      * {@code guestbook} (an id) opens a dialog to write a line into that guestbook.
      */
-    public record Click(int x, int y, int w, int h, String command, boolean console, String message, int page, String permission, int cooldown, String vote, String navigate, String guestbook) {
+    public record Click(int x, int y, int w, int h, String command, boolean console, String message, int page, String permission, int cooldown, String vote, String navigate, String guestbook, String id, String label) {
+        public Click(int x, int y, int w, int h, String command, boolean console, String message, int page, String permission, int cooldown, String vote, String navigate, String guestbook) {
+            this(x, y, w, h, command, console, message, page, permission, cooldown, vote, navigate, guestbook, "", "");
+        }
+        String storageKey(String board) {
+            String identity = id.isBlank() ? List.of(page, x, y, w, h, command, vote, guestbook, navigate).toString() : id;
+            return java.util.UUID.nameUUIDFromBytes((board + "/" + identity).getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
+        }
         public Click(int x, int y, int w, int h, String command, boolean console, String message, int page, String permission, int cooldown, String vote, String navigate) {
             this(x, y, w, h, command, console, message, page, permission, cooldown, vote, navigate, "");
         }
@@ -229,7 +236,7 @@ public final class Board {
         String facing = c.getString("facing", "NORTH").toUpperCase(Locale.ROOT);
         int fx = switch (facing) { case "EAST" -> 1; case "WEST" -> -1; default -> 0; };
         int fz = switch (facing) { case "SOUTH" -> 1; case "NORTH" -> -1; default -> 0; };
-        if (fx == 0 && fz == 0) fz = -1;
+        if (fx == 0 && fz == 0) throw new IllegalArgumentException(name + ".facing: " + facing + " (north, east, south, west)");
         int width = Math.clamp(c.getInt("width", 1), 1, 16), height = Math.clamp(c.getInt("height", 1), 1, 16);
         List<Element> elements = elements(c.getMapList("elements"));
         List<List<Element>> pages = new ArrayList<>();
@@ -240,7 +247,7 @@ public final class Board {
             clicks.add(new Click(e.getInt("x", 0), e.getInt("y", 0), e.getInt("width", 128), e.getInt("height", 128), e.getString("command", ""),
                     "console".equalsIgnoreCase(e.getString("as", "player")), e.getString("message", ""), Math.max(0, e.getInt("page", 0)),
                     e.getString("permission", "").trim(), Math.clamp(e.getInt("cooldown", 0), 0, 86_400), e.getString("vote", "").trim(),
-                    e.getString("navigate", "").trim().toLowerCase(Locale.ROOT), e.getString("guestbook", "").trim().toLowerCase(Locale.ROOT)));
+                    e.getString("navigate", "").trim().toLowerCase(Locale.ROOT), e.getString("guestbook", "").trim().toLowerCase(Locale.ROOT), e.getString("id", ""), e.getString("label", "")));
         }
         return new Board(name, c.getString("world", "world"), c.getInt("x"), c.getInt("y"), c.getInt("z"), fx, fz, width, height,
                 c.getBoolean("glow", true), color(c.getString("background"), 0x252A33), Math.clamp(c.getInt("refresh-seconds", 5), 1, 3600) * 20,
@@ -267,6 +274,7 @@ public final class Board {
                         e.getString("font", "SansSerif"), e.getString("label", ""),
                         orderWritten(e.getString("order")), e.isSet("format"));
                 default -> {
+                    if (!type.equals("text")) throw new IllegalArgumentException("element.type: " + type + " (text, rect, image, head, progress, bar, top, leaderboard)");
                     Align align;
                     try { align = Align.valueOf(e.getString("align", "left").toUpperCase(Locale.ROOT)); } catch (IllegalArgumentException wrong) { align = Align.LEFT; }
                     yield new Text(e.getString("text", ""), ex, ey, e.getInt("width", 0), Math.clamp(e.getInt("size", 16), 6, 256), align,
@@ -301,16 +309,31 @@ public final class Board {
 
     /** Number from a resolved placeholder text ("1,234.5", "42%" …); 0 when there is none. */
     static double number(String text) {
+        return number(text, Locale.US);
+    }
+
+    static double number(String text, Locale locale) {
         if (text == null) return 0;
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("-?[0-9][0-9,]*(\\.[0-9]+)?").matcher(text);
-        if (!m.find()) return 0;
-        try { return Double.parseDouble(m.group().replace(",", "")); } catch (NumberFormatException wrong) { return 0; }
+        var format = java.text.NumberFormat.getNumberInstance(locale);
+        var start = java.util.regex.Pattern.compile("-?\\p{Nd}").matcher(text);
+        if (!start.find()) return 0;
+        Number parsed = format.parse(text, new java.text.ParsePosition(start.start()));
+        return parsed == null ? 0 : parsed.doubleValue();
     }
 
     private static ConfigurationSection section(java.util.Map<?, ?> raw) {
         org.bukkit.configuration.MemoryConfiguration memory = new org.bukkit.configuration.MemoryConfiguration();
         for (var entry : raw.entrySet()) memory.set(String.valueOf(entry.getKey()), entry.getValue());
         return memory;
+    }
+
+    int tileAt(int blockX, int blockY, int blockZ) {
+        int row = y - blockY;
+        if (row < 0 || row >= height) return -1;
+        int dx = blockX - x, dz = blockZ - z;
+        if (dx * facingX + dz * facingZ != 0) return -1;
+        int col = dx * facingZ - dz * facingX;
+        return col >= 0 && col < width ? row * width + col : -1;
     }
 
     public static String facingName(int fx, int fz) {

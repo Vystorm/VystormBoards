@@ -3,7 +3,7 @@
 # Images go into plugins/VystormBoards/images/ (PNG, JPG, GIF first frame).
 #
 # Every feature has an on/off switch below (all on by default). They are listed in Vystorm Core's /vadmin features
-# and apply at once without a restart, except tutorial.enabled. A switched-off feature does nothing, its commands
+# and apply at once without a restart. A switched-off feature does nothing, its commands
 # answer "This feature is switched off on this server." and its placeholders are empty. Saved data (boards.yml,
 # rankings, votes, guestbooks) is always kept and used again when the switch is turned back on.
 
@@ -13,7 +13,7 @@ boards:
   enabled: true
 
 # Board frames cannot be broken, hit, turned or emptied. Off: they are ordinary item frames that anyone allowed to
-# build there can break or take the map from (removing such a frame does not remove the board from boards.yml).
+# build there can break or take the map from. Reloading or loading the chunk restores saved entity walls.
 frame-protection:
   enabled: true
 
@@ -23,6 +23,8 @@ images:
   enabled: true
 # Animated GIFs play. Off: a GIF shows its first frame only.
 animated-images:
+  # For GIFs over 120 frames, sample spans the entire animation.
+  overflow: truncate
   enabled: true
 text:
   # Text elements.
@@ -85,6 +87,7 @@ placeholderapi: true
 
 # Defaults for /boards create
 defaults:
+  # Set template: [] for a blank wall, or supply a reusable list of board elements.
   # Glow item frames show maps at full brightness, also at night and in caves. Off: new boards use normal frames.
   glow: true
   background: "#252a33"
@@ -97,7 +100,7 @@ leaderboards:
   sample-seconds: 60
   # When a stat: ranking is used for the first time, read the saved statistics of offline players once.
   seed-offline-stats: true
-  # Players kept per ranking (the ones not seen the longest are dropped first).
+  # Recent players kept per ranking. The leading 50 scores are also retained.
   max-players: 1000
   # "Rankings" entry in the Vystorm Core player menu (sneak + right-click a player).
   player-menu: true
@@ -113,12 +116,17 @@ polls:
     # A poll closes by itself at its deadline. Off: deadlines are kept but ignored and /boards deadline is switched off.
     enabled: true
 
+# Locale used for numbers returned by text placeholders (rankings and progress bars).
+number-source-locale: en-US
+
 guestbooks:
+  # Additional wait between signatures across different books, in seconds.
+  global-cooldown-seconds: 0
   # Guestbook boards: a click area with "guestbook: ID" opens a dialog where players write one short line (60
   # characters, plain text). Texts show the newest entries with {guestbook:ID:1} (newest), {guestbook:ID:2:name},
   # {guestbook:ID:2:text} and {guestbook:ID:count}. Admins clean up with /boards guestbook ID. Saved in guestbooks.yml.
   enabled: true
-  # Seconds a player waits between two entries (admins do not wait).
+  # Seconds a player waits between two entries in the same book (admins do not wait).
   cooldown-seconds: 60
 
 # Photo slideshow boards: an image element with file "snapshot:gallery" (photos on show in VystormSnapshot's gallery),
@@ -143,9 +151,9 @@ page-navigation:
 
 # Page editor with private preview: /boards edit NAME (and /boards without arguments) for admins.
 page-editor:
-  # Open the editor. Off: open drafts end unsaved, /boards shows the board list; boards are still edited in boards.yml.
+  # Open the editor. When off, open drafts end unsaved. New board stays available through /boards.
   enabled: true
 
-# Tutorial in the Vystorm Core main menu (/vmenu -> Tutorials). Needs a server restart to apply.
+# Tutorial in the Vystorm Core main menu (/vmenu -> Tutorials).
 tutorial:
   enabled: true

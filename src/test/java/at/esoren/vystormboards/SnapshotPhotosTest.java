@@ -28,11 +28,13 @@ class SnapshotPhotosTest {
 
     @Test
     void givenSources_whenSelected_thenNewestFirstWithoutParts() {
-        assertEquals(List.of(9, 7, 3), SnapshotPhotos.select(album(), gallery(), "snapshot:newest", 10));
+        assertEquals(List.of(9, 3), SnapshotPhotos.select(album(), gallery(), "snapshot:newest", 10));
         assertEquals(List.of(9, 3), SnapshotPhotos.select(album(), gallery(), "snapshot:player:alex", 10));
         assertEquals(List.of(9, 3), SnapshotPhotos.select(album(), gallery(), "snapshot:gallery", 10), "unpublished exhibits are left out");
         assertEquals(List.of(9), SnapshotPhotos.select(album(), gallery(), "snapshot:newest", 1));
         assertEquals(List.of(), SnapshotPhotos.select(album(), gallery(), "snapshot:other", 10));
+        assertEquals(List.of(9, 7, 3), SnapshotPhotos.select(album(), gallery(), "snapshot:all:newest", 10));
+        assertEquals(List.of(), SnapshotPhotos.select(album(), null, "snapshot:player:alex", 10));
         assertTrue(SnapshotPhotos.source("Snapshot:gallery"));
         assertFalse(SnapshotPhotos.source("logo.png"));
     }

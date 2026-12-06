@@ -24,6 +24,7 @@ public final class Polls {
     public static final Pattern ID = Pattern.compile("[a-z0-9_-]{1,32}");
 
     private static final class Poll {
+        final Map<UUID, String> failed = new LinkedHashMap<>();
         boolean closed;
         long deadline;
         final Map<UUID, String> votes = new LinkedHashMap<>();
@@ -58,6 +59,16 @@ public final class Polls {
     public String choice(String poll, UUID player) {
         Poll state = polls.get(poll);
         return state == null || player == null ? null : state.votes.get(player);
+    }
+
+    String failedReward(String poll, UUID player) {
+        return polls.containsKey(poll) ? polls.get(poll).failed.get(player) : null;
+    }
+    void failedReward(String poll, UUID player, String key) {
+        var failed = polls.get(poll).failed;
+        if (key == null) failed.remove(player);
+        else failed.put(player, key);
+        dirty = true;
     }
 
     public int count(String poll, String option) {
@@ -101,6 +112,10 @@ public final class Polls {
     /** polls.deadlines.enabled: while off a passed deadline does not close the poll; stored deadlines are kept. */
     private boolean deadlinesOn = true;
 
+    List<String> reopening() {
+        return polls.entrySet().stream().filter(e -> !e.getValue().closed && closed(e.getKey())).map(Map.Entry::getKey).toList();
+    }
+
     void deadlines(boolean on) { deadlinesOn = on; }
 
     boolean deadlinesOn() { return deadlinesOn; }
@@ -132,6 +147,7 @@ public final class Polls {
         if (state == null) return 0;
         int removed = state.votes.size();
         state.votes.clear();
+        state.failed.clear();
         if (removed > 0) dirty = true;
         return removed;
     }
@@ -143,6 +159,10 @@ public final class Polls {
 
     /** Fills the poll placeholders in {@code text}; {@code viewer} may be null (then {vote:...} is empty). */
     public String apply(String text, UUID viewer) {
+        return apply(text, viewer, (poll, option) -> option);
+    }
+
+    String apply(String text, UUID viewer, java.util.function.BiFunction<String, String, String> label) {
         if (!text.toLowerCase(Locale.ROOT).contains("{vote")) return text;
         Matcher m = PLACEHOLDER.matcher(text);
         StringBuilder out = new StringBuilder();
@@ -152,7 +172,7 @@ public final class Polls {
             String value;
             if (m.group(1).equalsIgnoreCase("vote")) {
                 String choice = choice(poll, viewer);
-                value = choice == null ? "-" : choice;
+                value = choice == null ? "-" : label.apply(poll, choice);
             } else if (option == null) {
                 value = Integer.toString(total(poll));
             } else {
@@ -187,6 +207,10 @@ public final class Polls {
                         }
                     }
                 }
+                for (UUID player : poll.votes.keySet()) {
+                    String failed = section.getString("failed-rewards." + player);
+                    if (failed != null) poll.failed.put(player, failed);
+                }
                 polls.put(id, poll);
             }
         }
@@ -205,6 +229,7 @@ public final class Polls {
             Map<String, Object> votes = new LinkedHashMap<>();
             for (var vote : entry.getValue().votes.entrySet()) votes.put(vote.getKey().toString(), vote.getValue());
             yaml.createSection(base + ".votes", votes);
+            entry.getValue().failed.forEach((player, key) -> yaml.set(base + ".failed-rewards." + player, key));
         }
         dirty = false;
         return yaml;

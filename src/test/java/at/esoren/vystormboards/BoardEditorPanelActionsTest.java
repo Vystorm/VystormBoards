@@ -22,6 +22,8 @@ class BoardEditorPanelActionsTest {
 
     private BoardsPlugin plugin() throws Exception {
         BoardsPlugin plugin = mock(BoardsPlugin.class);
+        var owner = mock(org.bukkit.plugin.java.JavaPlugin.class);
+        when(plugin.owner()).thenReturn(owner);
         when(plugin.isEnabled()).thenReturn(true);
         when(plugin.lang()).thenReturn(BoardEditorPanelTest.lang());
         when(plugin.getLogger()).thenReturn(Logger.getAnonymousLogger());
@@ -53,7 +55,7 @@ class BoardEditorPanelActionsTest {
         when(panels.open(player, BoardEditorPanel.NAME)).thenReturn(PanelOpenResult.NATIVE);
         try (var core = mockStatic(CoreApi.class); var factory = mockStatic(Panels.class)) {
             core.when(() -> CoreApi.has(CoreApi.Capability.PANELS)).thenReturn(true);
-            factory.when(() -> Panels.of(plugin)).thenReturn(panels);
+            factory.when(() -> Panels.of(plugin.owner())).thenReturn(panels);
             editor.registerPanel();
             var spec = ArgumentCaptor.forClass(PanelSpec.class);
             verify(panels).register(eq(BoardEditorPanel.NAME), spec.capture());
@@ -72,7 +74,7 @@ class BoardEditorPanelActionsTest {
         BoardsPlugin plugin = plugin(); BoardEditor editor = editor(plugin);
         try (var core = mockStatic(CoreApi.class); var factory = mockStatic(Panels.class)) {
             core.when(() -> CoreApi.has(CoreApi.Capability.PANELS)).thenReturn(true);
-            factory.when(() -> Panels.of(plugin)).thenThrow(new IllegalStateException("disabled"));
+            factory.when(() -> Panels.of(plugin.owner())).thenThrow(new IllegalStateException("disabled"));
             assertDoesNotThrow(editor::registerPanel);
             assertNull(panel(editor));
         }
@@ -84,7 +86,7 @@ class BoardEditorPanelActionsTest {
         when(panels.open(player, BoardEditorPanel.NAME)).thenReturn(PanelOpenResult.NATIVE);
         try (var core = mockStatic(CoreApi.class); var factory = mockStatic(Panels.class)) {
             core.when(() -> CoreApi.has(CoreApi.Capability.PANELS)).thenReturn(true);
-            factory.when(() -> Panels.of(plugin)).thenReturn(panels);
+            factory.when(() -> Panels.of(plugin.owner())).thenReturn(panels);
             editor.registerPanel(); editor.open(player, "demo");
             BoardEditorPanel panel = panel(editor);
             BoardEditor.Session session = editor.session(player);
@@ -113,7 +115,7 @@ class BoardEditorPanelActionsTest {
         Panels panels = mock(Panels.class);
         try (var core = mockStatic(CoreApi.class); var factory = mockStatic(Panels.class)) {
             core.when(() -> CoreApi.has(CoreApi.Capability.PANELS)).thenReturn(true);
-            factory.when(() -> Panels.of(plugin)).thenReturn(panels);
+            factory.when(() -> Panels.of(plugin.owner())).thenReturn(panels);
             editor.registerPanel();
             when(panels.open(player, BoardEditorPanel.NAME)).thenReturn(PanelOpenResult.NONE)
                     .thenThrow(new IllegalStateException("renderer failed"))
@@ -137,7 +139,7 @@ class BoardEditorPanelActionsTest {
         when(panels.open(any(), eq(BoardEditorPanel.NAME))).thenReturn(PanelOpenResult.NATIVE);
         try (var core = mockStatic(CoreApi.class); var factory = mockStatic(Panels.class)) {
             core.when(() -> CoreApi.has(CoreApi.Capability.PANELS)).thenReturn(true);
-            factory.when(() -> Panels.of(plugin)).thenReturn(panels);
+            factory.when(() -> Panels.of(plugin.owner())).thenReturn(panels);
             editor.registerPanel(); editor.open(first, "demo"); editor.open(second, "demo");
             BoardEditorPanel panel = panel(editor);
             PanelAction action = mock(PanelAction.class); when(action.player()).thenReturn(first);
@@ -159,7 +161,7 @@ class BoardEditorPanelActionsTest {
         when(panels.open(player, BoardEditorPanel.NAME)).thenReturn(PanelOpenResult.NATIVE);
         try (var core = mockStatic(CoreApi.class); var factory = mockStatic(Panels.class)) {
             core.when(() -> CoreApi.has(CoreApi.Capability.PANELS)).thenReturn(true);
-            factory.when(() -> Panels.of(plugin)).thenReturn(panels);
+            factory.when(() -> Panels.of(plugin.owner())).thenReturn(panels);
             editor.registerPanel(); editor.open(player, "demo");
             PanelAction action = mock(PanelAction.class); when(action.player()).thenReturn(player);
             assertTrue(panel(editor).run(action, view(editor.session(player)), "discard", null).success());

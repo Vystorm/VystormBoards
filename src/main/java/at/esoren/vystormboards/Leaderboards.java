@@ -58,15 +58,24 @@ public final class Leaderboards {
 
     /** Records a value; returns true if it changed. Stored sources are capped at {@code max} players (least recently seen dropped). */
     public boolean put(String source, UUID id, String name, double value, long now, int max) {
+        return put(source, id, name, value, now, max, 0, false);
+    }
+
+    boolean put(String source, UUID id, String name, double value, long now, int max, int leading, boolean lowest) {
         Map<UUID, Entry> entries = sources.computeIfAbsent(source, s -> new HashMap<>());
         Entry old = entries.get(id);
         if (old != null && old.seen() > now) return false;
         entries.put(id, new Entry(id, name, value, now));
         boolean changed = old == null || old.value() != value || !old.name().equals(name);
         if (old == null || old.seen() != now) dirty = true;
-        while (max > 0 && entries.size() > max) {
-            entries.values().stream().min(Comparator.comparingLong(Entry::seen)).ifPresent(oldest -> entries.remove(oldest.id()));
-            changed = true;
+        if (max > 0 && entries.size() > (long)max + leading) {
+            Set<UUID> keep = new HashSet<>();
+            Comparator<Entry> score = Comparator.comparingDouble(Entry::value);
+            entries.values().stream().sorted((lowest ? score : score.reversed()).thenComparing(Entry::name))
+                    .limit(leading).forEach(e -> keep.add(e.id()));
+            entries.values().stream().sorted(Comparator.comparingLong(Entry::seen).reversed().thenComparing(Entry::name))
+                    .limit(max).forEach(e -> keep.add(e.id()));
+            changed |= entries.keySet().retainAll(keep);
         }
         if (!changed) return false;
         sorted.keySet().removeIf(key -> key.startsWith(source + '\u0000'));

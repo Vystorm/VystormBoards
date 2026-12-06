@@ -32,6 +32,21 @@ import org.junit.jupiter.api.Test;
 
 /** /boards through Core's command tree with the real language files: names, routing, completion and help. */
 class BoardsCommandsTest {
+    @Test
+    void menuPagingClampsAfterResultsShrink() {
+        var page = new BoardsPlugin.MenuPage(13, 9);
+        assertEquals(12, page.start());
+        assertEquals(13, page.end());
+        assertEquals(0, new BoardsPlugin.MenuPage(0, 3).start());
+    }
+
+    @Test
+    void deadlineCompletionIncludesServerTimeAndClear() throws Exception {
+        var values = registration(null).suggest(player(Locale.US, "vystormboards.admin"), "boards", new String[]{"deadline", "vote", ""});
+        assertTrue(values.contains("clear"));
+        assertTrue(values.stream().anyMatch(value -> value.contains("T")));
+    }
+
     private static final String[] FILES = {"en.yml", "de.yml", "zh_cn.yml"};
     private final List<String> chat = new ArrayList<>();
 

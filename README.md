@@ -3,7 +3,7 @@
 **Live billboards for your server.** Hang a board of any size on a wall with one command and fill it with images, styled texts, live placeholders, player faces and buttons. Every player can see their own version: "Hello Steve", their rank, their balance.
 
 - `/boards create <name> <width> <height>` while looking at a wall: invisible glow frames with maps appear, the block you look at is the top-left corner. Up to 16x16 frames.
-- Or from the menu: `/boards` opens **New board** (name, width and height), then **Choose wall** and left-click the wall block for the top-left corner while an outline shows the board's size (with Vystorm Core 0.71.0 or newer; with an older Core the menu hands you a chat button that uses the wall you look at, as the command does). The page editor has a **New board** button too.
+- Or from the menu: open `/vboards`, select **New board**, enter the name, width and height, then select **Choose wall** and left-click the wall block for the top-left corner while an outline shows the board's size (with Vystorm Core 0.71.0 or newer; with an older Core the menu hands you a chat button that uses the wall you look at, as the command does). The page editor has a **New board** button too.
 - Content in `boards.yml`: rectangles, images (PNG/JPG from `images/`, fitted and dithered for the map palette), MiniMessage texts in any font and size with alignment and shadow, player heads.
 - Placeholders `{player}` `{world}` `{online}` `{max}` `{time}` `{date}`, countdowns `{countdown:2026-12-24T18:00|Merry Christmas!}` (time left, then the text after `|`), plus every PlaceholderAPI placeholder when installed.
 - Per-player rendering only where needed; content is recomposed only when it actually changes, at most every `refresh-seconds`.
@@ -19,7 +19,7 @@
 - **Polls**: board buttons with `vote:` let players vote with one click; results show live on the board. See below.
 - `/boards create … <world> <x> <y> <z> <facing>` from the console, `/boards remove`, `/boards list`, `/boards reload`.
 - Texts in seven languages (`lang/en.yml`, `de`, `fr`, `it`, `pt_br`, `ru` and `zh_cn`) through the Vystorm Core language system (player language, `/vadmin language audit`); `config.yml` is editable in game with `/vadmin config`.
-- Needs [Vystorm Core](https://www.spigotmc.org/resources/139848/) 0.65.0 or newer (free); PlaceholderAPI optional. What the build checks: the plugin is compiled for Java 21 (`--release 21`) against the Paper API 1.21.11 and, in `compat1206`, against Paper 1.20.6; packet mode needs a server where Core supports client-only displays (Paper/Purpur 1.21.8 to 26.2), elsewhere boards use real item frames. Use the Java version your server needs.
+- In Lite mode an admin can sneak and right-click an empty item frame with an empty map to show the live player count. Saved boards that already have a map for each frame also show their background, public rectangles and plain text in Lite mode. Packet-only boards without map IDs need Core. Full mode needs [Vystorm Core](https://www.spigotmc.org/resources/139848/) 0.65.0 or newer (free); PlaceholderAPI optional. What the build checks: the plugin is compiled for Java 21 (`--release 21`) against the Paper API 1.21.11 and, in `compat1206`, against Paper 1.20.6; packet mode needs a server where Core supports client-only displays (Paper/Purpur 1.21.8 to 26.2), elsewhere boards use real item frames. Use the Java version your server needs.
 - Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2.
 - On older servers, packet rendering uses real item frames and maps when Core's runtime capability probe cannot support client displays. Board content, GIFs, personal pages, clicks, rankings and polls remain available. Ranking sources for materials, entities or statistics absent on that server are skipped and logged; use sources available on that server.
 
@@ -93,11 +93,11 @@ Any text on a board can also show these values directly through Core's placehold
 
 - **Options:** `rows` (1-50), `size`, `color`, `value-color`, `format` (`number`, `decimal`, `time` for statistic ticks, `seconds`, `distance` for centimetre statistics, `duration` for milliseconds shown as `1:01.234`, from one hour on `1:02:03.456`, `duration-ticks` for ticks shown the same way, `blocks` for a distance in blocks such as `850 m` or `1.25 km`), `order` (`descending` or `highest`: largest value first, the default; `ascending` or `lowest`: smallest value first, the default for `minigames:` sources; rankings of other plugins bring their own), `heads`, `medals`, `font`, `label` (the ranking's name in `/boards top` and the player menu; it is not drawn on the board: put a `text` element above the ranking as its heading, as in the Minigames example) and `highlight: true` (the viewer's row is yellow and their own place is added below the list; makes the board per player).
 - `/boards top` lists the rankings on your boards and the rankings other Vystorm plugins offer (click one), `/boards top SOURCE` shows the first ten in chat, `/boards top SOURCE reset` forgets the stored values.
-- **Player menu**: sneak and right-click a player to see their places in all rankings.
+- **Player menu**: open **My rankings** in `/vmenu` or sneak and right-click another player and select **Rankings**. Use **Back** to return after browsing their places.
 
 ## Guestbooks (1.14.0)
 
-A click area with `guestbook: ID` lets players leave a short line; texts show the newest entries with `{guestbook:ID:1}` (newest), `{guestbook:ID:N:name}`, `{guestbook:ID:N:text}` and `{guestbook:ID:count}`. Admins clean up with `/boards guestbook ID`.
+Guestbooks archive older signatures. The wall displays the newest 50, while `/boards guestbook ID page N` can reach older entries. A click area with `guestbook: ID` lets players leave a short line; texts show the newest entries with `{guestbook:ID:1}` (newest), `{guestbook:ID:N:name}`, `{guestbook:ID:N:text}` and `{guestbook:ID:count}`. Admins clean up with `/boards guestbook ID`.
 
 ## Polls
 
@@ -117,6 +117,7 @@ clicks:
 
 - One vote per player and poll, stored in `polls.yml`. Clicking another option moves the vote (turn off with `polls.allow-change: false`).
 - Placeholders: `{votes:POLL:OPTION}` votes, `{votes:POLL:OPTION:%}` percent, `{votes:POLL}` all votes, `{vote:POLL}` the viewer's choice.
+- Set `label` on a vote area to provide its display name or a Core translation reference. Set `id` to preserve its cooldown when moving the button.
 - A `command` on a vote button runs only for a player's first vote, so it can be a small thank-you reward. `message` replaces the default "You voted for …".
 - Vote buttons still respect `page`, `permission` and `cooldown`.
 - `/boards poll` lists all polls, `/boards poll ID` shows the results with clickable **Close**, **Open**, **Reset** buttons (reset asks for confirmation).
@@ -148,7 +149,7 @@ The optional `clicks[].navigate` key defaults to empty (ordinary click action). 
 
 ## Commands
 
-`/boards` (New board form, or your open page-editor draft), `/boards create NAME WIDTH HEIGHT`, `/boards info NAME`, `/boards list`, `/boards remove NAME`, `/boards reload`, `/boards top [SOURCE] [reset]`, `/boards poll [ID] [close|open|reset]`, `/boards deadline ID [TIME|clear]`, `/boards render` (render mode and packet counters).
+`/boards` (board picker or current draft), `/vboards` (board picker), `/boards edit NAME`, `/boards create NAME WIDTH HEIGHT`, `/boards info NAME`, `/boards list`, `/boards remove NAME`, `/boards reload`, `/boards top [SOURCE] [reset]`, `/boards poll [ID] [close|open|reset]`, `/boards deadline ID [TIME|set|clear]`, `/boards render` (render mode and packet counters).
 
 ## Permissions
 
@@ -157,7 +158,7 @@ The optional `clicks[].navigate` key defaults to empty (ordinary click action). 
 
 ## Config
 
-Every feature has an on/off switch in `config.yml` (all on by default, listed in Vystorm Core's `/vadmin features`, applied without a restart except `tutorial.enabled`): `boards.enabled` (the whole plugin), `frame-protection.enabled`, `images.enabled`, `animated-images.enabled`, `text.enabled`, `rectangles.enabled`, `player-heads.enabled`, `progress-bars.enabled`, `placeholders.enabled`, `countdowns.enabled`, `placeholderapi`, `per-player.enabled`, `pages.enabled`, `click-areas.enabled`, `packet-mode.enabled`, `render-diagnostics.enabled`, `leaderboards.enabled`, `leaderboards.player-menu`, `leaderboards.seed-offline-stats`, `polls.enabled`, `polls.allow-change`, `polls.deadlines.enabled`, `guestbooks.enabled`, `snapshot-photos.enabled`, `world-clock.enabled`, `page-navigation.enabled`, `page-editor.enabled`, `tutorial.enabled`, `defaults.glow`. A switched-off feature answers "This feature is switched off on this server."; saved boards, rankings, votes and guestbooks are kept.
+Every feature has an on/off switch in `config.yml` (all on by default, listed in Vystorm Core's `/vadmin features`, applied on reload): `boards.enabled` (the whole plugin), `frame-protection.enabled`, `images.enabled`, `animated-images.enabled`, `text.enabled`, `rectangles.enabled`, `player-heads.enabled`, `progress-bars.enabled`, `placeholders.enabled`, `countdowns.enabled`, `placeholderapi`, `per-player.enabled`, `pages.enabled`, `click-areas.enabled`, `packet-mode.enabled`, `render-diagnostics.enabled`, `leaderboards.enabled`, `leaderboards.player-menu`, `leaderboards.seed-offline-stats`, `polls.enabled`, `polls.allow-change`, `polls.deadlines.enabled`, `guestbooks.enabled`, `snapshot-photos.enabled`, `world-clock.enabled`, `page-navigation.enabled`, `page-editor.enabled`, `tutorial.enabled`, `defaults.glow`. A switched-off feature answers "This feature is switched off on this server."; saved boards, rankings, votes and guestbooks are kept.
 
 `render-mode` (auto, packets or entities), `packet-view-distance` (48), `animation-fps`, `placeholderapi`, `defaults.glow`, `defaults.background`;
 `leaderboards.enabled` (true), `leaderboards.sample-seconds` (60), `leaderboards.seed-offline-stats` (true), `leaderboards.max-players` (1000), `leaderboards.player-menu` (true);
@@ -177,11 +178,11 @@ Build with JDK 25; all Java sources compile with `--release 21`. Supply Core wit
 
 ## Page editor with private preview
 
-Administrators with `vystormboards.admin` can open `/boards edit NAME` to edit a detached draft. Add or duplicate pages, edit text elements, remove elements, reorder pages and set the rotation interval. Other fixed content and board metadata are preserved. Page-specific click bindings and numeric navigation targets follow reordered pages; bindings involving a deleted page are removed.
+Administrators with `vystormboards.admin` can open `/boards edit NAME` to edit a detached draft. Add or duplicate pages, edit text elements, remove elements, reorder pages and set the rotation interval. The fixed layer can be edited independently from each page. Page-specific click bindings and numeric navigation targets follow reordered pages; bindings involving a deleted page are removed.
 
-Preview gives the administrator a personal map containing the current draft page, scaled to fit while preserving its aspect ratio. It is visible only to that administrator while they retain permission, for two minutes. A full inventory prevents allocation; existing items are never replaced. `/boards edit` returns to the draft. Preview images are temporary, and `editor-previews.yml` stores reusable map IDs only (maximum 256 administrators).
+Preview gives the administrator a personal map containing the current draft page, scaled to fit while preserving its aspect ratio. It is visible only to that administrator while they retain permission, for two minutes. Click **1:1** and the arrows in chat to inspect individual tiles. The preview expires after two minutes and Boards reclaims the issued map from your inventory. A full inventory prevents allocation; existing items are never replaced. `/boards edit` returns to the draft. Preview images are temporary, and `editor-previews.yml` stores reusable map IDs only (up to 256 simultaneous previews).
 
-Saving requires confirmation and refuses to overwrite any intervening edit to `boards.yml`. Discarding a draft leaves the live board intact. Drafts expire after 30 minutes and on logout; their limits are 32 pages and 45 elements per page, with up to 240 characters per edited text. Existing larger configurations remain usable, but must be edited in YAML. The editor is translated into all seven bundled languages.
+Saving checks the edited board for conflicts and merges other changes to `boards.yml`. Unsaved drafts can be resumed after inactivity or a reconnect while the server is running. Larger existing layouts open in a paginated chest editor. Use **Fixed elements** to edit the base layer and right-click text in the chest editor to move it. Edited text is limited to 240 characters. The editor is translated into all seven bundled languages.
 
 ## License
 

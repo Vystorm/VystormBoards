@@ -50,7 +50,7 @@ final class NewBoardPick {
                           Object context, NewBoardPanel panel) {
         PickReturn back = context instanceof FallbackContext ctx ? PickReturn.panel(ctx)
                 : PickReturn.to(next -> panel.openChest(next, session, null, null));
-        core.gui().pickers().world(plugin, player, pick(plugin, player, form), back);
+        core.gui().pickers().world(plugin.owner(), player, pick(plugin, player, form), back);
     }
 
     static WorldPick pick(BoardsPlugin plugin, Player viewer, NewBoardPanel.Form form) {

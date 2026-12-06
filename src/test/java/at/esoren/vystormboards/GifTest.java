@@ -13,6 +13,26 @@ import org.junit.jupiter.api.io.TempDir;
 class GifTest {
     @TempDir Path folder;
 
+    @Test void samplesThroughTheEndingAndKeepsTotalDuration() throws Exception {
+        Path file = folder.resolve("long.gif");
+        ImageWriter writer = ImageIO.getImageWritersByFormatName("gif").next();
+        try (var out = ImageIO.createImageOutputStream(file.toFile())) {
+            writer.setOutput(out);
+            writer.prepareWriteSequence(null);
+            for (int i = 0; i < 125; i++) {
+                var image = new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB);
+                image.setRGB(0, 0, i == 124 ? 0x00ff00 : 0xff0000);
+                writer.writeToSequence(new IIOImage(image, null, null), null);
+            }
+            writer.endWriteSequence();
+        } finally { writer.dispose(); }
+        var cropped = Assets.read(file);
+        var sampled = Assets.read(file, true, java.util.logging.Logger.getAnonymousLogger());
+        assertEquals(120, sampled.frames().size());
+        assertEquals(0x00ff00, sampled.frames().getLast().getRGB(0, 0) & 0xffffff);
+        assertEquals(125 * cropped.delay(), sampled.delays().stream().mapToInt(Integer::intValue).sum());
+    }
+
     @Test
     void readsEveryFrameOfAnAnimatedGif() throws Exception {
         Path file = folder.resolve("blink.gif");

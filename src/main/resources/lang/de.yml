@@ -83,6 +83,10 @@ commands:
     description: "Anzeigetafeln: Tafeln erstellen, auflisten und entfernen, Ranglisten und Umfragen"
     aliases: [anzeigetafeln]
     sub:
+      confirm:
+        name: confirm
+        aliases: []
+        description: "Bestätigen"
       edit:
         name: edit
         aliases: []
@@ -118,7 +122,7 @@ commands:
         description: "Umfragefrist in Serverzeit anzeigen oder setzen; clear entfernt sie"
         args:
           id: ID
-          time: "ZEIT|clear"
+          time: "ZEIT|set|clear"
       poll:
         name: umfrage
         aliases: []
@@ -134,7 +138,7 @@ commands:
         args:
           id: ID
           action: "remove|clear"
-          number: NUMBER
+          number: ID
       photos:
         name: fotos
         aliases: []
@@ -185,7 +189,7 @@ editor:
   interval-prompt: "Sekunden pro Seite (1–3600)"
   save: "Prüfen und übernehmen"
   discard: "Entwurf verwerfen"
-  element-hint: "Klick: Text ändern. Shift-Klick: Element entfernen."
+  element-hint: "Klick: Text ändern. Shift-Klick: Element entfernen. Rechtsklick verschiebt den Text."
   back: "Zurück zu den Seiten"
   add-text: "Text hinzufügen"
   text-prompt: "Text (bis zu 240 Zeichen)"
@@ -244,7 +248,7 @@ panel:
 feature-needs: "<red>Dafür braucht es „{name}“ ({switch}), das auf diesem Server ausgeschaltet ist."
 switches:
   boards: "Das ganze Plugin: Tafeln werden gezeichnet und reagieren auf Klicks"
-  frame-protection: "Tafelrahmen lassen sich nicht abbauen, schlagen, drehen oder leeren"
+  frame-protection: "Gespeicherte Rahmen fixieren und schützen. Ohne Schutz bleiben sie bis zur Wiederherstellung entfernbar."
   images: "Bildelemente und Snapshot-Diashows"
   animations: "Animierte GIFs laufen (aus: nur das erste Bild)"
   text: "Textelemente"
@@ -270,7 +274,7 @@ switches:
   navigation: "Eigenes Blättern mit Seitenknöpfen"
   editor: "Seiteneditor mit privater Vorschau"
   render-info: "Darstellungsdiagnose mit /boards render"
-  tutorial: "Tutorial im Hauptmenü (braucht einen Neustart)"
+  tutorial: "Tutorial im Hauptmenü"
   glow: "Neue Tafeln nutzen leuchtende Rahmen"
 placeholder:
   votes: "Stimmen einer Abstimmung oder einer Option"
@@ -346,3 +350,82 @@ area-flag:
   board-frame-protection-desc: "Ist diese Einstellung gesperrt, verhindert Boards hier weder die Benutzung noch die Beschädigung oder Zerstörung von Tafelrahmen."
   create-boards: "Erstellen von Tafeln"
   create-boards-desc: "Ist diese Einstellung gesperrt, können hier keine neuen Tafeln mit der linken oberen Ecke an der Wand platziert werden."
+
+qol:
+  confirm-console: "Innerhalb von 60 Sekunden /boards confirm ausführen."
+  expired: "Anfrage abgelaufen. Bitte erneut prüfen."
+  clear-book: "{book} mit {count} Einträgen leeren?"
+  set-deadline: "Frist setzen ({time}, Serverzeit)"
+  clear-deadline: "Frist löschen"
+  photos: "Fotoquelle wählen"
+  player: "Spielername"
+  replace: "{elements} Grundelemente und {pages} Seiten auf {name} durch {source} ersetzen?"
+  remove: "{name} samt Rahmen bei {world} ({x}, {y}, {z}) entfernen?"
+  resume: "Entwurf fortsetzen"
+  areas: "Klickbereiche"
+  vote: "Abstimmen (Umfrage:Option)"
+  guestbook: "Gästebuch signieren"
+  navigate: "Zur Seite wechseln"
+  target: "Ziel"
+  x: "Links (x)"
+  y: "Oben (y)"
+  width: "Breite in Pixeln"
+  height: "Höhe in Pixeln"
+  preview-hint: "Die Vorschau markiert Klickbereiche gelb."
+  boards: "Tafeln"
+  edit: "{name} bearbeiten"
+  search: "Tafeln suchen"
+  my-rankings: "Meine Ranglisten"
+  open-rankings: "Ranglisten öffnen"
+  confirm: "Bestätigen"
+  deadline: "Umfragefrist"
+  server-time: "Schlusszeit in der Serverzeitzone"
+  switch-board: "Auf {current} gibt es ungespeicherte Änderungen. Speichere oder verwirf sie, um {next} zu öffnen, oder bearbeite den Entwurf weiter."
+
+wait-time: "Warte noch {time}."
+
+guestbook-shorten: "Kürze deinen Eintrag auf 60 Zeichen."
+
+board-overlap: "Dieses Feld gehört zu {name}."
+
+action-unavailable: "Diese Aktion ist nicht verfügbar."
+
+vote-confirm: "Für {option} stimmen? Die Wahl ist endgültig."
+
+editor-fixed: "Feste Elemente"
+
+preview-capacity: "Alle 256 Vorschaukarten sind belegt."
+
+board-heading: "Willkommen"
+
+board-greeting: "Hallo"
+
+photo-missing: "Snapshot-Fotoordner fehlt. Erstelle und veröffentliche zuerst ein Foto in Snapshot."
+
+photo-empty: "Keine Fotos für {source}. Füge ein passendes Foto in Snapshot hinzu."
+
+deadline-suspended: "Ausgesetzte Frist für {poll}: {time}"
+
+ranking-empty: "Noch keine Ergebnisse"
+
+editor-large: "{page} hat {count} Einträge. Bis zu {limit} werden gleichzeitig angezeigt."
+
+editor-position: "Text verschieben"
+
+poll-reopening: "Beim Abschalten der Fristen öffnen sich {polls} wieder."
+
+include-private: "Unveröffentlichte Fotos einbeziehen"
+
+number-locale-name: "Zahlenformat"
+
+number-locale-help: "Sprache numerischer Platzhalterwerte, etwa de-DE."
+
+book-global-name: "Wartezeit zwischen Gästebüchern"
+
+book-global-help: "Mindestabstand zwischen Einträgen in allen Büchern in Sekunden. Null deaktiviert die Wartezeit."
+
+gif-limit-name: "Lange GIFs abspielen"
+
+gif-limit-help: "Bei mehr als 120 Bildern zeigt truncate den Anfang und sample die gesamte Dauer."
+
+editor-no-row: "Keine sichtbare Textzeile frei. Verschiebe Text oder beginne eine neue Seite."

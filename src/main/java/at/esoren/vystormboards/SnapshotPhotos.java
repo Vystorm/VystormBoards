@@ -25,6 +25,8 @@ final class SnapshotPhotos {
     /** Map ids for a source, newest (highest id) first, at most {@code max}. */
     static List<Integer> select(ConfigurationSection album, ConfigurationSection gallery, String file, int max) {
         String source = file.substring(PREFIX.length()).strip();
+        boolean includePrivate = source.regionMatches(true, 0, "all:", 0, 4);
+        if (includePrivate) source = source.substring(4);
         String lower = source.toLowerCase(Locale.ROOT);
         TreeSet<Integer> ids = new TreeSet<>(Comparator.reverseOrder());
         if (lower.equals("gallery")) {
@@ -36,6 +38,8 @@ final class SnapshotPhotos {
             if (!lower.equals("newest") && player == null) return List.of();
             ConfigurationSection photos = album == null ? null : album.getConfigurationSection("photos");
             if (photos != null) for (String key : photos.getKeys(false)) {
+                if (!includePrivate && (gallery == null || !gallery.isConfigurationSection("exhibits." + key)
+                        || !gallery.getBoolean("exhibits." + key + ".published", true))) continue;
                 if (!photos.getString(key + ".part", "").isEmpty()) continue;
                 if (player != null && !player.equalsIgnoreCase(photos.getString(key + ".name", ""))) continue;
                 number(key).ifPresent(ids::add);
@@ -49,18 +53,31 @@ final class SnapshotPhotos {
     }
 
     /** The photos of {@code file} as frames, each shown {@code seconds}; null when there are none. */
-    static Assets.Loaded load(Path photos, String file, int max, int seconds) {
-        if (photos == null || !Files.isDirectory(photos)) return null;
+    record Photo(long size, java.nio.file.attribute.FileTime modified, BufferedImage image) {}
+    record Album(Map<Integer, Photo> photos, Assets.Loaded loaded) {}
+
+    static Album refresh(Path photos, String file, int max, int seconds, Map<Integer, Photo> previous) {
+        if (photos == null || !Files.isDirectory(photos)) return new Album(Map.of(), null);
         YamlConfiguration album = YamlConfiguration.loadConfiguration(photos.resolve("album.yml").toFile());
         YamlConfiguration gallery = YamlConfiguration.loadConfiguration(photos.resolve("gallery.yml").toFile());
         List<BufferedImage> frames = new ArrayList<>();
+        Map<Integer, Photo> selected = new LinkedHashMap<>();
         for (int id : select(album, gallery, file, max)) {
             Path png = photos.resolve(id + ".png");
             if (!Files.isRegularFile(png)) continue;
-            try { BufferedImage image = ImageIO.read(png.toFile()); if (image != null) frames.add(image); }
+            try {
+                var attrs = Files.readAttributes(png, java.nio.file.attribute.BasicFileAttributes.class);
+                Photo photo = previous.get(id);
+                if (photo == null || photo.size() != attrs.size() || !photo.modified().equals(attrs.lastModifiedTime())) {
+                    BufferedImage image = ImageIO.read(png.toFile());
+                    if (image == null) continue;
+                    photo = new Photo(attrs.size(), attrs.lastModifiedTime(), image);
+                }
+                frames.add(photo.image());
+                selected.put(id, photo);
+            }
             catch (java.io.IOException | RuntimeException unreadable) { /* skip this photo */ }
         }
-        if (frames.isEmpty()) return null;
-        return new Assets.Loaded(List.copyOf(frames), Math.clamp(seconds, 2, 600) * 1000);
+        return new Album(Map.copyOf(selected), frames.isEmpty() ? null : new Assets.Loaded(List.copyOf(frames), Math.clamp(seconds, 2, 600) * 1000));
     }
 }

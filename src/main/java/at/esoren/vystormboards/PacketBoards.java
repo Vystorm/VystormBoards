@@ -63,6 +63,7 @@ final class PacketBoards {
                     s.wall().shared(picture.pixels());
                     sharedVersions.put(entry.getKey(), picture.version());
                 }
+                for (Player viewer : viewers) s.runtime().delivered(viewer, picture, -1);
                 continue;
             }
             for (Player viewer : viewers) {
@@ -70,6 +71,7 @@ final class PacketBoards {
                 Long sent = s.versions().get(viewer.getUniqueId());
                 if (sent == null || sent != picture.version() || !s.wall().hasOwnContent(viewer)) {
                     s.wall().content(viewer, picture.pixels());
+                    s.runtime().delivered(viewer, picture, -1);
                     s.versions().put(viewer.getUniqueId(), picture.version());
                 }
             }

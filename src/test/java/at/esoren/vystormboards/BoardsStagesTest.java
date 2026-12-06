@@ -57,8 +57,10 @@ class BoardsStagesTest {
             field.setAccessible(true);
             field.set(boards, entry.getValue());
         }
-        doReturn("VystormBoards").when(boards).getName();
-        doReturn(true).when(boards).isEnabled();
+        var owner = mock(org.bukkit.plugin.java.JavaPlugin.class);
+        doReturn(owner).when(boards).owner();
+        doReturn("VystormBoards").when(owner).getName();
+        doReturn(true).when(owner).isEnabled();
         when(boardData.has(KEY, PersistentDataType.STRING)).thenReturn(true);
         when(boardData.get(KEY, PersistentDataType.STRING)).thenReturn("spawn");
         stages = EventStageTesting.detached();

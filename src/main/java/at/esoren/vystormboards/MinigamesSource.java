@@ -37,6 +37,8 @@ final class MinigamesSource {
     private final Set<String> warned = ConcurrentHashMap.newKeySet();
     private final Map<String, List<Leaderboards.Entry>> rows = new ConcurrentHashMap<>();
     private final Map<String, List<Leaderboards.Ranked>> sorted = new ConcurrentHashMap<>();
+    private final Set<String> unavailable = ConcurrentHashMap.newKeySet();
+    boolean unavailable(String source) { return unavailable.contains(source); }
     private Class<?> rowType;
     private Method player, name, value;
 
@@ -72,16 +74,20 @@ final class MinigamesSource {
         }
         for (String source : new HashSet<>(sources)) {
             List<Leaderboards.Entry> read;
+            unavailable.remove(source);
             if (provider == null) {
+                unavailable.add(source);
                 read = List.of();
                 warnOnce(source, missing);
             } else {
                 try {
                     read = read(provider, top, source, onlineName);
                 } catch (InvocationTargetException failure) {
+                    unavailable.add(source);
                     read = List.of();
                     warnOnce(source, "Vystorm Minigames failed to give it: " + failure.getCause());
                 } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
+                    unavailable.add(source);
                     read = List.of();
                     warnOnce(source, "the Vystorm Minigames leaderboards cannot be used: " + failure);
                 }
@@ -131,6 +137,7 @@ final class MinigamesSource {
 
     /** Forgets sources no board uses any more (after a reload). */
     void retain(Collection<String> sources) {
+        unavailable.retainAll(sources);
         rows.keySet().retainAll(sources);
         sorted.keySet().removeIf(key -> !sources.contains(key.substring(0, key.indexOf('\u0000'))));
     }

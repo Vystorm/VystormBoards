@@ -40,6 +40,7 @@
 # Clicks (left or right click on the board), first matching area wins:
 #   - x, y, width, height, command ("warp shop", {player} is replaced), as (player/console), message (MiniMessage)
 #     optional: page (1, 2 … – the area only reacts while that page is shown), permission ("vip" or "!vip"),
+#     id (optional stable button identifier), label (optional display name for a vote option)
 #     cooldown (seconds per player, e.g. 86400 for a daily reward button)
 #     vote ("event:pvp" – a poll button; one vote per player and poll, the command only runs for the first vote)
 #

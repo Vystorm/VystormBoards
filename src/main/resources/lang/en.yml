@@ -83,6 +83,10 @@ commands:
     description: "Billboards: create, list and remove boards, rankings and polls"
     aliases: []
     sub:
+      confirm:
+        name: confirm
+        aliases: []
+        description: "Confirm"
       edit:
         name: edit
         aliases: []
@@ -118,7 +122,7 @@ commands:
         description: "Show or set a poll deadline in server time; clear removes it"
         args:
           id: ID
-          time: "TIME|clear"
+          time: "TIME|set|clear"
       poll:
         name: poll
         aliases: []
@@ -134,7 +138,7 @@ commands:
         args:
           id: ID
           action: "remove|clear"
-          number: NUMBER
+          number: ID
       photos:
         name: photos
         aliases: []
@@ -185,7 +189,7 @@ editor:
   interval-prompt: "Seconds per page (1–3600)"
   save: "Review and apply"
   discard: "Discard draft"
-  element-hint: "Click: edit text. Shift-click: remove element."
+  element-hint: "Click: edit text. Shift-click: remove element. Right-click to move text."
   back: "Back to pages"
   add-text: "Add text"
   text-prompt: "Text (up to 240 characters)"
@@ -244,7 +248,7 @@ panel:
 feature-needs: "<red>This needs “{name}” ({switch}), which is switched off on this server."
 switches:
   boards: "The whole plugin: boards are drawn and react to clicks"
-  frame-protection: "Board frames cannot be broken, hit, turned or emptied"
+  frame-protection: "Fix and protect saved frames. When off, frames can be removed until the wall is restored."
   images: "Picture elements and Snapshot photo slideshows"
   animations: "Animated GIFs play (off: first frame only)"
   text: "Text elements"
@@ -270,7 +274,7 @@ switches:
   navigation: "Personal page navigation with buttons"
   editor: "Page editor with private preview"
   render-info: "Render diagnostics with /boards render"
-  tutorial: "Tutorial in the main menu (needs a restart)"
+  tutorial: "Tutorial in the main menu"
   glow: "New boards use glow frames"
 placeholder:
   votes: "Votes of a poll, or of one option"
@@ -346,3 +350,82 @@ area-flag:
   board-frame-protection-desc: "Denying this flag stops Boards from cancelling attempts to use, damage or break board frames here."
   create-boards: "Board creation"
   create-boards-desc: "Denying this flag prevents new boards from being placed with their top-left wall block here."
+
+qol:
+  confirm-console: "Run /boards confirm within 60 seconds."
+  expired: "This request expired. Review it again."
+  clear-book: "Clear {book} with {count} entries?"
+  set-deadline: "Set deadline ({time}, server time)"
+  clear-deadline: "Clear deadline"
+  photos: "Choose a photo source"
+  player: "Player name"
+  replace: "Replace {elements} base elements and {pages} pages on {name} with {source}?"
+  remove: "Remove {name} and its frames at {world} ({x}, {y}, {z})?"
+  resume: "Resume draft"
+  areas: "Click areas"
+  vote: "Vote (poll:option)"
+  guestbook: "Sign guestbook"
+  navigate: "Navigate to page"
+  target: "Target"
+  x: "Left (x)"
+  y: "Top (y)"
+  width: "Width in pixels"
+  height: "Height in pixels"
+  preview-hint: "Preview outlines the clickable rectangles in yellow."
+  boards: "Boards"
+  edit: "Edit {name}"
+  search: "Search boards"
+  my-rankings: "My rankings"
+  open-rankings: "Open rankings"
+  confirm: "Confirm"
+  deadline: "Poll deadline"
+  server-time: "Closing time in the server time zone"
+  switch-board: "You have unsaved changes on {current}. Save or discard them to open {next}, or resume editing."
+
+wait-time: "Try again in {time}."
+
+guestbook-shorten: "Shorten your entry to 60 characters."
+
+board-overlap: "This tile belongs to {name}."
+
+action-unavailable: "This action is unavailable."
+
+vote-confirm: "Vote for {option}? Your choice is final."
+
+editor-fixed: "Fixed elements"
+
+preview-capacity: "All 256 preview maps are in use."
+
+board-heading: "Welcome"
+
+board-greeting: "Hello"
+
+photo-missing: "Snapshot photos folder missing. Take and publish a photo in Snapshot first."
+
+photo-empty: "No photos match {source}. Add a matching photo in Snapshot."
+
+deadline-suspended: "Suspended deadline for {poll}: {time}"
+
+ranking-empty: "No scores yet"
+
+editor-large: "{page} has {count} entries. Showing up to {limit} at a time."
+
+editor-position: "Move text"
+
+poll-reopening: "Disabling deadlines would reopen {polls}."
+
+include-private: "Include unpublished photos"
+
+number-locale-name: "Number locale"
+
+number-locale-help: "Locale of numeric placeholder values, such as de-DE."
+
+book-global-name: "Wait across guestbooks"
+
+book-global-help: "Minimum seconds between signatures in any book. Zero disables this wait."
+
+gif-limit-name: "Long GIF playback"
+
+gif-limit-help: "Beyond 120 frames, truncate shows the beginning and sample spans the full duration."
+
+editor-no-row: "No visible text row is free. Move text or start a new page."

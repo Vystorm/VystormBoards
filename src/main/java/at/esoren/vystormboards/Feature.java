@@ -44,7 +44,7 @@ enum Feature {
     NAVIGATION("page-navigation.enabled"),
     EDITOR("page-editor.enabled"),
     RENDER_INFO("render-diagnostics.enabled"),
-    /** Read once when the plugin starts. */
+    /** Owner-scoped tutorial menu entry. */
     TUTORIAL("tutorial.enabled"),
     /** Older key that keeps its name; declared as a feature. */
     GLOW("defaults.glow");
@@ -59,8 +59,6 @@ enum Feature {
     /** Language key of the readable name shown in {@code /vadmin features} and in the "needs this switch" answer. */
     String label() { return "switch-names." + name().toLowerCase(Locale.ROOT).replace('_', '-'); }
 
-    /** Applies only after a server restart. */
-    boolean needsRestart() { return this == TUTORIAL; }
 
     /** The switches as read from a config; a missing key counts as on. */
     static final class Switches {

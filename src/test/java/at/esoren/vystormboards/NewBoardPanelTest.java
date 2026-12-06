@@ -34,6 +34,8 @@ class NewBoardPanelTest {
 
     private BoardsPlugin plugin() throws Exception {
         BoardsPlugin plugin = mock(BoardsPlugin.class);
+        var owner = mock(org.bukkit.plugin.java.JavaPlugin.class);
+        when(plugin.owner()).thenReturn(owner);
         when(plugin.isEnabled()).thenReturn(true);
         when(plugin.lang()).thenReturn(BoardEditorPanelTest.lang());
         when(plugin.getLogger()).thenReturn(Logger.getAnonymousLogger());
@@ -55,7 +57,7 @@ class NewBoardPanelTest {
         try (var core = mockStatic(CoreApi.class); var factory = mockStatic(Panels.class)) {
             core.when(() -> CoreApi.has("world-pick")).thenReturn(worldPick);
             core.when(() -> CoreApi.has("panel-fallback-context")).thenReturn(fallbackContext);
-            factory.when(() -> Panels.of(plugin)).thenReturn(panels);
+            factory.when(() -> Panels.of(plugin.owner())).thenReturn(panels);
             NewBoardPanel panel = NewBoardPanel.register(plugin, TestCore.api());
             var spec = ArgumentCaptor.forClass(PanelSpec.class);
             verify(panels).register(eq(NewBoardPanel.NAME), spec.capture());

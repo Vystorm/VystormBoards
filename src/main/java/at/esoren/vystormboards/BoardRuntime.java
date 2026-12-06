@@ -15,14 +15,35 @@ import org.bukkit.map.MapView;
  * renderer that copies its 128×128 slice.
  */
 final class BoardRuntime {
-    record Picture(byte[] pixels, String signature, long version, long checkedAt) {}
+    record Picture(byte[] pixels, String signature, long version, long checkedAt, int page) {}
 
     /** Computes the content signature (resolved texts) for a viewer; cheap compared to composing. */
     interface Signer { String sign(Board board, Player viewer); }
 
     final Board board;
-    private final Signer signer;
-    private final BiFunction<Board, Player, byte[]> composer;
+    interface PageContent<T> { T resolve(Board board, Player viewer, int page); }
+    private final PageContent<String> signer;
+    private final PageContent<byte[]> composer;
+    private final java.util.function.ToIntBiFunction<Board, Player> selectPage;
+    private final Map<UUID, int[]> delivered = new HashMap<>();
+
+    void delivered(Player player, Picture picture, int index) {
+        if (board.clicks.isEmpty() || board.pages.isEmpty()) return;
+        int[] pages = delivered.computeIfAbsent(player.getUniqueId(), id -> {
+            int[] tiles = new int[board.width * board.height];
+            java.util.Arrays.fill(tiles, -1);
+            return tiles;
+        });
+        if (index >= 0) pages[index] = picture.page();
+        else if (pages[0] != picture.page()) java.util.Arrays.fill(pages, picture.page());
+    }
+
+    int shownPage(UUID viewer, int index) {
+        if (board.pages.isEmpty()) return 0;
+        int[] pages = delivered.get(viewer);
+        return pages == null ? -1 : pages[index];
+    }
+    void disconnect(UUID viewer) { forget(viewer); delivered.remove(viewer); }
     private final Map<UUID, Picture> pictures = new HashMap<>();
     private Picture shared;
     private long version;
@@ -42,6 +63,12 @@ final class BoardRuntime {
 
     /** {@code personal = false} (per-player.enabled off): one picture for everyone, even if the board has viewer data. */
     BoardRuntime(Board board, Signer signer, BiFunction<Board, Player, byte[]> composer, int checkTicks, boolean personal) {
+        this(board, (b,v,page) -> signer.sign(b,v), (b,v,page) -> composer.apply(b,v), (b,v) -> b.page(System.currentTimeMillis()), checkTicks, personal);
+    }
+
+    BoardRuntime(Board board, PageContent<String> signer, PageContent<byte[]> composer,
+                 java.util.function.ToIntBiFunction<Board, Player> selectPage, int checkTicks, boolean personal) {
+        this.selectPage = selectPage;
         this.board = board;
         this.perPlayer = personal && board.perPlayer();
         this.checkTicks = Math.max(1, checkTicks);
@@ -58,11 +85,13 @@ final class BoardRuntime {
         Picture current = perPlayer ? pictures.get(viewer.getUniqueId()) : shared;
         long refreshNanos = checkTicks * 50_000_000L;
         if (current != null && now - current.checkedAt() < refreshNanos && current.checkedAt() >= invalidatedAt) return current;
-        String signature = signer.sign(board, perPlayer ? viewer : null);
-        if (current != null && current.signature().equals(signature) && current.checkedAt() >= invalidatedAt) {
-            current = new Picture(current.pixels(), signature, current.version(), now);
+        Player context = perPlayer ? viewer : null;
+        int page = selectPage.applyAsInt(board, context);
+        String signature = signer.resolve(board, context, page);
+        if (current != null && current.page() == page && current.signature().equals(signature) && current.checkedAt() >= invalidatedAt) {
+            current = new Picture(current.pixels(), signature, current.version(), now, page);
         } else {
-            current = new Picture(composer.apply(board, perPlayer ? viewer : null), signature, ++version, now);
+            current = new Picture(composer.resolve(board, context, page), signature, ++version, now, page);
         }
         if (perPlayer) pictures.put(viewer.getUniqueId(), current);
         else shared = current;
@@ -89,6 +118,7 @@ final class BoardRuntime {
         @SuppressWarnings({"deprecation", "removal"})
         public void render(MapView map, MapCanvas canvas, Player player) {
             Picture picture = picture(player, System.nanoTime());
+            delivered(player, picture, index);
             if (isContextual()) {
                 Long last = drawn.get(player.getUniqueId());
                 if (last != null && last == picture.version()) return;

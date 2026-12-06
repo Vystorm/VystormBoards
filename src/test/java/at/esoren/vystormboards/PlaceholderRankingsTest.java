@@ -273,7 +273,7 @@ class PlaceholderRankingsTest {
         assertEquals(List.of(), offending);
         String plugin = Files.readString(Path.of("src/main/java/at/esoren/vystormboards/BoardsPlugin.java"));
         assertTrue(plugin.contains("CoreApi.has(\"placeholder-rankings\")"));
-        assertTrue(plugin.contains("static final String MIN_CORE = \"0.65.0\";"), "the minimum Core version must not rise");
+        assertEquals("0.65.0", BoardsBootstrap.MIN_CORE, "the minimum Core version must not rise");
     }
 
     // ------------------------------------------------------------------ helpers

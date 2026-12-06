@@ -83,6 +83,10 @@ commands:
     description: "看板：创建、列出和移除看板，排行榜和投票"
     aliases: [看板]
     sub:
+      confirm:
+        name: confirm
+        aliases: []
+        description: "确认"
       edit:
         name: edit
         aliases: []
@@ -118,7 +122,7 @@ commands:
         description: "查看或设置投票截止时间（服务器时间）；clear 清除截止时间"
         args:
           id: ID
-          time: "时间|clear"
+          time: "时间|set|clear"
       poll:
         name: 投票
         aliases: []
@@ -134,7 +138,7 @@ commands:
         args:
           id: ID
           action: "remove|clear"
-          number: NUMBER
+          number: 留言编号
       photos:
         name: 照片
         aliases: []
@@ -185,7 +189,7 @@ editor:
   interval-prompt: "每页秒数（1–3600）"
   save: "确认并应用"
   discard: "放弃草稿"
-  element-hint: "点击编辑文字，Shift点击删除元素。"
+  element-hint: "点击编辑文字，Shift点击删除元素。 右键可移动文字。"
   back: "返回页面列表"
   add-text: "添加文字"
   text-prompt: "文字（最多240字）"
@@ -244,7 +248,7 @@ panel:
 feature-needs: "<red>这需要 “{name}”（{switch}），但它已在本服务器上关闭。"
 switches:
   boards: "整个插件：绘制公告板并响应点击"
-  frame-protection: "公告板的展示框不能被破坏、击打、旋转或取空"
+  frame-protection: "固定并保护展示框。关闭后可以移除，展示板恢复时会重新挂上。"
   images: "图片元素和 Snapshot 照片轮播"
   animations: "播放动态 GIF（关闭：只显示第一帧）"
   text: "文本元素"
@@ -270,7 +274,7 @@ switches:
   navigation: "用翻页按钮个人翻页"
   editor: "带私人预览的页面编辑器"
   render-info: "用 /boards render 查看显示诊断"
-  tutorial: "主菜单中的教程（需要重启）"
+  tutorial: "主菜单中的教程"
   glow: "新公告板使用发光展示框"
 placeholder:
   votes: "某个投票或某个选项的票数"
@@ -346,3 +350,82 @@ area-flag:
   board-frame-protection-desc: "禁用后，Boards 将不再阻止玩家在此区域内使用、损坏或打掉展示板的物品展示框。"
   create-boards: "创建展示板"
   create-boards-desc: "禁用后，无法将此区域内的墙面方块用作新展示板的左上角。"
+
+qol:
+  confirm-console: "请在60秒内运行 /boards confirm。"
+  expired: "请求已过期，请重新查看。"
+  clear-book: "清空留言簿 {book} 的 {count} 条留言？"
+  set-deadline: "设置截止时间（服务器时间 {time}）"
+  clear-deadline: "清除截止时间"
+  photos: "选择照片来源"
+  player: "玩家名称"
+  replace: "用 {source} 替换 {name} 的 {elements} 个基础元素和 {pages} 页内容？"
+  remove: "移除位于 {world}（{x}, {y}, {z}）的 {name} 及其展示框？"
+  resume: "继续编辑草稿"
+  areas: "点击区域"
+  vote: "投票（投票编号:选项）"
+  guestbook: "签署留言簿"
+  navigate: "翻页"
+  target: "目标"
+  x: "左边距（x）"
+  y: "上边距（y）"
+  width: "宽度（像素）"
+  height: "高度（像素）"
+  preview-hint: "预览用黄色标出可点击区域。"
+  boards: "告示板"
+  edit: "编辑 {name}"
+  search: "搜索告示板"
+  my-rankings: "我的排名"
+  open-rankings: "打开排行榜"
+  confirm: "确认"
+  deadline: "投票截止时间"
+  server-time: "截止时间（服务器时区）"
+  switch-board: "{current} 有未保存的更改。保存或放弃更改以打开 {next}，也可以继续编辑当前草稿。"
+
+wait-time: "请在 {time} 后重试。"
+
+guestbook-shorten: "请将留言缩短至 60 个字符。"
+
+board-overlap: "此位置已由 {name} 占用。"
+
+action-unavailable: "此操作暂不可用。"
+
+vote-confirm: "确定投票给 {option} 吗？投票后无法更改。"
+
+editor-fixed: "固定元素"
+
+preview-capacity: "256 张预览地图均在使用中。"
+
+board-heading: "欢迎"
+
+board-greeting: "你好"
+
+photo-missing: "未找到 Snapshot 照片目录。请先拍摄并发布照片。"
+
+photo-empty: "没有匹配 {source} 的照片。请在 Snapshot 中添加相应照片。"
+
+deadline-suspended: "{poll} 的截止时间已暂停：{time}"
+
+ranking-empty: "暂无成绩"
+
+editor-large: "{page} 共 {count} 项，每次最多显示 {limit} 项。"
+
+editor-position: "移动文字"
+
+poll-reopening: "关闭截止时间后将重新开放：{polls}。"
+
+include-private: "包含未发布的照片"
+
+number-locale-name: "数字区域设置"
+
+number-locale-help: "数字占位符使用的区域，例如 zh-CN。"
+
+book-global-name: "跨留言簿等待时间"
+
+book-global-help: "任意两次留言的最短间隔秒数。设为零可关闭此等待。"
+
+gif-limit-name: "长 GIF 播放方式"
+
+gif-limit-help: "超过 120 帧时，truncate 播放开头，sample 在整个动画中抽帧。"
+
+editor-no-row: "没有可用的可见文本行。请移动文字或新建一页。"

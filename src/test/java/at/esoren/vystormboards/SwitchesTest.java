@@ -176,6 +176,7 @@ class SwitchesTest {
         API core = (API) get(p, "core");
         var commands = mock(Vystorm.vystorm_core._uiMethods.commands.CommandInterface.class);
         when(core.command()).thenReturn(commands);
+        try (var bukkit = mockStatic(Bukkit.class)) {
         call(p, "load", new Class<?>[0]);
         verify(commands, never()).refresh();
         call(p, "load", new Class<?>[0]);
@@ -184,6 +185,7 @@ class SwitchesTest {
         call(p, "load", new Class<?>[0]);
         verify(commands).refresh();
         verify(commands, never()).register(any(), any(), any());
+        }
     }
 
     @Test void givenRenderDiagnosticsOff_whenRender_thenOffMessage() throws Exception {
@@ -236,15 +238,19 @@ class SwitchesTest {
         shown.put("demo", new BoardRuntime(board, (b, v) -> "", (b, v) -> new byte[16384]));
         set(p, "boardKey", KEY);
         set(p, "boards", shown);
-        set(p, "lastClick", new HashMap<UUID, Long>());
+        set(p, "lastClick", new HashMap<>());
+        set(p, "badSources", new java.util.HashSet<>());
+        doReturn(java.util.logging.Logger.getAnonymousLogger()).when(p).getLogger();
         set(p, "lastDrop", new HashMap<UUID, Long>());
         set(p, "cooldowns", new ClickCooldowns());
         set(p, "navigation", new PageNavigation());
         set(p, "core", TestCore.api());
         set(p, "lang", mock(Lang.class));
         set(p, "switches", Feature.Switches.without(off));
-        doReturn("VystormBoards").when(p).getName();
-        doReturn(true).when(p).isEnabled();
+        var owner = mock(org.bukkit.plugin.java.JavaPlugin.class);
+        doReturn(owner).when(p).owner();
+        when(owner.getName()).thenReturn("VystormBoards");
+        when(owner.isEnabled()).thenReturn(true);
         return p;
     }
 
@@ -303,7 +309,7 @@ class SwitchesTest {
             Player player = lookingAt(boardFrame());
             when(lang(p).plain(player, needed.label())).thenReturn("Name of " + needed.path);
             call(p, "click", new Class<?>[]{Player.class, BoardRuntime.class}, player, runtime);
-            verify(lang(p)).send(player, "feature-needs", "switch", needed.path, "name", "Name of " + needed.path);
+            verify(lang(p)).send(player, "action-unavailable");
         }
     }
 
@@ -369,7 +375,8 @@ class SwitchesTest {
         String text = "{board} {countdown:2999-01-01T00:00}";
         BoardsPlugin off = plugin(Feature.PLACEHOLDERS, Feature.COUNTDOWNS);
         doCallRealMethod().when(off).placeholders(anyString(), any(), any());
-        assertEquals(text, off.placeholders(text, null, board));
+        when(lang(off).plain((CommandSender)null, "action-unavailable")).thenReturn("Unavailable");
+        assertEquals("{board} Unavailable", off.placeholders(text, null, board));
 
         BoardsPlugin on = plugin();
         set(on, "navigation", new PageNavigation());
@@ -405,17 +412,36 @@ class SwitchesTest {
         verify(asked, atLeastOnce()).packages();
     }
 
+    @Test void tutorialSwitchWithdrawsAndRestoresOnlyTheTutorial() throws Exception {
+        BoardsPlugin p = BugFixRegressionTest.reloadable(dir);
+        API core = (API)get(p, "core");
+        var gui = mock(Vystorm.vystorm_core._uiMethods.autoGui.GuiInteface.class);
+        when(core.gui()).thenReturn(gui);
+        p.getConfig().set("render-mode", "entities");
+        try (var bukkit = mockStatic(Bukkit.class)) {
+            call(p, "load", new Class<?>[0]);
+            p.getConfig().set(Feature.TUTORIAL.path, false);
+            call(p, "load", new Class<?>[0]);
+            verify(gui).unregisterMenu(any(), eq("tutorial"));
+            p.getConfig().set(Feature.TUTORIAL.path, true);
+            call(p, "load", new Class<?>[0]);
+            verify(p).registerTutorial();
+        }
+    }
+
     @Test void givenTutorialOff_whenThePluginStarts_thenNoTutorialIsRegistered() throws Exception {
         for (boolean enabled : List.of(true, false)) {
             BoardsPlugin p = mock(BoardsPlugin.class);
             API core = mock(API.class);
             set(p, "core", core);
             when(p.getConfig()).thenReturn(yaml("tutorial: {enabled: " + enabled + "}\n"));
+            var owner = mock(org.bukkit.plugin.java.JavaPlugin.class);
+            when(p.owner()).thenReturn(owner);
             doCallRealMethod().when(p).registerTutorial();
             p.registerTutorial();
-            verify(core, times(enabled ? 1 : 0)).registerTutorial(p);
+            verify(core, times(enabled ? 1 : 0)).registerTutorial(owner);
         }
-        assertTrue(Feature.TUTORIAL.needsRestart());
+
     }
 
     // ------------------------------------------------------------------ placeholders

@@ -21,6 +21,7 @@ class AssetRegressionTest {
     private Assets assets() {
         Plugin plugin = mock(Plugin.class);
         when(plugin.getLogger()).thenReturn(mock(Logger.class));
+        when(plugin.getConfig()).thenReturn(new org.bukkit.configuration.file.YamlConfiguration());
         return new Assets(plugin, Vystorm.vystorm_core.compat.PlatformCompatInterface.DEFAULT, dir, mock(MapColors.class), () -> {});
     }
 
@@ -58,6 +59,43 @@ class AssetRegressionTest {
             sync.getValue().run();
             assertTrue(((java.util.Map<?, ?>) BugFixRegressionTest.get(assets, "faces")).isEmpty());
             verifyNoInteractions(changed);
+        }
+    }
+
+    @Test void singleSnapshotStaysVisibleDuringRefreshAndDisappearsAfterPublicationChanges() throws Exception {
+        Path photos = java.nio.file.Files.createDirectories(dir.resolve("VystormSnapshot/photos"));
+        java.nio.file.Files.writeString(photos.resolve("gallery.yml"), "exhibits: {1: {published: true}}");
+        java.nio.file.Files.writeString(photos.resolve("album.yml"), "photos: {}");
+        ImageIO.write(new BufferedImage(4,4,BufferedImage.TYPE_INT_RGB), "png", photos.resolve("1.png").toFile());
+        Plugin plugin = mock(Plugin.class);
+        when(plugin.getConfig()).thenReturn(new org.bukkit.configuration.file.YamlConfiguration());
+        when(plugin.getDataFolder()).thenReturn(dir.resolve("Boards").toFile());
+        when(plugin.getLogger()).thenReturn(mock(Logger.class));
+        when(plugin.isEnabled()).thenReturn(true);
+        Runnable changed = mock(Runnable.class);
+        var assets = new Assets(plugin, Vystorm.vystorm_core.compat.PlatformCompatInterface.DEFAULT, dir, mock(MapColors.class), changed);
+        var scheduler = mock(org.bukkit.scheduler.BukkitScheduler.class);
+        var worker = org.mockito.ArgumentCaptor.forClass(Runnable.class);
+        var publish = org.mockito.ArgumentCaptor.forClass(Runnable.class);
+        String source = "snapshot:gallery";
+        try (var bukkit = mockStatic(Bukkit.class)) {
+            bukkit.when(Bukkit::getScheduler).thenReturn(scheduler);
+            assertNull(assets.fitted(source, 0, 4, 4, false));
+            verify(scheduler).runTaskAsynchronously(eq(plugin), worker.capture());
+            worker.getValue().run();
+            verify(scheduler).runTask(eq(plugin), publish.capture());
+            publish.getValue().run();
+            assertNotNull(assets.fitted(source, 0, 4, 4, false));
+            verify(changed).run();
+            java.nio.file.Files.writeString(photos.resolve("gallery.yml"), "exhibits: {}");
+            ((java.util.Map<?,?>)BugFixRegressionTest.get(assets, "snapshotRead")).clear();
+            assertNotNull(assets.fitted(source, 0, 4, 4, false));
+            verify(scheduler, times(2)).runTaskAsynchronously(eq(plugin), worker.capture());
+            worker.getValue().run();
+            verify(scheduler, times(2)).runTask(eq(plugin), publish.capture());
+            publish.getValue().run();
+            assertNull(assets.fitted(source, 0, 4, 4, false));
+            verify(changed, times(2)).run();
         }
     }
 

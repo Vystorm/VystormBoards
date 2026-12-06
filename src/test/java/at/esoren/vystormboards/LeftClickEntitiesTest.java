@@ -67,7 +67,7 @@ class LeftClickEntitiesTest {
     private final World world = mock(World.class);
     private final Player player = mock(Player.class);
     private final ItemFrame frame = mock(ItemFrame.class);
-    private final Map<UUID, Long> lastClick = new HashMap<>();
+    private final Map<UUID, BoardsPlugin.Hit> lastClick = new HashMap<>();
     private EventStageTesting stages;
     private BoardsPlugin boards;
 
@@ -87,8 +87,10 @@ class LeftClickEntitiesTest {
         set("navigation", new PageNavigation());
         set("core", TestCore.api());
         set("lang", mock(Lang.class));
-        doReturn("VystormBoards").when(boards).getName();
-        doReturn(true).when(boards).isEnabled();
+        var owner = mock(org.bukkit.plugin.java.JavaPlugin.class);
+        doReturn(owner).when(boards).owner();
+        doReturn("VystormBoards").when(owner).getName();
+        doReturn(true).when(owner).isEnabled();
 
         PersistentDataContainer data = mock(PersistentDataContainer.class);
         when(data.has(KEY, PersistentDataType.STRING)).thenReturn(true);
@@ -176,6 +178,9 @@ class LeftClickEntitiesTest {
         swing();
 
         verify(player, never()).performCommand(anyString());
+        lookFrom(0.75);
+        swing();
+        commandRan(1);
     }
 
     @Test
@@ -184,7 +189,7 @@ class LeftClickEntitiesTest {
         swing();
         commandRan(1);
 
-        lastClick.put(player.getUniqueId(), System.currentTimeMillis() - 301);
+        lastClick.clear();
         swing();
         commandRan(2);
     }

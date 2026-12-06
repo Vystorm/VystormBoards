@@ -3,10 +3,10 @@ permission: vystormboards.admin
 pages:
   - title: 'Appendere un tabellone'
     text: |
-      Guarda il muro dove andrà l’angolo in alto a sinistra e usa /boards create.
+      Apri /boards, scegli una nuova bacheca, inserisci nome e dimensioni, poi scegli la parete. Segui le indicazioni per il blocco in alto a sinistra.
   - title: 'Modificare le pagine'
     text: |
-      /boards apre l’editor: immagini, testo live, teste, pulsanti e più pagine.
+      Con /boards edit NAME puoi aggiungere o spostare pagine, cambiare testo, rotazione e aree cliccabili e vedere l’anteprima.
   - title: 'Classifiche e sondaggi'
     text: |
       Mostra classifiche con /boards top e fai votare direttamente sul tabellone.

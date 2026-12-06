@@ -53,7 +53,8 @@ class BoardEditorPanelTest {
         var doc = render(overview(3, 1, List.of(new BoardEditorPanel.Element("text", "Hello traveller")), 0));
         var ids = PanelTesting.ids(doc);
         assertTrue(ids.containsAll(List.of("editor-tabs", "pages", "elements", "text", "add-text", "interval", "edit-page",
-                "add-page", "duplicate", "earlier", "later", "remove-page", "remove-element", "back", "preview", "save", "discard")));
+                "add-page", "duplicate", "earlier", "later", "remove-page", "remove-element", "back", "preview", "save", "discard",
+                "area-pages", "vote", "guestbook", "navigate")));
         assertEquals("1", PanelTesting.find(doc, "pages").get("selected").getAsString());
         assertEquals("0", PanelTesting.find(doc, "elements").get("selected").getAsString());
         assertEquals("Hello traveller", PanelTesting.find(doc, "text").get("value").getAsString());

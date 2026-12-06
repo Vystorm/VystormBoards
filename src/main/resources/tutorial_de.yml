@@ -3,10 +3,10 @@ permission: vystormboards.admin
 pages:
   - title: 'Tafel aufhängen'
     text: |
-      Schau auf die Wand, wo die obere linke Ecke hin soll, und nutze /boards create. Die Tafel besteht aus Rahmen mit Karten.
+      Öffne /boards, wähle Neue Tafel, gib Name und Größe ein und wähle Wand auswählen. Markiere wie angezeigt den Wandblock oben links.
   - title: 'Seiten bearbeiten'
     text: |
-      /boards öffnet den Editor: Bilder, Live-Text, Spielerköpfe, Knöpfe und mehrere Seiten hinzufügen.
+      Mit /boards edit NAME kannst du Seiten hinzufügen oder verschieben, Text und Klickbereiche bearbeiten, die Rotation einstellen und eine Vorschau öffnen.
   - title: 'Ranglisten und Umfragen'
     text: |
       Zeige Ranglisten mit /boards top und lass Spieler direkt an der Tafel abstimmen.

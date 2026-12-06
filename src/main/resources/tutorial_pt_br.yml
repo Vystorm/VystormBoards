@@ -3,10 +3,10 @@ permission: vystormboards.admin
 pages:
   - title: 'Pendurar um painel'
     text: |
-      Olhe para a parede onde ficará o canto superior esquerdo e use /boards create.
+      Abra /boards, escolha um novo painel, informe nome e dimensões e escolha a parede. Siga a indicação para selecionar o bloco superior esquerdo.
   - title: 'Editar páginas'
     text: |
-      /boards abre o editor: imagens, texto ao vivo, cabeças, botões e várias páginas.
+      Com /boards edit NAME, adicione ou mova páginas, edite texto, rotação e áreas clicáveis e confira a prévia antes de salvar.
   - title: 'Rankings e enquetes'
     text: |
       Mostre rankings com /boards top e deixe votar direto no painel.

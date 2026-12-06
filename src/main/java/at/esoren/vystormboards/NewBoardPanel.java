@@ -3,9 +3,6 @@ package at.esoren.vystormboards;
 import Vystorm.vystorm_core.API;
 import Vystorm.vystorm_core.CoreApi;
 import Vystorm.vystorm_core._uiMethods.autoGui.GuiCallbacks;
-import Vystorm.vystorm_core.compat.dialog.DialogButton;
-import Vystorm.vystorm_core.compat.dialog.DialogInput;
-import Vystorm.vystorm_core.compat.dialog.DialogRequest;
 import Vystorm.vystorm_core.panel.*;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -74,8 +71,9 @@ final class NewBoardPanel {
 
     /** Registers the panel; the chest fallback gets the panel's session where Core offers it (0.71.0). */
     static NewBoardPanel register(BoardsPlugin plugin, API core) {
-        NewBoardPanel panel = new NewBoardPanel(plugin, core, core.gui().panels().of(plugin), has("world-pick"));
+        NewBoardPanel panel = new NewBoardPanel(plugin, core, core.gui().panels().of(plugin.owner()), has("world-pick"));
         PanelSpec.Builder spec = PanelSpec.builder(plugin.lang().ref("new-board.title"))
+                .dialogFallback(true)
                 .access(player -> plugin.isEnabled() && player.hasPermission(PERMISSION))
                 .render(panel::render);
         if (has("panel-fallback-context")) NewBoardPick.contextFallback(spec, panel);
@@ -174,14 +172,14 @@ final class NewBoardPanel {
         Form form = Form.of(session);
         Inventory inventory;
         try {
-            inventory = core.gui().createInventory(plugin, null, player.getUniqueId(), 27, plugin.lang().plain(player, "new-board.title"), new GuiCallbacks() {
+            inventory = core.gui().createInventory(plugin.owner(), null, player.getUniqueId(), 27, plugin.lang().plain(player, "new-board.title"), new GuiCallbacks() {
                 @Override public void click(InventoryClickEvent event) {
                     event.setCancelled(true);
                     if (event.getClickedInventory() != event.getView().getTopInventory()) return;
                     int slot = event.getRawSlot();
                     boolean right = event.isRightClick();
                     // dialogs and picks open their own menus: never from inside the click event
-                    Bukkit.getScheduler().runTask(plugin, () -> chestClick(player, session, context, slot, right));
+                    Bukkit.getScheduler().runTask(plugin.owner(), () -> chestClick(player, session, context, slot, right));
                 }
             });
         } catch (RuntimeException failure) {
@@ -213,15 +211,10 @@ final class NewBoardPanel {
         switch (slot) {
             case SLOT_NAME -> {
                 player.closeInventory();
-                // dialogs().open, not dialogs().prompt: prompt throws on Spigot and Paper 1.20.6 with Core 0.59.0 to 0.66.1
-                DialogInput input = DialogInput.text("value", plugin.lang().component(player, "new-board.name")).initial(form.name()).maxLength(32).build();
-                core.dialogs().open(plugin, player, new DialogRequest(plugin.lang().component(player, "new-board.title"), List.of(), List.of(input),
-                        List.of(new DialogButton(plugin.lang().component(player, "new-board.apply"), (who, response) -> {
-                            String text = response.getText("value");
-                            new Form(text == null ? "" : text.strip(), form.width(), form.height()).into(session);
-                            openChest(who, session, context, null);
-                        })),
-                        NewBoardPanel::allowed, () -> openChest(player, session, context, null)));
+                plugin.input(player, "new-board.title", "new-board.name", form.name(), 32, text -> {
+                    new Form(text.strip(), form.width(), form.height()).into(session);
+                    openChest(player, session, context, null);
+                }, () -> openChest(player, session, context, null), NewBoardPanel::allowed);
             }
             case SLOT_WIDTH, SLOT_HEIGHT -> {
                 int step = right ? -1 : 1;

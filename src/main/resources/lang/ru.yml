@@ -80,6 +80,10 @@ commands:
     description: 'Рекламные щиты: создавать, перечислять и удалять доски, рейтинги и опросы'
     aliases: []
     sub:
+      confirm:
+        name: confirm
+        aliases: []
+        description: "Подтвердить"
       edit:
         name: edit
         aliases: []
@@ -116,7 +120,7 @@ commands:
         description: Показать или установить срок опроса по времени сервера; clear удаляет срок
         args:
           id: ID
-          time: ВРЕМЯ|clear
+          time: ВРЕМЯ|set|clear
       poll:
         name: poll
         aliases: []
@@ -132,7 +136,7 @@ commands:
         args:
           id: ID
           action: "remove|clear"
-          number: NUMBER
+          number: ID
       photos:
         name: photos
         aliases: []
@@ -183,7 +187,7 @@ editor:
   interval-prompt: "Секунд на страницу (1–3600)"
   save: "Проверить и применить"
   discard: "Отменить черновик"
-  element-hint: "Нажать: изменить текст. Shift-клик: удалить."
+  element-hint: "Нажать: изменить текст. Shift-клик: удалить. Правый клик перемещает текст."
   back: "К страницам"
   add-text: "Добавить текст"
   text-prompt: "Текст (до 240 символов)"
@@ -242,7 +246,7 @@ panel:
 feature-needs: "<red>Для этого нужна функция «{name}» ({switch}), а она отключена на этом сервере."
 switches:
   boards: "Весь плагин: доски рисуются и реагируют на клики"
-  frame-protection: "Рамки досок нельзя сломать, ударить, повернуть или опустошить"
+  frame-protection: "Закрепляет и защищает рамки. Без защиты их можно убрать до восстановления стенда."
   images: "Картинки и слайд-шоу фото Snapshot"
   animations: "Анимированные GIF играют (выкл.: только первый кадр)"
   text: "Текстовые элементы"
@@ -268,7 +272,7 @@ switches:
   navigation: "Личное листание кнопками страниц"
   editor: "Редактор страниц с личным предпросмотром"
   render-info: "Диагностика отображения через /boards render"
-  tutorial: "Обучение в главном меню (нужен перезапуск)"
+  tutorial: "Обучение в главном меню"
   glow: "Новые доски используют светящиеся рамки"
 placeholder:
   votes: "Голоса опроса или одного варианта"
@@ -344,3 +348,82 @@ area-flag:
   board-frame-protection-desc: "При запрете Boards перестаёт блокировать использование, повреждение и разрушение рамок табло в этой области."
   create-boards: "Создание табло"
   create-boards-desc: "При запрете нельзя создать табло, если блок стены в его левом верхнем углу находится в этой области."
+
+qol:
+  confirm-console: "Введите /boards confirm в течение 60 секунд."
+  expired: "Запрос устарел. Проверьте ещё раз."
+  clear-book: "Удалить {count} записей из книги {book}?"
+  set-deadline: "Задать срок ({time}, время сервера)"
+  clear-deadline: "Снять срок"
+  photos: "Выбор источника фото"
+  player: "Имя игрока"
+  replace: "Заменить {elements} базовых элементов и {pages} страниц доски {name} на {source}?"
+  remove: "Удалить {name} вместе с рамками в мире {world} ({x}, {y}, {z})?"
+  resume: "Продолжить черновик"
+  areas: "Области нажатия"
+  vote: "Голосовать (опрос:вариант)"
+  guestbook: "Подписать книгу"
+  navigate: "Перейти на страницу"
+  target: "Цель"
+  x: "Слева (x)"
+  y: "Сверху (y)"
+  width: "Ширина в пикселях"
+  height: "Высота в пикселях"
+  preview-hint: "В предпросмотре области нажатия выделены жёлтым."
+  boards: "Доски"
+  edit: "Изменить {name}"
+  search: "Найти доску"
+  my-rankings: "Мои рейтинги"
+  open-rankings: "Открыть рейтинги"
+  confirm: "Подтвердить"
+  deadline: "Срок опроса"
+  server-time: "Время закрытия по времени сервера"
+  switch-board: "На доске {current} есть изменения. Сохраните или сбросьте их, чтобы открыть {next}, или продолжите работу."
+
+wait-time: "Повторите через {time}."
+
+guestbook-shorten: "Сократите запись до 60 символов."
+
+board-overlap: "Это место занимает {name}."
+
+action-unavailable: "Действие недоступно."
+
+vote-confirm: "Подтвердить окончательный голос за {option}?"
+
+editor-fixed: "Постоянные элементы"
+
+preview-capacity: "Все 256 карт предпросмотра заняты."
+
+board-heading: "Добро пожаловать"
+
+board-greeting: "Привет"
+
+photo-missing: "Нет папки снимков. Создайте и опубликуйте фото в Snapshot."
+
+photo-empty: "Нет фото для {source}. Добавьте подходящий снимок в Snapshot."
+
+deadline-suspended: "Срок для {poll} приостановлен: {time}"
+
+ranking-empty: "Пока нет результатов"
+
+editor-large: "{page}: записей {count}, на экране до {limit}."
+
+editor-position: "Переместить текст"
+
+poll-reopening: "При отключении сроков откроются {polls}."
+
+include-private: "Включить неопубликованные фото"
+
+number-locale-name: "Формат чисел"
+
+number-locale-help: "Язык числовых значений, например ru-RU."
+
+book-global-name: "Пауза между книгами отзывов"
+
+book-global-help: "Минимум секунд между записями во всех книгах. Ноль отключает паузу."
+
+gif-limit-name: "Воспроизведение длинных GIF"
+
+gif-limit-help: "Свыше 120 кадров truncate показывает начало, а sample охватывает всю длительность."
+
+editor-no-row: "Нет свободной строки. Переместите текст или добавьте страницу."

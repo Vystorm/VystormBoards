@@ -70,6 +70,8 @@ class BugFixRegressionTest {
         set(p, "pollsFile", dir.resolve("polls.yml").toFile());
         for (String field : List.of("boards", "tilesByMap", "lastClick", "rankingTops", "objectiveCache")) set(p, field, new LinkedHashMap<>());
         for (String field : List.of("unreadable", "sampled", "badSources", "boardPolls")) set(p, field, new HashSet<>());
+        set(p, "savedLayouts", Map.of());
+        set(p, "invalidLayouts", Set.of());
         set(p, "leaderboards", new Leaderboards());
         set(p, "polls", new Polls());
         set(p, "cooldowns", new ClickCooldowns());
@@ -145,10 +147,13 @@ class BugFixRegressionTest {
         when(world.getBlockAt(anyInt(), anyInt(), anyInt())).thenReturn(mock(Block.class));
         CommandSender sender = mock(CommandSender.class);
         doCallRealMethod().when(p).remove(any(), any());
+        Lang lang = (Lang) get(p, "lang");
+        when(lang.component(eq(sender), anyString(), any(Object[].class))).thenReturn(net.kyori.adventure.text.Component.empty());
         try (var bukkit = mockStatic(Bukkit.class); var writes = mockStatic(AtomicFiles.class)) {
             bukkit.when(() -> Bukkit.getWorld("world")).thenReturn(world);
             writes.when(() -> AtomicFiles.write(any(Path.class), any(YamlConfiguration.class))).thenThrow(new IOException("disk full"));
             p.remove(sender, new String[]{"remove", "demo"});
+            writes.verify(() -> AtomicFiles.write(any(Path.class), any(YamlConfiguration.class)));
             verifyNoInteractions(world);
             verify((Lang) get(p, "lang")).send(sender, "failed");
             assertEquals(1, boards.size());
@@ -204,6 +209,27 @@ class BugFixRegressionTest {
             verify(packets).open(any(), eq(48.0), any());
             verify(map).addRenderer(any(BoardRuntime.Tile.class));
             assertEquals(List.of(42), YamlConfiguration.loadConfiguration(dir.resolve("boards.yml").toFile()).getIntegerList("boards.demo.maps"));
+        }
+    }
+
+    @Test void reloadReplacesOnlyTheMissingMapInACompleteList() throws Exception {
+        BoardsPlugin p = plugin();
+        p.getConfig().set("render-mode", "entities");
+        Files.writeString(dir.resolve("boards.yml"), "boards: {demo: {world: world, width: 2, maps: [7, 8]}}");
+        World world = mock(World.class);
+        MapView retained = mock(MapView.class), fresh = mock(MapView.class);
+        when(retained.getId()).thenReturn(7);
+        when(fresh.getId()).thenReturn(9);
+        try (var bukkit = mockStatic(Bukkit.class)) {
+            bukkit.when(() -> Bukkit.getWorld("world")).thenReturn(world);
+            bukkit.when(() -> Bukkit.getMap(7)).thenReturn(retained);
+            bukkit.when(() -> Bukkit.createMap(world)).thenReturn(fresh);
+            bukkit.when(() -> Bukkit.getMap(9)).thenReturn(fresh);
+            call(p, "load", new Class<?>[0]);
+            bukkit.verify(() -> Bukkit.createMap(world), times(1));
+            assertEquals(List.of(7, 9), YamlConfiguration.loadConfiguration(dir.resolve("boards.yml").toFile()).getIntegerList("boards.demo.maps"));
+            verify(retained).addRenderer(any(BoardRuntime.Tile.class));
+            verify(fresh).addRenderer(any(BoardRuntime.Tile.class));
         }
     }
 
@@ -320,7 +346,7 @@ class BugFixRegressionTest {
         when(viewer.getWorld()).thenReturn(world); when(world.getName()).thenReturn("world");
         Board board = board("demo", "pages: [[], [], []]");
         Composer composer = (Composer) get(p, "composer");
-        when(composer.render(eq(board), any(), eq("Steve"), any(), anyLong(), eq(1))).thenAnswer(invocation -> {
+        when(composer.render(eq(board), any(), eq("Steve"), any(), anyLong(), eq(1), eq(true))).thenAnswer(invocation -> {
             java.util.function.UnaryOperator<String> placeholders = invocation.getArgument(1);
             assertEquals("2/3", placeholders.apply("{page}/{pages}")); return new int[16384];
         });

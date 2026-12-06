@@ -5,14 +5,14 @@ usage-create-console: <gray>/boards create NAME WIDTH HEIGHT WORLD X Y Z north|e
 usage-remove: <gray>/boards remove NAME
 denied: <red>Ti manca il permesso.
 player-only: <red>Mettilo in gioco.
-reloaded: <green>Vystorm Borse ricaricate ({count} tavole).
-list-header: '<gold>Borse ({count}):'
+reloaded: <green>VystormBoards ricaricato ({count} pannelli).
+list-header: '<gold>Pannelli ({count}):'
 list-entry: <gray>- <yellow>{name}</yellow> {size} al {where}
 bad-name: <red>I nomi possono usare a-z, 0-9, _ e - (max. 32).
 bad-size: <red>Larghezza e altezza devono essere 1 a 16 cornici.
 exists: <red>Un consiglio chiamato {name} esiste già.
-look-at-wall: <red>Guarda il lato di un blocco a parete (max. 10 isolati di distanza).
-no-room: '<red>Nessuna stanza al {x} {y} {z}: ha bisogno di una parete solida dietro e spazio libero davanti.'
+look-at-wall: <red>Guarda il lato di un blocco a parete (max. 10 blocchi di distanza).
+no-room: '<red>Spazio insufficiente al {x} {y} {z}: ha bisogno di una parete solida dietro e spazio libero davanti.'
 created: <green>Consiglio <yellow>{name}</yellow> ({size}) creato. Modificalo in boards.yml, poi /boards reload.
 removed: <green>Bordo {name} rimosso ({frames} cornici).
 unknown-board: <red>Nessun consiglio chiamato {name}.
@@ -80,6 +80,10 @@ commands:
     description: 'Billboards: creare, elencare e rimuovere tavole, classifiche e sondaggi'
     aliases: []
     sub:
+      confirm:
+        name: confirm
+        aliases: []
+        description: "Conferma"
       edit:
         name: edit
         aliases: []
@@ -116,7 +120,7 @@ commands:
         description: Mostra o imposta la scadenza del sondaggio nell'ora del server; clear la rimuove
         args:
           id: ID
-          time: ORA|clear
+          time: ORA|set|clear
       poll:
         name: poll
         aliases: []
@@ -132,7 +136,7 @@ commands:
         args:
           id: ID
           action: "remove|clear"
-          number: NUMBER
+          number: ID
       photos:
         name: photos
         aliases: []
@@ -183,7 +187,7 @@ editor:
   interval-prompt: "Secondi per pagina (1–3600)"
   save: "Controlla e applica"
   discard: "Scarta bozza"
-  element-hint: "Clic: modifica testo. Maiusc-clic: rimuovi."
+  element-hint: "Clic: modifica testo. Maiusc-clic: rimuovi. Clic destro per spostare il testo."
   back: "Torna alle pagine"
   add-text: "Aggiungi testo"
   text-prompt: "Testo (fino a 240 caratteri)"
@@ -242,7 +246,7 @@ panel:
 feature-needs: "<red>Questo richiede «{name}» ({switch}), che è disattivato su questo server."
 switches:
   boards: "L'intero plugin: le bacheche vengono disegnate e reagiscono ai clic"
-  frame-protection: "Le cornici delle bacheche non si possono rompere, colpire, ruotare o svuotare"
+  frame-protection: "Fissa e protegge le cornici. Senza protezione sono rimovibili fino al ripristino del pannello."
   images: "Elementi immagine e presentazioni di foto Snapshot"
   animations: "Le GIF animate si muovono (spento: solo il primo fotogramma)"
   text: "Elementi di testo"
@@ -268,7 +272,7 @@ switches:
   navigation: "Navigazione personale con pulsanti pagina"
   editor: "Editor di pagine con anteprima privata"
   render-info: "Diagnostica di visualizzazione con /boards render"
-  tutorial: "Tutorial nel menu principale (serve un riavvio)"
+  tutorial: "Tutorial nel menu principale"
   glow: "Le nuove bacheche usano cornici luminose"
 placeholder:
   votes: "Voti di un sondaggio o di un'opzione"
@@ -344,3 +348,82 @@ area-flag:
   board-frame-protection-desc: "Se questa opzione è negata, Boards consente di usare, danneggiare o rompere le cornici dei tabelloni in questa zona."
   create-boards: "Creazione di tabelloni"
   create-boards-desc: "Se questa opzione è negata, non si possono creare tabelloni con l’angolo superiore sinistro su un blocco di parete in questa zona."
+
+qol:
+  confirm-console: "Esegui /boards confirm entro 60 secondi."
+  expired: "Richiesta scaduta. Controlla di nuovo."
+  clear-book: "Cancellare le {count} voci di {book}?"
+  set-deadline: "Imposta scadenza ({time}, ora del server)"
+  clear-deadline: "Rimuovi scadenza"
+  photos: "Scegli origine foto"
+  player: "Nome giocatore"
+  replace: "Sostituire {elements} elementi di base e {pages} pagine di {name} con {source}?"
+  remove: "Rimuovere {name} e le cornici in {world} ({x}, {y}, {z})?"
+  resume: "Riprendi bozza"
+  areas: "Aree cliccabili"
+  vote: "Vota (sondaggio:opzione)"
+  guestbook: "Firma il libro"
+  navigate: "Cambia pagina"
+  target: "Destinazione"
+  x: "Sinistra (x)"
+  y: "Alto (y)"
+  width: "Larghezza in pixel"
+  height: "Altezza in pixel"
+  preview-hint: "L’anteprima evidenzia le aree cliccabili in giallo."
+  boards: "Bacheche"
+  edit: "Modifica {name}"
+  search: "Cerca bacheche"
+  my-rankings: "Le mie classifiche"
+  open-rankings: "Apri classifiche"
+  confirm: "Conferma"
+  deadline: "Scadenza sondaggio"
+  server-time: "Ora di chiusura del server"
+  switch-board: "Il pannello {current} ha modifiche in sospeso. Salvale o scartale per aprire {next}, oppure riprendi la bozza."
+
+wait-time: "Riprova tra {time}."
+
+guestbook-shorten: "Riduci il testo a 60 caratteri."
+
+board-overlap: "Questa casella appartiene a {name}."
+
+action-unavailable: "Azione non disponibile."
+
+vote-confirm: "Confermi il voto definitivo per {option}?"
+
+editor-fixed: "Elementi fissi"
+
+preview-capacity: "Le 256 mappe di anteprima sono in uso."
+
+board-heading: "Benvenuti"
+
+board-greeting: "Ciao"
+
+photo-missing: "Cartella foto assente. Scatta e pubblica una foto in Snapshot."
+
+photo-empty: "Nessuna foto per {source}. Aggiungi una foto corrispondente in Snapshot."
+
+deadline-suspended: "Scadenza sospesa per {poll}: {time}"
+
+ranking-empty: "Nessun punteggio"
+
+editor-large: "{page} contiene {count} voci, mostrate a gruppi di {limit}."
+
+editor-position: "Sposta testo"
+
+poll-reopening: "Disattivare le scadenze riaprirebbe {polls}."
+
+include-private: "Includi foto non pubblicate"
+
+number-locale-name: "Lingua dei numeri"
+
+number-locale-help: "Lingua dei valori numerici, ad esempio it-IT."
+
+book-global-name: "Attesa tra libri degli ospiti"
+
+book-global-help: "Secondi minimi tra firme in qualsiasi libro. Zero disattiva questa attesa."
+
+gif-limit-name: "Riproduzione GIF lunghe"
+
+gif-limit-help: "Oltre 120 fotogrammi, truncate mostra la parte iniziale e sample copre tutta la durata."
+
+editor-no-row: "Nessuna riga libera. Sposta il testo o crea una pagina."

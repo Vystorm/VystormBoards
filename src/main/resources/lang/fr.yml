@@ -11,8 +11,8 @@ list-entry: <gray>- <yellow>{name}</yellow> {size} à {where}
 bad-name: <red>Les noms peuvent utiliser a-z, 0-9, _ et - (max. 32).
 bad-size: <red>La largeur et la hauteur doivent être de 1 à 16 cadres.
 exists: <red>Une planche appelée {name} existe déjà.
-look-at-wall: <red>Regardez le côté d'un bloc mural (max. 10 pâtés de maisons).
-no-room: '<red>Pas de chambre à {x} {y} {z}: besoin d''un mur solide derrière et espace libre à l''avant.'
+look-at-wall: <red>Regardez le côté d'un bloc mural (max. 10 blocs).
+no-room: '<red>Espace insuffisant à {x} {y} {z}: besoin d''un mur solide derrière et espace libre à l''avant.'
 created: <green>Conseil <yellow>{name}</yellow> ({size}) créé. Modifier en boards.yml, puis /boards reload.
 removed: <green>Tableau {name} enlevé (cadres {frames}).
 unknown-board: <red>Pas de tableau appelé {name}.
@@ -82,6 +82,10 @@ commands:
     description: 'Panneaux d''affichage : créer, lister et supprimer des panneaux, des classements et des sondages'
     aliases: []
     sub:
+      confirm:
+        name: confirm
+        aliases: []
+        description: "Confirmer"
       edit:
         name: edit
         aliases: []
@@ -118,7 +122,7 @@ commands:
         description: Afficher ou définir la date limite d'un sondage en heure du serveur; clear la supprime
         args:
           id: ID
-          time: HEURE|clear
+          time: HEURE|set|clear
       poll:
         name: poll
         aliases: []
@@ -134,7 +138,7 @@ commands:
         args:
           id: ID
           action: "remove|clear"
-          number: NUMBER
+          number: ID
       photos:
         name: photos
         aliases: []
@@ -185,7 +189,7 @@ editor:
   interval-prompt: "Secondes par page (1–3600)"
   save: "Vérifier et appliquer"
   discard: "Abandonner le brouillon"
-  element-hint: "Clic : modifier le texte. Maj-clic : supprimer."
+  element-hint: "Clic : modifier le texte. Maj-clic : supprimer. Clic droit pour déplacer le texte."
   back: "Retour aux pages"
   add-text: "Ajouter du texte"
   text-prompt: "Texte (240 caractères maximum)"
@@ -244,7 +248,7 @@ panel:
 feature-needs: "<red>Cela nécessite « {name} » ({switch}), qui est désactivé sur ce serveur."
 switches:
   boards: "Tout le plugin : les panneaux sont dessinés et réagissent aux clics"
-  frame-protection: "Les cadres des panneaux ne peuvent être cassés, frappés, tournés ni vidés"
+  frame-protection: "Fixer et protéger les cadres. Sans protection, ils sont amovibles jusqu’à la restauration du panneau."
   images: "Éléments image et diaporamas de photos Snapshot"
   animations: "Les GIF animés jouent (désactivé : première image seulement)"
   text: "Éléments de texte"
@@ -270,7 +274,7 @@ switches:
   navigation: "Navigation personnelle avec des boutons de page"
   editor: "Éditeur de pages avec aperçu privé"
   render-info: "Diagnostic d'affichage avec /boards render"
-  tutorial: "Tutoriel dans le menu principal (redémarrage nécessaire)"
+  tutorial: "Tutoriel dans le menu principal"
   glow: "Les nouveaux panneaux utilisent des cadres lumineux"
 placeholder:
   votes: "Votes d'un sondage ou d'une option"
@@ -346,3 +350,82 @@ area-flag:
   board-frame-protection-desc: "Interdire cette option empêche Boards de bloquer l’utilisation, les dégâts et la destruction des cadres de panneau dans cette zone."
   create-boards: "Création de panneaux"
   create-boards-desc: "Interdire cette option empêche de placer de nouveaux panneaux dont le coin supérieur gauche se trouve sur un bloc de mur de cette zone."
+
+qol:
+  confirm-console: "Exécutez /boards confirm dans les 60 secondes."
+  expired: "Demande expirée. Vérifiez à nouveau."
+  clear-book: "Effacer les {count} entrées de {book} ?"
+  set-deadline: "Fixer la clôture ({time}, heure du serveur)"
+  clear-deadline: "Annuler la clôture"
+  photos: "Choisir une source de photos"
+  player: "Nom du joueur"
+  replace: "Remplacer les {elements} éléments de base et les {pages} pages de {name} par {source} ?"
+  remove: "Supprimer {name} et ses cadres dans {world} ({x}, {y}, {z}) ?"
+  resume: "Reprendre le brouillon"
+  areas: "Zones cliquables"
+  vote: "Voter (sondage:option)"
+  guestbook: "Signer le livre"
+  navigate: "Changer de page"
+  target: "Cible"
+  x: "Gauche (x)"
+  y: "Haut (y)"
+  width: "Largeur en pixels"
+  height: "Hauteur en pixels"
+  preview-hint: "Les zones cliquables sont encadrées en jaune dans l’aperçu."
+  boards: "Panneaux"
+  edit: "Modifier {name}"
+  search: "Rechercher un panneau"
+  my-rankings: "Mes classements"
+  open-rankings: "Ouvrir les classements"
+  confirm: "Confirmer"
+  deadline: "Clôture du sondage"
+  server-time: "Heure de clôture du serveur"
+  switch-board: "Le brouillon {current} a des modifications. Enregistrez-les ou abandonnez-les pour ouvrir {next}, ou reprenez le brouillon."
+
+wait-time: "Réessayez dans {time}."
+
+guestbook-shorten: "Limitez votre message à 60 caractères."
+
+board-overlap: "Cette case appartient à {name}."
+
+action-unavailable: "Cette action est indisponible."
+
+vote-confirm: "Voter pour {option} définitivement ?"
+
+editor-fixed: "Éléments fixes"
+
+preview-capacity: "Les 256 cartes d’aperçu sont utilisées."
+
+board-heading: "Bienvenue"
+
+board-greeting: "Bonjour"
+
+photo-missing: "Dossier de photos absent. Prenez et publiez une photo dans Snapshot."
+
+photo-empty: "Aucune photo pour {source}. Ajoutez une photo correspondante dans Snapshot."
+
+deadline-suspended: "Échéance suspendue pour {poll} : {time}"
+
+ranking-empty: "Aucun score pour le moment"
+
+editor-large: "{page} contient {count} entrées, affichées par groupes de {limit}."
+
+editor-position: "Déplacer le texte"
+
+poll-reopening: "Désactiver les échéances rouvrirait {polls}."
+
+include-private: "Inclure les photos non publiées"
+
+number-locale-name: "Langue des nombres"
+
+number-locale-help: "Langue des valeurs numériques, par exemple fr-FR."
+
+book-global-name: "Délai entre livres d’or"
+
+book-global-help: "Secondes minimales entre deux signatures, tous livres confondus. Zéro désactive ce délai."
+
+gif-limit-name: "Lecture des GIF longs"
+
+gif-limit-help: "Au-delà de 120 images, truncate garde le début et sample couvre toute la durée."
+
+editor-no-row: "Aucune ligne libre. Déplacez le texte ou créez une page."

@@ -3,10 +3,10 @@ permission: vystormboards.admin
 pages:
   - title: 'Accrocher un panneau'
     text: |
-      Regardez le mur à l’endroit du coin supérieur gauche et utilisez /boards create.
+      Ouvrez /boards, créez un panneau, saisissez son nom et ses dimensions puis choisissez le mur. Suivez les indications pour sélectionner le bloc en haut à gauche.
   - title: 'Modifier les pages'
     text: |
-      /boards ouvre l’éditeur : images, texte en direct, têtes, boutons et plusieurs pages.
+      Avec /boards edit NAME, ajoutez ou déplacez des pages, modifiez le texte, la rotation et les zones cliquables, puis affichez un aperçu.
   - title: 'Classements et sondages'
     text: |
       Affichez des classements avec /boards top et laissez voter sur le panneau.

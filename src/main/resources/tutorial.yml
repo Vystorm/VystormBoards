@@ -3,10 +3,10 @@ permission: vystormboards.admin
 pages:
   - title: 'Hang a board'
     text: |
-      Look at a wall where the top-left corner should be and use /boards create. The board is built from item frames with maps.
+      Open /boards, choose New board, enter the name and dimensions, then select Choose wall. Follow the prompt to select the top-left wall block.
   - title: 'Edit pages'
     text: |
-      /boards opens the editor: add images, live text, player heads, buttons and several pages.
+      Use /boards edit NAME to edit an existing board. Add or reorder pages, edit text, set rotation, configure click areas and preview before saving.
   - title: 'Rankings and polls'
     text: |
       Show leaderboards with /boards top and let players vote in polls right on the board.

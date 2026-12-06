@@ -30,7 +30,9 @@ class BrokenYamlTest {
         doReturn(Logger.getLogger("BrokenYamlTest")).when(plugin).getLogger();
         doAnswer(call -> config.get()).when(plugin).getConfig();
         doAnswer(call -> { config.set(bukkitLoad(configFile)); return null; }).when(plugin).reloadConfig();
-        doAnswer(call -> { config.get().save(configFile); return null; }).when(plugin).saveConfig();
+        var owner = mock(org.bukkit.plugin.java.JavaPlugin.class);
+        field(plugin, "owner", owner);
+        doAnswer(call -> { config.get().save(configFile); return null; }).when(owner).saveConfig();
         field(plugin, "lang", mock(Lang.class));
         return plugin;
     }
@@ -46,7 +48,7 @@ class BrokenYamlTest {
         Path config = Files.writeString(dir.resolve("config.yml"), BROKEN);
         BoardsPlugin plugin = plugin();
         assertFalse(plugin.readConfig());
-        verify(plugin, never()).saveConfig();
+        verify(plugin.owner(), never()).saveConfig();
         assertArrayEquals(BROKEN.getBytes(), Files.readAllBytes(config));
     }
 

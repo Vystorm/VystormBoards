@@ -1,3 +1,23 @@
+## 1.24.1 — 2026-12-06
+
+- A broken boards.yml now keeps live boards online. Reload also retries repaired poll, ranking and guestbook files.
+- Admins can save drafts for different boards independently. Duplicating a page copies its buttons.
+- Applying a photo slideshow removes the previous buttons. Newest and photographer feeds show published photos by default. Use all:newest or all:player:NAME to explicitly include private photos.
+
+- Board clicks follow the picture on the clicked tile. Page selection survives reconnects. Daily button waits survive restarts, and irreversible votes ask for confirmation.
+- Guestbooks keep older signatures, count the full book and show eight entries at a time. Signing starts the wait only after acceptance.
+- Entity walls repair missing maps and outdated frames. Placement checks also detect packet walls.
+- The editor supports fixed text, larger existing layouts and full-resolution tile previews. Unsaved drafts survive reconnects during the same server run.
+- Set number-source-locale to match numeric placeholders or animated-images.overflow to sample a long GIF. The tutorial setting now applies on reload.
+
+## 1.24.0 (2026-12-03)
+
+- Use `/boards` or `/vboards` to search saved boards or start a new one. The editor protects changed drafts, lets you add voting, guestbook and navigation click areas, and highlights their bounds in the preview.
+- Board removal, photo replacement and guestbook moderation now ask for confirmation. Guestbook removal keeps targeting the same signature when new messages arrive. Signing and chest editor text fields use the compatible dialog.
+- Open My rankings in the player menu or view someone’s places from their player icon. Poll results include deadline controls. Unknown poll IDs and incomplete board coordinates now give feedback before anything changes.
+
+- Boards now starts in Lite mode when Vystorm Core is missing, disabled or older than 0.65.0. To display the live player count, sneak and right-click an empty item frame with an empty map in your main hand. You need the board admin permission. Existing boards with saved maps also show their background, public text and shapes. Install or update Core and restart for the board editor, menus and packet displays.
+
 ## 1.23.0 (2026-11-29)
 
 - With Vystorm Core 0.74.0 or newer and Vystorm Protect, open **Plugins** in Protect’s area menu to control board clicks (including polls and guestbooks), board frame protection and new board placement. Without these integrations, boards behave as before.

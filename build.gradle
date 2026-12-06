@@ -1,6 +1,6 @@
 plugins { id 'java' }
 group = 'at.esoren'
-version = '1.23.0'
+version = '1.24.1'
 repositories {
     mavenCentral()
     maven { url = 'https://repo.papermc.io/repository/maven-public/' }
@@ -31,6 +31,14 @@ tasks.register('compat1206', JavaCompile) {
     }
 }
 tasks.named('check') { dependsOn tasks.named('compat1206') }
-test { useJUnitPlatform() }
+test { useJUnitPlatform(); exclude '**/Lite*Test.class' }
+tasks.register('liteTest', Test) {
+    useJUnitPlatform()
+    testClassesDirs = sourceSets.test.output.classesDirs
+    def coreJar = files(providers.gradleProperty('vystormCoreJar').getOrElse('libs/Vystorm_Core.jar'))
+    classpath = sourceSets.test.runtimeClasspath - coreJar
+    include '**/Lite*Test.class'
+}
+tasks.named('check') { dependsOn tasks.named('liteTest') }
 processResources { inputs.property('version', project.version); filesMatching('plugin.yml') { expand(version: project.version) } }
 jar { archiveFileName = "VystormBoards-${project.version}.jar"; from('LICENSE'); from('PROVENANCE.md') }

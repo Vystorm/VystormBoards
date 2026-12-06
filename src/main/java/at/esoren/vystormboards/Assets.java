@@ -53,9 +53,11 @@ final class Assets implements Composer.Images {
     }
 
     void clear() {
+        generation++;
         fitted.clear();
         originals.clear();
         snapshotRead.clear();
+        albums.clear();
         missingLogged.clear();
     }
 
@@ -68,19 +70,40 @@ final class Assets implements Composer.Images {
     /** When each snapshot: source was last read; they are read again after a minute so new photos appear. */
     private final Map<String, Long> snapshotRead = new ConcurrentHashMap<>();
 
+    private final Map<String, SnapshotPhotos.Album> albums = new java.util.HashMap<>();
+    private long generation;
+
     private Loaded snapshot(String file) {
         if (!plugin.getConfig().getBoolean("snapshot-photos.enabled", true)) return null; // switched off: nothing read or drawn
         long now = System.currentTimeMillis();
         Long read = snapshotRead.get(file);
         if (read != null && now - read < 60_000) return originals.get(file);
         snapshotRead.put(file, now);
-        fitted.keySet().removeIf(key -> key.file().equals(file));
         var config = plugin.getConfig();
         Path photos = plugin.getDataFolder().toPath().getParent().resolve("VystormSnapshot").resolve("photos");
-        Loaded loaded = SnapshotPhotos.load(photos, file, Math.clamp(config.getInt("snapshot-photos.max", 30), 1, 120), config.getInt("snapshot-photos.seconds", 8));
-        if (loaded == null) { originals.remove(file); if (missingLogged.putIfAbsent(file, true) == null) logger.info("No Snapshot photos for board image " + file + " yet"); }
-        else { originals.put(file, loaded); missingLogged.remove(file); }
-        return loaded;
+        int max = Math.clamp(config.getInt("snapshot-photos.max", 30), 1, 120);
+        int seconds = config.getInt("snapshot-photos.seconds", 8);
+        long request = generation;
+        var previous = albums.get(file);
+        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+            var album = SnapshotPhotos.refresh(photos, file, max, seconds, previous == null ? Map.of() : previous.photos());
+            if (!plugin.isEnabled()) return;
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                if (generation != request || !Long.valueOf(now).equals(snapshotRead.get(file))) return;
+                Loaded loaded = album.loaded();
+                albums.put(file, album);
+                if (java.util.Objects.equals(originals.get(file), loaded)) return;
+                fitted.keySet().removeIf(key -> key.file().equals(file));
+                if (loaded == null) originals.remove(file);
+                else originals.put(file, loaded);
+                changed.run();
+            });
+        });
+        return originals.get(file);
+    }
+
+    void refreshPhotos(String file) {
+        if (SnapshotPhotos.source(file)) snapshot(file);
     }
 
     private Loaded original(String file) {
@@ -89,7 +112,7 @@ final class Assets implements Composer.Images {
         if (known != null) return known;
         try {
             Path path = inside(folder, file);
-            Loaded image = path == null || !Files.isRegularFile(path) ? null : read(path);
+            Loaded image = path == null || !Files.isRegularFile(path) ? null : read(path, plugin.getConfig().getString("animated-images.overflow", "truncate").equalsIgnoreCase("sample"), logger);
             if (image == null) {
                 if (missingLogged.putIfAbsent(file, true) == null) logger.warning("Board image not found or unreadable: images/" + file);
                 return null;
@@ -104,6 +127,10 @@ final class Assets implements Composer.Images {
 
     /** Reads stills with ImageIO; GIFs frame by frame, composed on a canvas of the GIF's full size (max. 120 frames). */
     static Loaded read(Path path) throws IOException {
+        return read(path, false, null);
+    }
+
+    static Loaded read(Path path, boolean sample, Logger logger) throws IOException {
         if (!path.getFileName().toString().toLowerCase(java.util.Locale.ROOT).endsWith(".gif")) {
             BufferedImage still = ImageIO.read(path.toFile());
             return still == null ? null : new Loaded(List.of(still), 100);
@@ -114,7 +141,9 @@ final class Assets implements Composer.Images {
             javax.imageio.ImageReader reader = readers.next();
             try {
             reader.setInput(input, false);
-            int count = Math.min(120, reader.getNumImages(true));
+            int total = reader.getNumImages(true);
+            if (total > 120 && logger != null) logger.warning(path.getFileName() + ": " + total + " frames, limit 120. Set animated-images.overflow to sample for the whole animation.");
+            int count = sample ? total : Math.min(120, total);
             BufferedImage first = reader.read(0);
             int width = first.getWidth(), height = first.getHeight(), delay = 100;
             javax.imageio.metadata.IIOMetadata stream = reader.getStreamMetadata();
@@ -133,7 +162,11 @@ final class Assets implements Composer.Images {
                 org.w3c.dom.Node tree = (org.w3c.dom.Node) reader.getImageMetadata(i).getAsTree("javax_imageio_gif_image_1.0");
                 org.w3c.dom.Node descriptor = child(tree, "ImageDescriptor"), control = child(tree, "GraphicControlExtension");
                 int left = descriptor == null ? 0 : attribute(descriptor, "imageLeftPosition", 0), top = descriptor == null ? 0 : attribute(descriptor, "imageTopPosition", 0);
-                delays.add(control == null ? delay : Math.max(20, attribute(control, "delayTime", 10) * 10));
+                int frameDelay = control == null ? delay : Math.max(20, attribute(control, "delayTime", 10) * 10);
+                int bucket = count <= 120 ? i : (int)((long)i * 119 / (count - 1));
+                boolean keep = bucket == frames.size();
+                if (keep) delays.add(frameDelay);
+                else delays.set(bucket, Math.addExact(delays.get(bucket), frameDelay));
                 String disposal = control == null ? "" : ((org.w3c.dom.Element) control).getAttribute("disposalMethod");
                 BufferedImage previous = null;
                 if (disposal.equals("restoreToPrevious")) {
@@ -144,11 +177,13 @@ final class Assets implements Composer.Images {
                 Graphics2D g = canvas.createGraphics();
                 g.drawImage(frame, left, top, null);
                 g.dispose();
-                BufferedImage copy = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-                Graphics2D c = copy.createGraphics();
-                c.drawImage(canvas, 0, 0, null);
-                c.dispose();
-                frames.add(copy);
+                if (keep) {
+                    BufferedImage copy = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+                    Graphics2D c = copy.createGraphics();
+                    c.drawImage(canvas, 0, 0, null);
+                    c.dispose();
+                    frames.add(copy);
+                }
                 if (previous != null) canvas = previous;
                 else if (disposal.equals("restoreToBackgroundColor")) {
                     Graphics2D clear = canvas.createGraphics();

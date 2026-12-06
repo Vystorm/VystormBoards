@@ -10,14 +10,16 @@ import org.bukkit.configuration.file.YamlConfiguration;
  * Guestbook boards (no server, unit-tested): a click area with {@code guestbook: ID} lets players leave a short line;
  * texts show the newest entries through {@code {guestbook:ID:N}} (N = 1 for the newest), {@code {guestbook:ID:N:name}},
  * {@code {guestbook:ID:N:text}} and {@code {guestbook:ID:count}}. Plain text only (MiniMessage tags are escaped).
- * At most {@link #MAX_ENTRIES} entries per book, oldest dropped first. Saved in guestbooks.yml.
+ * The newest {@link #MAX_ENTRIES} entries are available on the wall. Older entries stay in the archive. Saved in guestbooks.yml.
  */
 public final class Guestbooks {
     public static final Pattern ID = Polls.ID;
     public static final int MAX_ENTRIES = 50, MAX_TEXT = 60;
     private static final Pattern PLACEHOLDER = Pattern.compile("\\{guestbook:([a-z0-9_-]{1,32}):(count|\\d{1,2})(?::(name|text))?}", Pattern.CASE_INSENSITIVE);
 
-    public record Entry(UUID player, String name, String text, long time) {}
+    public record Entry(UUID id, UUID player, String name, String text, long time) {
+        public Entry(UUID player, String name, String text, long time) { this(UUID.randomUUID(), player, name, text, time); }
+    }
 
     private final Map<String, Deque<Entry>> books = new LinkedHashMap<>();
     private boolean dirty;
@@ -28,16 +30,22 @@ public final class Guestbooks {
         StringBuilder out = new StringBuilder();
         for (char c : raw.toCharArray()) out.append(Character.isISOControl(c) || c == '<' || c == '>' || c == '§' ? ' ' : c);
         String s = out.toString().replaceAll("\\s{2,}", " ").strip();
-        return s.length() > MAX_TEXT ? s.substring(0, MAX_TEXT).strip() : s;
+        return s;
+    }
+
+    private static final Pattern GRAPHEME = Pattern.compile("\\X");
+
+    static boolean tooLong(String text) {
+        return GRAPHEME.matcher(clean(text)).results().limit(MAX_TEXT + 1).count() > MAX_TEXT;
     }
 
     /** Adds an entry (newest first); false when the text is empty after cleaning or the id is invalid. */
     public boolean add(String book, UUID player, String name, String text, long now) {
         String clean = clean(text);
-        if (clean.isEmpty() || book == null || !ID.matcher(book).matches()) return false;
+        if (clean.isEmpty() || tooLong(clean) || book == null || !ID.matcher(book).matches()) return false;
         Deque<Entry> entries = books.computeIfAbsent(book, b -> new ArrayDeque<>());
         entries.addFirst(new Entry(player, name, clean, now));
-        while (entries.size() > MAX_ENTRIES) entries.removeLast();
+
         dirty = true;
         return true;
     }
@@ -53,6 +61,13 @@ public final class Guestbooks {
         list.remove(index - 1);
         entries.clear();
         entries.addAll(list);
+        dirty = true;
+        return true;
+    }
+
+    public boolean remove(String book, UUID id) {
+        Deque<Entry> entries = books.get(book);
+        if (entries == null || !entries.removeIf(entry -> entry.id().equals(id))) return false;
         dirty = true;
         return true;
     }
@@ -75,12 +90,12 @@ public final class Guestbooks {
         StringBuilder out = new StringBuilder();
         while (m.find()) {
             String book = m.group(1).toLowerCase(Locale.ROOT), what = m.group(2).toLowerCase(Locale.ROOT), part = m.group(3);
-            List<Entry> entries = entries(book);
+            Deque<Entry> entries = books.get(book);
             String value;
-            if (what.equals("count")) value = Integer.toString(entries.size());
+            if (what.equals("count")) value = Integer.toString(entries == null ? 0 : entries.size());
             else {
                 int n = Integer.parseInt(what);
-                Entry e = n >= 1 && n <= entries.size() ? entries.get(n - 1) : null;
+                Entry e = entries != null && n >= 1 && n <= MAX_ENTRIES ? entries.stream().skip(n - 1).findFirst().orElse(null) : null;
                 value = e == null ? "" : part == null ? e.name() + ": " + e.text() : part.equalsIgnoreCase("name") ? e.name() : e.text();
             }
             m.appendReplacement(out, Matcher.quoteReplacement(value));
@@ -96,12 +111,16 @@ public final class Guestbooks {
         for (String book : all.getKeys(false)) {
             if (!ID.matcher(book).matches()) continue;
             Deque<Entry> entries = new ArrayDeque<>();
+            Set<UUID> seen = new HashSet<>();
             for (Map<?, ?> raw : all.getMapList(book)) {
                 try {
-                    entries.addLast(new Entry(UUID.fromString(String.valueOf(raw.get("player"))), String.valueOf(raw.get("name")),
+                    UUID id = raw.containsKey("id") ? UUID.fromString(raw.get("id").toString())
+                            : UUID.nameUUIDFromBytes((book + "/" + entries.size() + "/" + raw).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    while (!seen.add(id)) id = UUID.nameUUIDFromBytes(id.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    entries.addLast(new Entry(id, UUID.fromString(String.valueOf(raw.get("player"))), String.valueOf(raw.get("name")),
                             clean(String.valueOf(raw.get("text"))), Long.parseLong(String.valueOf(raw.get("time")))));
                 } catch (RuntimeException skipped) { /* broken entry */ }
-                if (entries.size() >= MAX_ENTRIES) break;
+
             }
             if (!entries.isEmpty()) books.put(book, entries);
         }
@@ -114,6 +133,7 @@ public final class Guestbooks {
             List<Map<String, Object>> list = new ArrayList<>();
             for (Entry e : entries) {
                 Map<String, Object> m = new LinkedHashMap<>();
+                m.put("id", e.id().toString());
                 m.put("player", e.player().toString());
                 m.put("name", e.name());
                 m.put("text", e.text());

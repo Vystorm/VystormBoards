@@ -37,9 +37,10 @@ final class BoardEditorPanel implements BoardEditor.PanelView {
 
     /** @param panelsPart {@code api.gui().panels()} */
     static BoardEditorPanel register(BoardsPlugin plugin, PanelsInterface panelsPart, BoardEditor editor) {
-        Panels panels = panelsPart.of(plugin);
+        Panels panels = panelsPart.of(plugin.owner());
         BoardEditorPanel panel = new BoardEditorPanel(plugin, editor, panels);
         panels.register(NAME, PanelSpec.builder(plugin.lang().ref("editor.title"))
+                .dialogFallback(true)
                 .access(player -> plugin.isEnabled() && editor.session(player) != null)
                 .render(panel::render)
                 .fallback(player -> editor.openChest(player, "elements".equals(panel.tabs.get(player.getUniqueId()))
@@ -105,8 +106,22 @@ final class BoardEditorPanel implements BoardEditor.PanelView {
                 selectedElements.put(id, value.toString());
             }
             case "tab" -> {
-                if (!List.of("pages", "elements").contains(value)) return invalid();
+                if (!List.of("pages", "elements", "areas", "fixed").contains(value)) return invalid();
                 tabs.put(id, value.toString());
+            }
+            case "vote", "guestbook", "navigate" -> {
+                action.closeAndThen(next -> {
+                    if (editor.current(next, view.session(), view.revision())) editor.area(next, view.session(), view.page(), operation);
+                });
+                return Result.ok();
+            }
+            case "position" -> {
+                action.closeAndThen(next -> editor.moveText(next, view.session(), view.page(), view.element()));
+                return Result.ok();
+            }
+            case "fixed" -> {
+                action.closeAndThen(next -> { if (editor.current(next, view.session(), view.revision())) editor.openChest(next, -2); });
+                return Result.ok();
             }
             case "new-board" -> {
                 // the draft stays open; /boards edit returns to it
@@ -118,7 +133,8 @@ final class BoardEditorPanel implements BoardEditor.PanelView {
                 return Result.ok();
             }
             default -> {
-                if (!editor.change(player, view.session(), view.revision(), operation, view.page(), view.element(), value)) return invalid();
+                if (!editor.change(player, view.session(), view.revision(), operation, view.page(), view.element(), value))
+                    return operation.equals("add-text") ? Result.error(plugin.lang().ref("editor-no-row")) : invalid();
                 if (operation.equals("earlier") || operation.equals("later"))
                     selectedPages.put(id, Integer.toString(view.page() + (operation.equals("earlier") ? -1 : 1)));
                 if (operation.equals("remove-page")) selectedElements.remove(id);
@@ -180,6 +196,7 @@ final class BoardEditorPanel implements BoardEditor.PanelView {
                     .value(element.content()).maxLength(240).submitOnEnter()
                     .onChange((a, value) -> actions.run(a, view, "text", value)));
             else elementDetails.child(Ui.text(element.content()));
+            if (element.editable()) elementDetails.child(button(ctx, view, actions, "position", "editor-position", Material.COMPASS));
             elementDetails.child(button(ctx, view, actions, "remove-element", "panel.remove-element", Material.BARRIER).danger()
                     .confirm(ctx.text("panel.remove-element"), ctx.text("panel.remove-element-confirm")));
         } else elementDetails.child(Ui.text(ctx.text("panel.empty")));
@@ -188,9 +205,18 @@ final class BoardEditorPanel implements BoardEditor.PanelView {
                 Ui.input("add-text", ctx.text("editor.add-text")).value("").maxLength(240).submitOnEnter()
                         .disabled(page.elements().size() >= 45).onChange((a, value) -> actions.run(a, view, "add-text", value)));
 
+        Ui.ListView areaPages = Ui.list("area-pages").selected(Integer.toString(view.page()))
+                .onSelect((a, value) -> actions.run(a, view, "select-page", value));
+        for (int i = 0; i < view.pages().size(); i++)
+            areaPages.item(Ui.listItem(Integer.toString(i), ctx.text("editor.page", "page", i + 1)));
+        var presets = Ui.col().child(Ui.text(ctx.text("qol.preview-hint")));
+        for (String preset : List.of("vote", "guestbook", "navigate"))
+            presets.child(button(ctx, view, actions, preset, "qol." + preset, Material.STONE_BUTTON));
         return panel.child(Ui.tabs("editor-tabs").select(view.tab())
                         .tab("pages", ctx.text("panel.pages"), overview)
                         .tab("elements", ctx.text("panel.edit-page"), editing)
+                        .tab("areas", ctx.text("qol.areas"), Ui.row().children(areaPages, presets))
+                        .tab("fixed", ctx.text("editor-fixed"), button(ctx, view, actions, "edit-fixed", "editor-fixed", Material.PAINTING, "fixed", ""))
                         .onTab((a, value) -> actions.run(a, view, "tab", value)))
                 .footer(button(ctx, view, actions, "back", "editor.back", Material.ARROW, "tab", "pages").ghost(),
                         button(ctx, view, actions, "preview", "editor.preview", Material.FILLED_MAP).ghost(),

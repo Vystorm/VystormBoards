@@ -39,9 +39,12 @@ public final class Composer {
         List<Leaderboards.Ranked> ranking(String source, boolean lowest);
 
         /** The element with the order and format its ranking describes where it set none (rankings of other plugins). */
+        default String empty(String source) { return ""; }
+
         default Board.Top effective(Board.Top top) { return top; }
     }
 
+    java.util.Locale numberLocale = java.util.Locale.US;
     private final Images images;
     private final Function<String, BufferedImage> faces;
     private Rankings rankings = (source, lowest) -> List.of();
@@ -85,13 +88,18 @@ public final class Composer {
     }
 
     public int[] render(Board board, UnaryOperator<String> placeholders, String viewer, java.util.function.Predicate<String> allowed, long now, int page) {
+        return render(board, placeholders, viewer, allowed, now, page, false);
+    }
+
+    int[] render(Board board, UnaryOperator<String> placeholders, String viewer, java.util.function.Predicate<String> allowed,
+                 long now, int page, boolean preview) {
         int width = board.pixelWidth(), height = board.pixelHeight();
         BufferedImage canvas = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
         Graphics2D g = canvas.createGraphics();
         try {
             g.setColor(new Color(board.background));
             g.fillRect(0, 0, width, height);
-            for (Board.Element element : board.visiblePage(page)) draw(g, element, placeholders, viewer, allowed, now, width, height);
+            for (Board.Element element : board.visiblePage(page)) draw(g, element, placeholders, viewer, allowed, now, width, height, preview);
         } finally {
             g.dispose();
         }
@@ -102,12 +110,12 @@ public final class Composer {
     }
 
     private void draw(Graphics2D g, Board.Element element, UnaryOperator<String> placeholders, String viewer, java.util.function.Predicate<String> allowed,
-                      long now, int width, int height) {
+                      long now, int width, int height, boolean preview) {
         switch (element) {
             case Board.Gated gated -> {
                 boolean negate = gated.permission().startsWith("!");
                 boolean has = allowed.test(negate ? gated.permission().substring(1) : gated.permission());
-                if (has != negate) draw(g, gated.element(), placeholders, viewer, allowed, now, width, height);
+                if (has != negate) draw(g, gated.element(), placeholders, viewer, allowed, now, width, height, preview);
             }
             case Board.Rect rect -> {
                 if (!switches.on(Feature.RECTANGLES)) return;
@@ -118,8 +126,8 @@ public final class Composer {
             }
             case Board.Progress bar -> {
                 if (!switches.on(Feature.PROGRESS)) return;
-                double max = Board.number(placeholders.apply(bar.max()));
-                double value = Board.number(placeholders.apply(bar.value()));
+                double max = Board.number(placeholders.apply(bar.max()), numberLocale);
+                double value = Board.number(placeholders.apply(bar.value()), numberLocale);
                 g.setColor(new Color(bar.backgroundRgb()));
                 g.fillRect(bar.x(), bar.y(), bar.w(), bar.h());
                 g.setColor(new Color(bar.rgb()));
@@ -134,7 +142,7 @@ public final class Composer {
                     g.drawImage(face, head.x(), head.y(), head.size(), head.size(), null);
                 }
             }
-            case Board.Text text -> { if (switches.on(Feature.TEXT)) drawText(g, text, placeholders.apply(text.text()), width); }
+            case Board.Text text -> { if (switches.on(Feature.TEXT)) drawText(g, text, placeholders.apply(text.text()), width, height, preview); }
             case Board.Top top -> drawTop(g, top, viewer, width);
         }
     }
@@ -163,6 +171,11 @@ public final class Composer {
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
         Font plain = new Font(top.font(), Font.PLAIN, size), bold = new Font(top.font(), Font.BOLD, size);
         g.setFont(bold);
+        if (shown.isEmpty()) {
+            g.setColor(new Color(top.rgb()));
+            g.drawString(rankings.empty(top.source()), top.x(), top.y() + g.getFontMetrics().getAscent());
+            return;
+        }
         int rankWidth = g.getFontMetrics().stringWidth("#" + Math.max(10, shown.isEmpty() ? 1 : shown.getLast().rank())) + size / 3;
         for (int i = 0; i < shown.size(); i++) {
             Leaderboards.Ranked ranked = shown.get(i);
@@ -222,14 +235,17 @@ public final class Composer {
         return Math.max(6, (int) Math.floor(size * (box / (double) widest)));
     }
 
-    private static void drawText(Graphics2D g, Board.Text text, String resolved, int boardWidth) {
+    private static void drawText(Graphics2D g, Board.Text text, String resolved, int boardWidth, int boardHeight, boolean preview) {
         List<List<StyledText.Run>> lines = StyledText.parse(resolved, text.rgb());
         int box = text.width() > 0 ? text.width() : boardWidth - text.x();
         int size = text.size();
         if (text.fit()) {
             int widest = 0;
             for (List<StyledText.Run> line : lines) widest = Math.max(widest, width(g, line, text, size));
-            size = fitted(size, widest, box);
+            int minimum = Math.min(12, size);
+            size = Math.max(minimum, fitted(size, widest, box));
+            if (size == minimum && widest > box) lines = wrap(g, lines, text, size, box);
+
         }
         boolean smooth = size >= 14;
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, smooth ? RenderingHints.VALUE_TEXT_ANTIALIAS_ON : RenderingHints.VALUE_TEXT_ANTIALIAS_OFF);
@@ -244,6 +260,11 @@ public final class Composer {
                 case RIGHT -> text.x() + box - lineWidth;
             };
             int top = text.y() + i * lineStep;
+            if (preview && (lineWidth > box || top + size > boardHeight)) {
+                g.setColor(Color.RED);
+                g.drawRect(Math.clamp(text.x(), 0, boardWidth - 1), Math.clamp(top, 0, boardHeight - 3),
+                        Math.max(0, Math.min(box, boardWidth - text.x()) - 1), 2);
+            }
             for (StyledText.Run run : line) {
                 Font font = font(text, run, size);
                 g.setFont(font);
@@ -260,6 +281,32 @@ public final class Composer {
                 cursor += advance;
             }
         }
+    }
+
+    private static List<List<StyledText.Run>> wrap(Graphics2D g, List<List<StyledText.Run>> lines, Board.Text text, int size, int box) {
+        var wrapped = new java.util.ArrayList<List<StyledText.Run>>();
+        for (var line : lines) {
+            var current = new java.util.ArrayList<StyledText.Run>();
+            wrapped.add(current);
+            int used = 0;
+            for (var run : line) {
+                var metrics = g.getFontMetrics(font(text, run, size));
+                var words = java.text.BreakIterator.getLineInstance();
+                words.setText(run.text());
+                int start = words.first();
+                for (int end = words.next(); end != java.text.BreakIterator.DONE; start = end, end = words.next()) {
+                    String part = run.text().substring(start, end);
+                    if (used > 0 && used + metrics.stringWidth(part.stripTrailing()) > box) {
+                        current = new java.util.ArrayList<>();
+                        wrapped.add(current);
+                        used = 0;
+                    }
+                    current.add(new StyledText.Run(part, run.rgb(), run.bold(), run.italic(), run.underlined()));
+                    used += metrics.stringWidth(part);
+                }
+            }
+        }
+        return wrapped;
     }
 
     private static int width(Graphics2D g, List<StyledText.Run> line, Board.Text text, int size) {

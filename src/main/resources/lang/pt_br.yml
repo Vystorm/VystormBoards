@@ -80,6 +80,10 @@ commands:
     description: 'Billboards: criar, listar e remover placas, rankings e pesquisas'
     aliases: []
     sub:
+      confirm:
+        name: confirm
+        aliases: []
+        description: "Confirmar"
       edit:
         name: edit
         aliases: []
@@ -116,7 +120,7 @@ commands:
         description: Mostrar ou definir o prazo da enquete no horário do servidor; clear remove o prazo
         args:
           id: ID
-          time: HORA|clear
+          time: HORA|set|clear
       poll:
         name: poll
         aliases: []
@@ -132,7 +136,7 @@ commands:
         args:
           id: ID
           action: "remove|clear"
-          number: NUMBER
+          number: ID
       photos:
         name: photos
         aliases: []
@@ -183,7 +187,7 @@ editor:
   interval-prompt: "Segundos por página (1–3600)"
   save: "Revisar e aplicar"
   discard: "Descartar rascunho"
-  element-hint: "Clique: editar texto. Shift-clique: remover."
+  element-hint: "Clique: editar texto. Shift-clique: remover. Clique direito para mover o texto."
   back: "Voltar às páginas"
   add-text: "Adicionar texto"
   text-prompt: "Texto (até 240 caracteres)"
@@ -242,7 +246,7 @@ panel:
 feature-needs: "<red>Isto precisa de “{name}” ({switch}), que está desligado neste servidor."
 switches:
   boards: "O plugin inteiro: os painéis são desenhados e reagem a cliques"
-  frame-protection: "As molduras dos painéis não podem ser quebradas, golpeadas, giradas ou esvaziadas"
+  frame-protection: "Fixa e protege as molduras. Sem proteção, podem ser removidas até a restauração do painel."
   images: "Elementos de imagem e apresentações de fotos do Snapshot"
   animations: "GIFs animados tocam (desligado: só o primeiro quadro)"
   text: "Elementos de texto"
@@ -268,7 +272,7 @@ switches:
   navigation: "Navegação pessoal com botões de página"
   editor: "Editor de páginas com prévia privada"
   render-info: "Diagnóstico de exibição com /boards render"
-  tutorial: "Tutorial no menu principal (precisa reiniciar)"
+  tutorial: "Tutorial no menu principal"
   glow: "Novos painéis usam molduras brilhantes"
 placeholder:
   votes: "Votos de uma enquete ou de uma opção"
@@ -344,3 +348,82 @@ area-flag:
   board-frame-protection-desc: "Negar esta opção impede que o Boards bloqueie o uso, o dano ou a quebra de molduras de painéis nesta área."
   create-boards: "Criação de painéis"
   create-boards-desc: "Negar esta opção impede a criação de painéis cujo canto superior esquerdo fique em um bloco de parede nesta área."
+
+qol:
+  confirm-console: "Execute /boards confirm em até 60 segundos."
+  expired: "Pedido expirado. Confira novamente."
+  clear-book: "Limpar {count} entradas de {book}?"
+  set-deadline: "Definir prazo ({time}, hora do servidor)"
+  clear-deadline: "Limpar prazo"
+  photos: "Selecionar fonte de fotos"
+  player: "Nome do jogador"
+  replace: "Substituir {elements} elementos de base e {pages} páginas de {name} por {source}?"
+  remove: "Remover {name} e suas molduras em {world} ({x}, {y}, {z})?"
+  resume: "Retomar rascunho"
+  areas: "Áreas clicáveis"
+  vote: "Votar (enquete:opção)"
+  guestbook: "Assinar livro"
+  navigate: "Mudar de página"
+  target: "Destino"
+  x: "Esquerda (x)"
+  y: "Topo (y)"
+  width: "Largura em pixels"
+  height: "Altura em pixels"
+  preview-hint: "A prévia destaca as áreas clicáveis em amarelo."
+  boards: "Painéis"
+  edit: "Editar {name}"
+  search: "Buscar painéis"
+  my-rankings: "Minhas classificações"
+  open-rankings: "Abrir classificações"
+  confirm: "Confirmar"
+  deadline: "Prazo da enquete"
+  server-time: "Hora de encerramento no fuso do servidor"
+  switch-board: "Há alterações em {current}. Salve ou descarte para abrir {next}, ou retome o rascunho."
+
+wait-time: "Tente novamente em {time}."
+
+guestbook-shorten: "Reduza o texto para 60 caracteres."
+
+board-overlap: "Este bloco pertence a {name}."
+
+action-unavailable: "Ação indisponível."
+
+vote-confirm: "Confirmar voto definitivo em {option}?"
+
+editor-fixed: "Elementos fixos"
+
+preview-capacity: "Os 256 mapas de prévia estão em uso."
+
+board-heading: "Bem-vindo"
+
+board-greeting: "Olá"
+
+photo-missing: "Pasta de fotos ausente. Tire e publique uma foto no Snapshot."
+
+photo-empty: "Nenhuma foto para {source}. Adicione uma foto correspondente no Snapshot."
+
+deadline-suspended: "Prazo suspenso para {poll}: {time}"
+
+ranking-empty: "Nenhuma pontuação ainda"
+
+editor-large: "{page} contém {count} entradas, exibidas em grupos de {limit}."
+
+editor-position: "Mover texto"
+
+poll-reopening: "Desativar os prazos reabriria {polls}."
+
+include-private: "Incluir fotos não publicadas"
+
+number-locale-name: "Localidade numérica"
+
+number-locale-help: "Localidade dos valores numéricos, como pt-BR."
+
+book-global-name: "Espera entre livros de visitas"
+
+book-global-help: "Segundos mínimos entre assinaturas em qualquer livro. Zero desativa a espera."
+
+gif-limit-name: "Reprodução de GIFs longos"
+
+gif-limit-help: "Acima de 120 quadros, truncate mostra o início e sample cobre toda a duração."
+
+editor-no-row: "Nenhuma linha livre. Mova o texto ou crie uma página."
