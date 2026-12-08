@@ -3,9 +3,10 @@ version: '${version}'
 main: at.esoren.vystormboards.BoardsBootstrap
 api-version: '1.20.6'
 author: Esoren
-website: https://www.spigotmc.org/resources/vystorm-core.139848/
+website: https://vystorm.net
 description: Dynamic billboards from item frames and maps - images, live texts, placeholders, player faces and click actions.
-softdepend: [vystorm_core, PlaceholderAPI]
+depend: [vystorm_core]
+softdepend: [PlaceholderAPI]
 permissions:
   vystormboards.admin:
     description: Manage boards.

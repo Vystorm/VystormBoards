@@ -1,3 +1,7 @@
+## 1.24.2
+
+- Requires Vystorm Core again (the no-Core Lite mode was removed).
+
 ## 1.24.1 — 2026-12-06
 
 - A broken boards.yml now keeps live boards online. Reload also retries repaired poll, ranking and guestbook files.
