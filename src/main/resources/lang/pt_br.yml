@@ -11,7 +11,7 @@ list-entry: <gray>- <yellow>{name}</yellow> {size} em {where}
 bad-name: <red>Nomes podem usar A-Z, 0-9, e - (máx. 32).
 bad-size: <red>Largura e altura devem ser 1 a 16 quadros.
 exists: <red>Uma placa chamada {name} já existe.
-look-at-wall: <red>Olhe para o lado de um bloco de parede (máx. 10 quarteirões de distância).
+look-at-wall: <red>Olhe para o lado de um bloco de parede (máx. 10 blocos de distância).
 no-room: '<red>Sem espaço em {x} {y} {z}: precisa de uma parede sólida atrás e espaço livre na frente.'
 created: <green>Board <yellow>{name}</yellow> ({size}) criado. Edite em boards.yml, então /boards reload.
 removed: <green>Placa {name} removida ({frames} quadros).

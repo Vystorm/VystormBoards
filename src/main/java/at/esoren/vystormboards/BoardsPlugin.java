@@ -1821,7 +1821,7 @@ public final class BoardsPlugin implements Listener {
         Outcome bad = nameProblem(name);
         if (bad != null) { lang.send(sender, bad.key(), bad.values()); return; }
         int width, height;
-        try { width = Integer.parseInt(args[2]); height = Integer.parseInt(args[3]); } catch (NumberFormatException wrong) { lang.send(sender, "usage-create"); return; }
+        try { width = Integer.parseInt(args[2]); height = Integer.parseInt(args[3]); } catch (NumberFormatException wrong) { lang.send(sender, args.length >= 9 ? "usage-create-console" : "usage-create"); return; }
         if (width < 1 || height < 1 || width > 16 || height > 16) { lang.send(sender, "bad-size"); return; }
         Block wall;
         BlockFace face;

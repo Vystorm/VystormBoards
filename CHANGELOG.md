@@ -1,3 +1,8 @@
+## 1.24.3 — 2026-12-12
+
+- `/boards create` from the console now shows the console usage (with world, position and facing) when the width or height is not a number.
+- Fixed the Russian and Brazilian Portuguese texts that called Minecraft blocks "city blocks" when a board needs a wall.
+
 ## 1.24.2
 
 - Requires Vystorm Core again (the no-Core Lite mode was removed).

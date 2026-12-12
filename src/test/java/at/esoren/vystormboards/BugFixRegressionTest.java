@@ -136,6 +136,16 @@ class BugFixRegressionTest {
         assertEquals(original, Files.readString(dir.resolve("boards.yml")));
     }
 
+    @Test void consoleCreateWithBadSizeShowsTheConsoleUsage() throws Exception {
+        BoardsPlugin p = plugin();
+        CommandSender console = mock(CommandSender.class);
+        doCallRealMethod().when(p).create(any(), any());
+        p.create(console, new String[]{"create", "demo", "two", "1", "world", "0", "64", "0", "north"});
+        Lang lang = (Lang) get(p, "lang");
+        verify(lang).send(console, "usage-create-console");
+        verify(lang, never()).send(console, "usage-create");
+    }
+
     @Test void failedRemovalDoesNotTouchFramesOrReportSuccess() throws Exception {
         BoardsPlugin p = plugin();
         p.getConfig().set("render-mode", "entities");

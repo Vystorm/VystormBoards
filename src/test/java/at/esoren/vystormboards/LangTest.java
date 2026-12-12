@@ -43,4 +43,16 @@ class LangTest {
             }
         }
     }
+
+    /** Minecraft blocks are not city blocks: "quarteirões" / "кварталах" crept in through machine translation. */
+    @Test
+    void blocksAreNotCityBlocks() {
+        for (String file : new String[]{"pt_br.yml", "ru.yml"}) {
+            YamlConfiguration lang = load(file);
+            for (String key : lang.getKeys(true)) {
+                String text = lang.getString(key, "");
+                assertFalse(text.contains("quarteir") || text.contains("квартал"), file + " " + key + ": " + text);
+            }
+        }
+    }
 }
