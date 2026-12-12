@@ -1,3 +1,7 @@
+## 1.24.4 — 2026-12-12
+
+- Minecraft 1.20.6 only: the "New board" menu works again. Its buttons did nothing and every click wrote an error to the console; `/boards create` was not affected.
+
 ## 1.24.3 — 2026-12-12
 
 - `/boards create` from the console now shows the console usage (with world, position and facing) when the width or height is not a number.

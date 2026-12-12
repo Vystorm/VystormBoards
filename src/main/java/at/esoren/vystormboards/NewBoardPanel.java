@@ -1,5 +1,6 @@
 package at.esoren.vystormboards;
 
+import Vystorm.vystorm_core.compat.InventoryCompat;
 import Vystorm.vystorm_core.API;
 import Vystorm.vystorm_core.CoreApi;
 import Vystorm.vystorm_core._uiMethods.autoGui.GuiCallbacks;
@@ -175,7 +176,7 @@ final class NewBoardPanel {
             inventory = core.gui().createInventory(plugin.owner(), null, player.getUniqueId(), 27, plugin.lang().plain(player, "new-board.title"), new GuiCallbacks() {
                 @Override public void click(InventoryClickEvent event) {
                     event.setCancelled(true);
-                    if (event.getClickedInventory() != event.getView().getTopInventory()) return;
+                    if (event.getClickedInventory() != InventoryCompat.top(event.getView())) return;
                     int slot = event.getRawSlot();
                     boolean right = event.isRightClick();
                     // dialogs and picks open their own menus: never from inside the click event
