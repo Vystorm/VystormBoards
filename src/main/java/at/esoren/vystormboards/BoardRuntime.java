@@ -27,7 +27,7 @@ final class BoardRuntime {
     private final java.util.function.ToIntBiFunction<Board, Player> selectPage;
     private final Map<UUID, int[]> delivered = new HashMap<>();
 
-    void delivered(Player player, Picture picture, int index) {
+    synchronized void delivered(Player player, Picture picture, int index) {
         if (board.clicks.isEmpty() || board.pages.isEmpty()) return;
         int[] pages = delivered.computeIfAbsent(player.getUniqueId(), id -> {
             int[] tiles = new int[board.width * board.height];
@@ -38,12 +38,12 @@ final class BoardRuntime {
         else if (pages[0] != picture.page()) java.util.Arrays.fill(pages, picture.page());
     }
 
-    int shownPage(UUID viewer, int index) {
+    synchronized int shownPage(UUID viewer, int index) {
         if (board.pages.isEmpty()) return 0;
         int[] pages = delivered.get(viewer);
         return pages == null ? -1 : pages[index];
     }
-    void disconnect(UUID viewer) { forget(viewer); delivered.remove(viewer); }
+    synchronized void disconnect(UUID viewer) { forget(viewer); delivered.remove(viewer); }
     private final Map<UUID, Picture> pictures = new HashMap<>();
     private Picture shared;
     private long version;
@@ -77,11 +77,12 @@ final class BoardRuntime {
     }
 
     /** Forces a recompose on the next draw (images or faces changed, reload). */
-    void invalidate() { invalidatedAt = System.nanoTime(); version++; pictures.clear(); shared = null; }
+    synchronized void invalidate() { invalidatedAt = System.nanoTime(); version++; pictures.clear(); shared = null; }
 
-    void forget(UUID viewer) { pictures.remove(viewer); }
+    synchronized void forget(UUID viewer) { pictures.remove(viewer); }
 
-    private Picture picture(Player viewer, long now) {
+    // synchronized: on Folia the frames of one board are drawn on the threads of all players who see it
+    private synchronized Picture picture(Player viewer, long now) {
         Picture current = perPlayer ? pictures.get(viewer.getUniqueId()) : shared;
         long refreshNanos = checkTicks * 50_000_000L;
         if (current != null && now - current.checkedAt() < refreshNanos && current.checkedAt() >= invalidatedAt) return current;
@@ -106,8 +107,8 @@ final class BoardRuntime {
     /** Renderer for one frame of the board. */
     final class Tile extends MapRenderer {
         private final int index;
-        private final Map<UUID, Long> drawn = new HashMap<>();
-        private long drawnShared = -1;
+        private final Map<UUID, Long> drawn = new java.util.concurrent.ConcurrentHashMap<>();
+        private volatile long drawnShared = -1;
 
         Tile(int index) {
             super(perPlayer);

@@ -45,7 +45,7 @@ public final class Polls {
         return parts.length == 2 && ID.matcher(parts[0]).matches() && ID.matcher(parts[1]).matches() ? parts : null;
     }
 
-    public Result vote(String poll, String option, UUID player, boolean allowChange) {
+    public synchronized Result vote(String poll, String option, UUID player, boolean allowChange) {
         Poll state = polls.computeIfAbsent(poll, id -> new Poll());
         if (closed(poll)) return Result.CLOSED;
         String old = state.votes.get(player);
@@ -56,22 +56,22 @@ public final class Polls {
         return old == null ? Result.CAST : Result.CHANGED;
     }
 
-    public String choice(String poll, UUID player) {
+    public synchronized String choice(String poll, UUID player) {
         Poll state = polls.get(poll);
         return state == null || player == null ? null : state.votes.get(player);
     }
 
-    String failedReward(String poll, UUID player) {
+    synchronized String failedReward(String poll, UUID player) {
         return polls.containsKey(poll) ? polls.get(poll).failed.get(player) : null;
     }
-    void failedReward(String poll, UUID player, String key) {
+    synchronized void failedReward(String poll, UUID player, String key) {
         var failed = polls.get(poll).failed;
         if (key == null) failed.remove(player);
         else failed.put(player, key);
         dirty = true;
     }
 
-    public int count(String poll, String option) {
+    public synchronized int count(String poll, String option) {
         Poll state = polls.get(poll);
         if (state == null) return 0;
         int count = 0;
@@ -79,19 +79,19 @@ public final class Polls {
         return count;
     }
 
-    public int total(String poll) {
+    public synchronized int total(String poll) {
         Poll state = polls.get(poll);
         return state == null ? 0 : state.votes.size();
     }
 
     /** Whole percent of all votes in the poll (0 without votes). */
-    public int percent(String poll, String option) {
+    public synchronized int percent(String poll, String option) {
         int total = total(poll);
         return total == 0 ? 0 : (int) Math.round(count(poll, option) * 100.0 / total);
     }
 
     /** Options with their vote counts, most votes first. */
-    public Map<String, Integer> results(String poll) {
+    public synchronized Map<String, Integer> results(String poll) {
         Map<String, Integer> counts = new LinkedHashMap<>();
         Poll state = polls.get(poll);
         if (state != null) for (String vote : state.votes.values()) counts.merge(vote, 1, Integer::sum);
@@ -102,9 +102,9 @@ public final class Polls {
         return out;
     }
 
-    public boolean exists(String poll) { return polls.containsKey(poll); }
+    public synchronized boolean exists(String poll) { return polls.containsKey(poll); }
 
-    public boolean closed(String poll) {
+    public synchronized boolean closed(String poll) {
         Poll state = polls.get(poll);
         return state != null && (state.closed || deadlinesOn && state.deadline > 0 && now.getAsLong() >= state.deadline);
     }
@@ -112,25 +112,25 @@ public final class Polls {
     /** polls.deadlines.enabled: while off a passed deadline does not close the poll; stored deadlines are kept. */
     private boolean deadlinesOn = true;
 
-    List<String> reopening() {
+    synchronized List<String> reopening() {
         return polls.entrySet().stream().filter(e -> !e.getValue().closed && closed(e.getKey())).map(Map.Entry::getKey).toList();
     }
 
-    void deadlines(boolean on) { deadlinesOn = on; }
+    synchronized void deadlines(boolean on) { deadlinesOn = on; }
 
-    boolean deadlinesOn() { return deadlinesOn; }
+    synchronized boolean deadlinesOn() { return deadlinesOn; }
 
-    public long deadline(String poll) { Poll state = polls.get(poll); return state == null ? 0 : state.deadline; }
+    public synchronized long deadline(String poll) { Poll state = polls.get(poll); return state == null ? 0 : state.deadline; }
 
     /** Sets a deadline in epoch milliseconds; zero removes it. The manual closed flag and votes stay unchanged. */
-    public void deadline(String poll, long millis) {
+    public synchronized void deadline(String poll, long millis) {
         Poll state = polls.computeIfAbsent(poll, id -> new Poll());
         state.deadline = Math.max(0, millis);
         dirty = true;
     }
 
     /** Opens or closes a poll (creating it if needed). Opening clears its deadline; false means nothing changed. */
-    public boolean setClosed(String poll, boolean closed) {
+    public synchronized boolean setClosed(String poll, boolean closed) {
         boolean created = !polls.containsKey(poll);
         if (created) { polls.put(poll, new Poll()); dirty = true; }
         Poll state = polls.computeIfAbsent(poll, id -> new Poll());
@@ -142,7 +142,7 @@ public final class Polls {
     }
 
     /** Removes all votes; returns how many there were. The open/closed state stays. */
-    public int reset(String poll) {
+    public synchronized int reset(String poll) {
         Poll state = polls.get(poll);
         if (state == null) return 0;
         int removed = state.votes.size();
@@ -152,17 +152,17 @@ public final class Polls {
         return removed;
     }
 
-    public Set<String> ids() { return polls.keySet(); }
+    public synchronized Set<String> ids() { return new java.util.LinkedHashSet<>(polls.keySet()); }
 
-    public boolean dirty() { return dirty; }
-    void markDirty() { dirty = true; }
+    public synchronized boolean dirty() { return dirty; }
+    synchronized void markDirty() { dirty = true; }
 
     /** Fills the poll placeholders in {@code text}; {@code viewer} may be null (then {vote:...} is empty). */
-    public String apply(String text, UUID viewer) {
+    public synchronized String apply(String text, UUID viewer) {
         return apply(text, viewer, (poll, option) -> option);
     }
 
-    String apply(String text, UUID viewer, java.util.function.BiFunction<String, String, String> label) {
+    synchronized String apply(String text, UUID viewer, java.util.function.BiFunction<String, String, String> label) {
         if (!text.toLowerCase(Locale.ROOT).contains("{vote")) return text;
         Matcher m = PLACEHOLDER.matcher(text);
         StringBuilder out = new StringBuilder();
@@ -186,7 +186,7 @@ public final class Polls {
 
     // ------------------------------------------------------------------ storage (polls.yml)
 
-    public void load(YamlConfiguration yaml) {
+    public synchronized void load(YamlConfiguration yaml) {
         polls.clear();
         ConfigurationSection root = yaml.getConfigurationSection("polls");
         if (root != null) {
@@ -217,7 +217,7 @@ public final class Polls {
         dirty = false;
     }
 
-    public YamlConfiguration save() {
+    public synchronized YamlConfiguration save() {
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.options().setHeader(List.of("Vystorm Boards – poll votes (one per player). Manage with /boards poll."));
         yaml.set("version", 1);

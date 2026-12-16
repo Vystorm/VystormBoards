@@ -146,6 +146,14 @@ commands:
         args:
           name: NAME
           source: SOURCE
+      import:
+        name: "import"
+        aliases: []
+        description: "Put the text of a DecentHolograms or FancyHolograms hologram on a board"
+        args:
+          name: NAME
+          source: SOURCE
+          hologram: HOLOGRAM
       reload:
         name: reload
         aliases: []
@@ -225,6 +233,10 @@ guestbook:
   cleared: "<green>{book} cleared ({count} entries)."
 photos-set: "<green>Board {name} now shows Snapshot photos ({source})."
 photos-usage: "<gray>/boards photos NAME [gallery | newest | player:NAME]"
+import-usage: "<gray>/boards import BOARD decentholograms|fancyholograms HOLOGRAM"
+import-missing: "<red>No hologram {hologram} found in plugins/{source}."
+import-empty: "<red>Hologram {hologram} has no text lines ({skipped} item, head or entity lines are not imported)."
+import-done: "<green>Board {name} now shows {lines} lines on {pages} page(s). Skipped lines (items, heads, entities): {skipped}."
 
 panel:
   pages: "Pages"
@@ -352,6 +364,7 @@ area-flag:
   create-boards-desc: "Denying this flag prevents new boards from being placed with their top-left wall block here."
 
 qol:
+  import: "Replace the content of {name} with hologram {hologram} from {source}?"
   confirm-console: "Run /boards confirm within 60 seconds."
   expired: "This request expired. Review it again."
   clear-book: "Clear {book} with {count} entries?"

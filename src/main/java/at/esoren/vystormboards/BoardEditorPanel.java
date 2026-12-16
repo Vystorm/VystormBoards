@@ -27,9 +27,9 @@ final class BoardEditorPanel implements BoardEditor.PanelView {
     private final BoardsPlugin plugin;
     private final BoardEditor editor;
     private final Panels panels;
-    private final Map<UUID, String> selectedPages = new HashMap<>();
-    private final Map<UUID, String> selectedElements = new HashMap<>();
-    private final Map<UUID, String> tabs = new HashMap<>();
+    private final Map<UUID, String> selectedPages = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, String> selectedElements = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, String> tabs = new java.util.concurrent.ConcurrentHashMap<>();
 
     private BoardEditorPanel(BoardsPlugin plugin, BoardEditor editor, Panels panels) {
         this.plugin = plugin; this.editor = editor; this.panels = panels;
@@ -64,7 +64,7 @@ final class BoardEditorPanel implements BoardEditor.PanelView {
     }
 
     @Override public void close() {
-        for (Player player : org.bukkit.Bukkit.getOnlinePlayers()) panels.close(player, NAME);
+        BoardsPlugin.eachPlayer(plugin, player -> panels.close(player, NAME));
         panels.unregister(NAME);
         selectedPages.clear(); selectedElements.clear(); tabs.clear();
     }

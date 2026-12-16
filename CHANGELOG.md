@@ -1,3 +1,10 @@
+## 1.25.0 — 2026-12-16
+
+- Runs on Folia. Boards, clicks, votes, guestbooks and rankings work there; boards built from real item frames are put up and taken down by the part of the world they hang in. Scoreboard rankings (`objective:`) stay empty on Folia, which has no scoreboards (one line in the console).
+- Requires Vystorm Core 0.88.0 or newer.
+- Elements can depend on the viewer with `if:`: `if: "%vault_eco_balance% >= 1000"`, `if: "{world} == world_nether"`, `if: "%luckperms_primary_group_name% != default"` or just `if: "%some_flag%"`. Numbers compare as numbers, text without case, `contains` looks inside; works together with `permission:`. A placeholder that cannot be filled in makes the condition false, never an error.
+- `/boards import BOARD decentholograms|fancyholograms HOLOGRAM` puts the text of a DecentHolograms or FancyHolograms hologram on an existing board (centred lines, several hologram pages become board pages, colour codes become MiniMessage). Item, head and entity lines are skipped and counted. Players get a confirmation first; the hologram files are only read.
+
 ## 1.24.4 — 2026-12-12
 
 - Minecraft 1.20.6 only: the "New board" menu works again. Its buttons did nothing and every click wrote an error to the console; `/boards create` was not affected.

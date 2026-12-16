@@ -144,6 +144,14 @@ commands:
         args:
           name: NAME
           source: SOURCE
+      import:
+        name: "import"
+        aliases: []
+        description: "Перенести текст голограммы DecentHolograms или FancyHolograms на доску"
+        args:
+          name: NAME
+          source: SOURCE
+          hologram: HOLOGRAM
       reload:
         name: reload
         aliases: []
@@ -223,6 +231,10 @@ guestbook:
   cleared: "<green>{book} очищена (записей: {count})."
 photos-set: "<green>Табло {name} теперь показывает фото Snapshot ({source})."
 photos-usage: "<gray>/boards photos ИМЯ [gallery | newest | player:ИМЯ]"
+import-usage: "<gray>/boards import ДОСКА decentholograms|fancyholograms ГОЛОГРАММА"
+import-missing: "<red>Голограмма {hologram} не найдена в plugins/{source}."
+import-empty: "<red>У голограммы {hologram} нет текстовых строк ({skipped} строк с предметами, головами или сущностями не переносятся)."
+import-done: "<green>Доска {name} теперь показывает {lines} строк на {pages} стр. Пропущено (предметы, головы, сущности): {skipped}."
 
 panel:
   pages: "Страницы"
@@ -350,6 +362,7 @@ area-flag:
   create-boards-desc: "При запрете нельзя создать табло, если блок стены в его левом верхнем углу находится в этой области."
 
 qol:
+  import: "Заменить содержимое {name} голограммой {hologram} из {source}?"
   confirm-console: "Введите /boards confirm в течение 60 секунд."
   expired: "Запрос устарел. Проверьте ещё раз."
   clear-book: "Удалить {count} записей из книги {book}?"

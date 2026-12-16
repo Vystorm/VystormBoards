@@ -76,7 +76,7 @@ class BugFixRegressionTest {
         set(p, "polls", new Polls());
         set(p, "cooldowns", new ClickCooldowns());
         set(p, "navigation", new PageNavigation());
-        set(p, "tasks", mock(TaskGroup.class));
+        set(p, "tasks", inlineTasks());
         set(p, "assets", mock(Assets.class));
         set(p, "composer", mock(Composer.class));
         set(p, "boardKey", new NamespacedKey("vystormboards", "board"));
@@ -87,6 +87,17 @@ class BugFixRegressionTest {
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.loadFromString(content);
         return Board.read(name, yaml);
+    }
+
+    /** Core tasks as on Paper's main thread: work for a player and commands run at once. */
+    static TaskGroup inlineTasks() {
+        TaskGroup tasks = mock(TaskGroup.class);
+        when(tasks.runFor(any(), any())).thenAnswer(call -> { ((Runnable) call.getArgument(1)).run(); return true; });
+        when(tasks.command(any(), anyString())).thenAnswer(call -> java.util.concurrent.CompletableFuture.completedFuture(
+                ((org.bukkit.entity.Player) call.getArgument(0)).performCommand(call.getArgument(1))));
+        when(tasks.console(anyString())).thenAnswer(call -> java.util.concurrent.CompletableFuture.completedFuture(
+                org.bukkit.Bukkit.dispatchCommand(org.bukkit.Bukkit.getConsoleSender(), call.getArgument(0))));
+        return tasks;
     }
 
     @Test void failedDataWritesRemainDirtyAndAreRetried() throws Exception {
@@ -338,7 +349,8 @@ class BugFixRegressionTest {
         when(event.getChunk()).thenReturn(chunk);
         doCallRealMethod().when(p).onEntitiesLoad(any());
         call(p, "onEntitiesLoad", new Class<?>[]{org.bukkit.event.world.EntitiesLoadEvent.class}, event);
-        verify((TaskGroup) get(p, "tasks")).later(eq(1L), any(Runnable.class));
+        // the frames are fixed one tick later on the thread of the chunk's region (Folia)
+        verify((TaskGroup) get(p, "tasks")).regionLater(any(org.bukkit.Location.class), eq(1L), any(Runnable.class));
     }
 
     @Test void unchangedRankingValuesStillPersistLastSeenForEviction() {

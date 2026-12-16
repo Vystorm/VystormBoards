@@ -2,6 +2,7 @@ name: VystormBoards
 version: '${version}'
 main: at.esoren.vystormboards.BoardsBootstrap
 api-version: '1.20.6'
+folia-supported: true
 author: Esoren
 website: https://vystorm.net
 description: Dynamic billboards from item frames and maps - images, live texts, placeholders, player faces and click actions.

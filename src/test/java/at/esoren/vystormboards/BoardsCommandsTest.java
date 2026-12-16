@@ -88,11 +88,11 @@ class BoardsCommandsTest {
     void givenLanguages_whenCompleting_thenSubcommandsInPlayersLanguage() throws Exception {
         CommandRegistration r = registration(null);
         String[] none = {""};
-        assertEquals(List.of("edit", "create", "info", "list", "deadline", "poll", "guestbook", "photos", "reload", "remove", "render", "top", "help"),
+        assertEquals(List.of("edit", "create", "info", "list", "deadline", "poll", "guestbook", "photos", "import", "reload", "remove", "render", "top", "help"),
                 r.suggest(player(Locale.US, "vystormboards.admin"), "boards", none));
-        assertEquals(List.of("edit", "erstellen", "info", "liste", "frist", "umfrage", "guestbook", "fotos", "neuladen", "entfernen", "darstellung", "rangliste", "hilfe"),
+        assertEquals(List.of("edit", "erstellen", "info", "liste", "frist", "umfrage", "guestbook", "fotos", "importieren", "neuladen", "entfernen", "darstellung", "rangliste", "hilfe"),
                 r.suggest(player(Locale.GERMANY, "vystormboards.admin"), "boards", none));
-        assertEquals(List.of("edit", "创建", "信息", "列表", "截止", "投票", "guestbook", "照片", "重载", "移除", "渲染", "排行", "帮助"),
+        assertEquals(List.of("edit", "创建", "信息", "列表", "截止", "投票", "guestbook", "照片", "导入", "重载", "移除", "渲染", "排行", "帮助"),
                 r.suggest(player(Locale.SIMPLIFIED_CHINESE, "vystormboards.admin"), "boards", none));
         assertEquals(List.of(), r.suggest(player(Locale.US), "boards", none), "without vystormboards.admin nothing");
         assertEquals(List.of("schließen", "öffnen", "zurücksetzen"),

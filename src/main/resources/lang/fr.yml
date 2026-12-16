@@ -146,6 +146,14 @@ commands:
         args:
           name: NAME
           source: SOURCE
+      import:
+        name: "import"
+        aliases: []
+        description: "Mettre le texte d'un hologramme DecentHolograms ou FancyHolograms sur un tableau"
+        args:
+          name: NAME
+          source: SOURCE
+          hologram: HOLOGRAM
       reload:
         name: reload
         aliases: []
@@ -225,6 +233,10 @@ guestbook:
   cleared: "<green>{book} vidé ({count} entrées)."
 photos-set: "<green>Le tableau {name} affiche maintenant des photos Snapshot ({source})."
 photos-usage: "<gray>/boards photos NOM [gallery | newest | player:NOM]"
+import-usage: "<gray>/boards import TABLEAU decentholograms|fancyholograms HOLOGRAMME"
+import-missing: "<red>Aucun hologramme {hologram} trouvé dans plugins/{source}."
+import-empty: "<red>L'hologramme {hologram} n'a pas de lignes de texte ({skipped} lignes d'objet, de tête ou d'entité ne sont pas importées)."
+import-done: "<green>Le tableau {name} affiche maintenant {lines} lignes sur {pages} page(s). Lignes ignorées (objets, têtes, entités) : {skipped}."
 
 panel:
   pages: "Pages"
@@ -352,6 +364,7 @@ area-flag:
   create-boards-desc: "Interdire cette option empêche de placer de nouveaux panneaux dont le coin supérieur gauche se trouve sur un bloc de mur de cette zone."
 
 qol:
+  import: "Remplacer le contenu de {name} par l'hologramme {hologram} de {source} ?"
   confirm-console: "Exécutez /boards confirm dans les 60 secondes."
   expired: "Demande expirée. Vérifiez à nouveau."
   clear-book: "Effacer les {count} entrées de {book} ?"

@@ -135,12 +135,14 @@ public final class BoardsPlugin implements Listener {
     private NewBoardPanel newBoard;
     private File boardsFile;
     private NamespacedKey boardKey;
-    private final Map<String, BoardRuntime> boards = new LinkedHashMap<>();
-    private final Map<Integer, BoardRuntime.Tile> tilesByMap = new HashMap<>();
+    // on Folia the boards are drawn and clicked on the threads of all players who see them: thread-safe maps; boards
+    // keeps the boards.yml order (copy-on-write snapshot, changed only on load and edits)
+    private final Map<String, BoardRuntime> boards = new CopyOnWriteMap<>();
+    private final Map<Integer, BoardRuntime.Tile> tilesByMap = new java.util.concurrent.ConcurrentHashMap<>();
     record Hit(BoardRuntime runtime, int index, long time) {}
-    private final Map<UUID, Hit> lastClick = new HashMap<>();
+    private final Map<UUID, Hit> lastClick = java.util.Collections.synchronizedMap(new HashMap<>());
     /** When a player last dropped an item: the client swings its arm for that too, which is no click on a board. */
-    private final Map<UUID, Long> lastDrop = new HashMap<>();
+    private final Map<UUID, Long> lastDrop = java.util.Collections.synchronizedMap(new HashMap<>());
     private final ClickCooldowns cooldowns = new ClickCooldowns();
     private final PageNavigation navigation = new PageNavigation();
     private static final java.util.regex.Pattern PAPI_TOKEN = java.util.regex.Pattern.compile("%[^%\\s]+%");
@@ -154,12 +156,13 @@ public final class BoardsPlugin implements Listener {
     private final Polls polls = new Polls();
     private final Guestbooks guestbooks = new Guestbooks();
     private long nextGuestbookPrune;
-    private final Map<String, Long> guestbookCooldowns = new HashMap<>();
+    private final Map<String, Long> guestbookCooldowns = java.util.Collections.synchronizedMap(new HashMap<>());
     private File cooldownFile;
     private File leaderboardsFile, pollsFile, guestbooksFile;
     /** Data files that failed to load: never overwritten, so a typo cannot wipe rankings or votes. */
-    private final Set<File> unreadable = new HashSet<>();
-    private boolean savePending, rankingsOn, pollsOn, allowChange, seedOffline, playerMenuOn;
+    private final Set<File> unreadable = java.util.Collections.synchronizedSet(new HashSet<>());
+    private volatile boolean savePending;
+    private boolean rankingsOn, pollsOn, allowChange, seedOffline, playerMenuOn;
     /** Feature switches read in load(): world-clock.enabled, page-editor.enabled and snapshot-photos.enabled set to false. */
     private boolean clockOff, editorOff, photosOff;
     private int maxPlayers = 1000;
@@ -176,11 +179,11 @@ public final class BoardsPlugin implements Listener {
     private PlaceholderRankings placeholderRankings = new PlaceholderRankings(this::rankingReader, this::getLogger);
     private RankingReader rankingReader;
     private boolean rankingReaderChecked;
-    private final Set<String> badSources = new HashSet<>();
+    private final Set<String> badSources = java.util.concurrent.ConcurrentHashMap.newKeySet();
     /** Poll ids used by click areas on the boards (shown in /boards poll before the first vote). */
     private final Set<String> boardPolls = new java.util.TreeSet<>();
     private record Cached(List<Leaderboards.Ranked> ranking, long at) {}
-    private final Map<String, Cached> objectiveCache = new HashMap<>();
+    private final Map<String, Cached> objectiveCache = new java.util.concurrent.ConcurrentHashMap<>();
     private BukkitTask seeding;
     /** render-mode as configured (auto, packets, entities) and whether boards currently run as Core packet walls. */
     private String renderMode = "auto";
@@ -201,11 +204,16 @@ public final class BoardsPlugin implements Listener {
         colors = new MapColors();
         File images = new File(getDataFolder(), "images");
         if (!images.isDirectory() && images.mkdirs()) owner.saveResource("images/vystorm-logo.png", false);
-        assets = new Assets(owner, core.compat().platform(), images.toPath(), colors, () -> boards.values().forEach(BoardRuntime::invalidate));
+        tasks = core.tasks().of(owner, "boards");
+        TaskGroup assetTasks = tasks;
+        assets = new Assets(owner, core.compat().platform(), images.toPath(), colors, () -> boards.values().forEach(BoardRuntime::invalidate),
+                new Assets.Work() {
+                    @Override public void async(Runnable work) { assetTasks.async(work); }
+                    @Override public void now(Runnable work) { assetTasks.now(work); }
+                });
         composer = new Composer(assets, assets::face);
         boardsFile = new File(getDataFolder(), "boards.yml");
         if (!boardsFile.exists()) owner.saveResource("boards.yml", false);
-        tasks = core.tasks().of(owner, "boards");
         leaderboardsFile = new File(getDataFolder(), "leaderboards.yml");
         pollsFile = new File(getDataFolder(), "polls.yml");
         YamlConfiguration saved = readData(leaderboardsFile);
@@ -239,6 +247,82 @@ public final class BoardsPlugin implements Listener {
         catch (RuntimeException failure) { getLogger().log(Level.WARNING, "Placeholders not registered", failure); }
         registerCommands();
         BoardsMenuEntries.register(this, core);
+    }
+
+    // ------------------------------------------------------------------ threads (Folia: one thread per region)
+
+    /** Work about a player or entity on its thread: inline when already there (always on Paper), without tasks (tests) also inline. */
+    static boolean onThread(BoardsPlugin plugin, Entity entity, Runnable work) {
+        TaskGroup group = plugin == null ? null : plugin.tasks;
+        if (group == null) { work.run(); return true; }
+        return group.runFor(entity, work);
+    }
+
+    /** Work for a player one tick later on his thread (menus open after the click event); inline without tasks (tests). */
+    static void nextTick(BoardsPlugin plugin, Player player, Runnable work) {
+        TaskGroup group = plugin == null ? null : plugin.tasks;
+        if (group == null) { work.run(); return; }
+        group.entity(player, work);
+    }
+
+    /** Whether this thread may touch the entity: always on Paper, on Folia only the thread of its region. */
+    static boolean owns(Entity entity) { return !TaskGroup.regionThreaded() || TaskGroup.owns(entity); }
+
+    /** Work for a player after {@code delay} ticks on his thread; when he has left by then, the same work without him. */
+    static void laterFor(BoardsPlugin plugin, Player player, long delay, Runnable work) {
+        TaskGroup group = plugin == null ? null : plugin.tasks;
+        if (group != null) group.entityLater(player, delay, work, work);
+    }
+
+    /** Work about a place on the thread that owns it (Folia), else right here. */
+    static void atPlace(BoardsPlugin plugin, Location at, Runnable work) {
+        TaskGroup group = plugin == null ? null : plugin.tasks;
+        if (group == null || at == null || !TaskGroup.regionThreaded() || TaskGroup.owns(at)) work.run();
+        else group.region(at, work);
+    }
+
+    /** Every online player, on Folia each on his own thread; while disabling on Folia nobody (players cannot be touched then). */
+    static void eachPlayer(BoardsPlugin plugin, java.util.function.Consumer<Player> work) {
+        TaskGroup group = plugin == null ? null : plugin.tasks;
+        if (group != null && TaskGroup.regionThreaded()) {
+            if (plugin.owner.isEnabled()) group.eachPlayer(work);
+            return;
+        }
+        for (Player player : List.copyOf(Bukkit.getOnlinePlayers())) work.accept(player);
+    }
+
+    /** A board click command through Core: the console on the global thread, a player's on his own (Folia). */
+    static java.util.concurrent.CompletableFuture<Boolean> runCommand(BoardsPlugin plugin, Player player, String command, boolean console) {
+        TaskGroup group = plugin == null ? null : plugin.tasks;
+        if (group == null) return java.util.concurrent.CompletableFuture.completedFuture(
+                console ? Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command) : player.performCommand(command));
+        return console ? group.console(command) : group.command(player, command);
+    }
+
+    /**
+     * Frame work for a board: here for all loaded chunks at once ({@code null}); on Folia once per loaded chunk of the
+     * board, on the thread of that chunk's region.
+     */
+    private void boardChunks(Board board, java.util.function.Consumer<org.bukkit.Chunk> work) {
+        if (tasks == null || !TaskGroup.regionThreaded()) { work.accept(null); return; }
+        World world = Bukkit.getWorld(board.world);
+        if (world == null) return;
+        for (int[] chunk : chunksOf(board)) {
+            int cx = chunk[0], cz = chunk[1];
+            tasks.region(world, cx, cz, () -> { if (world.isChunkLoaded(cx, cz)) work.accept(world.getChunkAt(cx, cz)); });
+        }
+    }
+
+    /** The chunks (x, z) the frames of a board stand in. */
+    private static List<int[]> chunksOf(Board board) {
+        Set<Long> seen = new HashSet<>();
+        List<int[]> out = new ArrayList<>();
+        for (int i = 0; i < board.width * board.height; i++) {
+            int[] at = Geometry.tile(board.x, board.y, board.z, board.facingX, board.facingZ, i % board.width, i / board.width);
+            int cx = at[0] >> 4, cz = at[2] >> 4;
+            if (seen.add(((long) cx << 32) ^ (cz & 0xffffffffL))) out.add(new int[]{cx, cz});
+        }
+        return out;
     }
 
     /** Adds the owner-scoped tutorial entry in Core. */
@@ -420,7 +504,9 @@ public final class BoardsPlugin implements Listener {
 
         ConfigurationSection section = yaml == null ? null : yaml.getConfigurationSection("boards");
         boolean personal = on(Feature.PER_PLAYER);
-        for (World world : Bukkit.getWorlds()) reconcileFrames(world.getEntitiesByClass(ItemFrame.class));
+        // on Folia no thread may scan every world: frames are checked as their chunks load (onEntitiesLoad)
+        if (tasks == null || !TaskGroup.regionThreaded())
+            for (World world : Bukkit.getWorlds()) reconcileFrames(world.getEntitiesByClass(ItemFrame.class));
         if (section != null) {
             for (String name : section.getKeys(false)) {
                 try {
@@ -429,7 +515,8 @@ public final class BoardsPlugin implements Listener {
                     BoardRuntime runtime = new BoardRuntime(board, this::sign, this::compose, (b, v) -> page(b, v, System.currentTimeMillis()), checkTicks(board), personal);
                     if (packetMode && packets.open(runtime, viewDistance, this::click)) {
                         // packet wall confirmed: the real frames go (they are re-hung from boards.yml in entity mode)
-                        removeFrames(board, null);
+                        Board packetBoard = board;
+                        boardChunks(packetBoard, chunk -> removeFrames(packetBoard, chunk));
                     } else {
                         if (packetMode) getLogger().warning("Board '" + name + "' could not be shown by packets; it keeps its item frames.");
                         if (board.maps.size() != board.width * board.height || board.maps.stream().anyMatch(id -> Bukkit.getMap(id) == null)) {
@@ -450,13 +537,16 @@ public final class BoardsPlugin implements Listener {
                             runtime = new BoardRuntime(board, this::sign, this::compose, (b, v) -> page(b, v, System.currentTimeMillis()), checkTicks(board), personal);
                         }
                         for (int i = 0; i < board.maps.size(); i++) attach(Bukkit.getMap(board.maps.get(i)), runtime, i);
-                        restoreFrames(board, null);
+                        Board framed = board;
+                        boardChunks(framed, chunk -> restoreFrames(framed, chunk));
                     }
                     boards.put(name.toLowerCase(Locale.ROOT), runtime);
                     for (Board.Top top : board.tops()) {
                         String kind = Leaderboards.kind(top.source());
                         if (kind.isEmpty()) { getLogger().warning("Board '" + name + "': unknown ranking source '" + top.source() + "' (use stat:, placeholder:, objective:, minigames: or the namespace:key of another plugin's ranking)"); continue; }
                         rankingTops.putIfAbsent(top.source(), top);
+                        if (kind.equals("objective") && !TaskGroup.supports(TaskGroup.ServerFeature.SCOREBOARDS))
+                            TaskGroup.unsupported(owner, TaskGroup.ServerFeature.SCOREBOARDS, "Scoreboard rankings (objective:) on boards");
                         if (kind.equals("minigames")) courseSources.add(top.source());
                         else if (kind.equals("ranking")) rankingSources.add(top.source());
                         else if (!kind.equals("objective")) sampled.add(top.source());
@@ -475,7 +565,7 @@ public final class BoardsPlugin implements Listener {
                 }
             }
         }
-        if (packetMode && packets.count() > 0) tasks.timer(1, 1, packets::tick);
+        if (packetMode && packets.count() > 0) tasks.timer(1, 1, () -> packets.tick((viewer, work) -> onThread(this, viewer, work)));
         minigames.retain(courseSources);
         Set<String> viaCore = new HashSet<>(rankingSources);
         viaCore.addAll(courseSources);
@@ -562,7 +652,7 @@ public final class BoardsPlugin implements Listener {
         }
         if (configLoaded) reconcileFrames(event.getEntities());
         if (here.isEmpty()) return;
-        tasks.later(1, () -> {
+        tasks.regionLater(new Location(chunk.getWorld(), chunk.getX() << 4, 0, chunk.getZ() << 4), 1, () -> {
             if (!chunk.isLoaded()) return;
             for (BoardRuntime runtime : here) {
                 if (boards.get(runtime.board.name.toLowerCase(Locale.ROOT)) != runtime) continue; // reloaded meanwhile
@@ -740,7 +830,8 @@ public final class BoardsPlugin implements Listener {
     /** Takes the current values of all online players for the sampled sources. */
     private void sample() {
         long now = System.currentTimeMillis();
-        if (!sampled.isEmpty()) for (Player player : Bukkit.getOnlinePlayers()) sample(player, now);
+        // statistics and placeholders of a player are read on his own thread (Folia)
+        if (!sampled.isEmpty()) eachPlayer(this, player -> sample(player, now));
         java.util.function.Function<UUID, String> onlineName = id -> { Player online = Bukkit.getPlayer(id); return online == null ? null : online.getName(); };
         // a minigames: course that Vystorm Minigames declares as a Core ranking is read through Core; the rest by reflection
         coreCourses = courseSources.isEmpty() || !placeholderRankings.available() ? Set.of() : Set.copyOf(placeholderRankings.declaredAmong(courseSources));
@@ -835,7 +926,7 @@ public final class BoardsPlugin implements Listener {
                 }
                 int skipped = unreadable;
                 if (!isEnabled()) return;
-                try { Bukkit.getScheduler().runTask(owner, () -> {
+                try { tasks.now(() -> {
                     if (seeding != self[0]) return;
                     seeding = null;
                     for (Found f : found) leaderboards.put(f.source(), f.player().id(), f.player().name(), f.value(), f.player().lastSeen(), maxPlayers, 50, lowest(f.source()));
@@ -1052,7 +1143,7 @@ public final class BoardsPlugin implements Listener {
                 signature.append(composer.frame(image.file(), now, fps));
             }
             case Board.Gated gated -> {
-                signature.append(viewer != null && allowed(viewer, gated.permission()));
+                signature.append(viewer != null && Board.shown(gated, viewer::hasPermission, text -> placeholders(text, viewer, board)));
                 sign(signature, gated.element(), board, viewer, now);
             }
             case Board.Top written -> {
@@ -1331,15 +1422,27 @@ public final class BoardsPlugin implements Listener {
         if (runCommand && !area.command().isBlank()) {
             String command = area.command().replace("{player}", player.getName());
             if (command.startsWith("/")) command = command.substring(1);
-            boolean success;
-            try { success = area.console() ? Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command) : player.performCommand(command); }
-            catch (RuntimeException failure) { getLogger().log(Level.WARNING, "Board command failed on " + board.name, failure); success = false; }
-            if (vote != null) {
-                polls.failedReward(vote[0], player.getUniqueId(), success ? null : key);
-                scheduleSave();
-            }
-            if (!success) { lang.send(player, "action-unavailable"); return; }
+            java.util.concurrent.CompletableFuture<Boolean> ran;
+            try { ran = runCommand(this, player, command, area.console()); }
+            catch (RuntimeException failure) { ran = java.util.concurrent.CompletableFuture.failedFuture(failure); }
+            // on Paper the command has run already; on Folia the rest follows on the player's thread when it has
+            ran.whenComplete((done, failure) -> onThread(this, player, () -> {
+                if (failure != null) getLogger().log(Level.WARNING, "Board command failed on " + board.name, failure);
+                boolean success = failure == null && Boolean.TRUE.equals(done);
+                if (vote != null) {
+                    polls.failedReward(vote[0], player.getUniqueId(), success ? null : key);
+                    scheduleSave();
+                }
+                if (!success) { lang.send(player, "action-unavailable"); return; }
+                clicked(player, board, area, key, now);
+            }));
+            return;
         }
+        clicked(player, board, area, key, now);
+    }
+
+    /** After a click that did its job: the area's cooldown starts and its message is shown. */
+    private void clicked(Player player, Board board, Board.Click area, String key, long now) {
         cooldowns.start(player.getUniqueId(), key, now, area.cooldown());
         if (area.cooldown() > 0) scheduleSave();
         if (!area.message().isBlank()) core.compat().platform().sendMessage(player, MiniMessage.miniMessage().deserialize(placeholders(area.message(), player, board)));
@@ -1445,6 +1548,10 @@ public final class BoardsPlugin implements Listener {
                             return sources;
                         }))
                         .executes(ctx -> p.photos(ctx.sender(), ctx.get("name"), ctx.get("source"))))
+                .sub("import", s -> gate(s, p, Feature.BOARDS).arg(Arg.word("name").suggests((ctx, prefix) -> new ArrayList<>(p.boards.keySet())))
+                        .arg(Arg.word("source").suggests((ctx, prefix) -> List.of("decentholograms", "fancyholograms")))
+                        .arg(Arg.word("hologram"))
+                        .executes(ctx -> p.importHologram(ctx.sender(), ctx.get("name"), ctx.get("source"), ctx.get("hologram"))))
                 .sub("reload", s -> s.executes(ctx -> p.reload(ctx.sender())))
                 .sub("remove", s -> gate(s, p, Feature.BOARDS).arg(Arg.word("name").suggests((ctx, prefix) -> new ArrayList<>(p.boards.keySet())))
                         .executes(ctx -> p.remove(ctx.sender(), legacy(ctx, "remove"))))
@@ -1837,8 +1944,14 @@ public final class BoardsPlugin implements Listener {
             wall = player.getTargetBlockExact(10);
             face = core.compat().platform().getTargetBlockFace(player, 10);
         }
-        Outcome outcome = writeBoard(player, name, width, height, wall, face, readBoards());
-        if (outcome != null) lang.send(sender, outcome.key(), outcome.values());
+        // the wall is checked on the thread that owns it (Folia: the console names any place)
+        Block wallBlock = wall;
+        BlockFace facing = face;
+        Runnable create = () -> {
+            Outcome outcome = writeBoard(player, name, width, height, wallBlock, facing, readBoards());
+            if (outcome != null) lang.send(sender, outcome.key(), outcome.values());
+        };
+        atPlace(this, wall == null ? null : wall.getLocation(), create);
     }
 
     /**
@@ -1985,6 +2098,41 @@ public final class BoardsPlugin implements Listener {
         lang.send(sender, "photos-set", "name", name, "source", source);
     }
 
+    /** {@code /boards import BOARD decentholograms|fancyholograms HOLOGRAM}: replaces the board's content after a confirmation. */
+    void importHologram(CommandSender sender, String name, String sourceName, String hologram) {
+        if (off(sender, Feature.BOARDS)) return;
+        String key = name == null ? "" : name.toLowerCase(Locale.ROOT);
+        BoardRuntime runtime = boards.get(key);
+        if (runtime == null) { lang.send(sender, "unknown-board", "name", key); return; }
+        HologramImport.Source source = HologramImport.Source.parse(sourceName);
+        if (source == null || hologram == null || hologram.isBlank()) { lang.send(sender, "import-usage"); return; }
+        HologramImport.Result result = HologramImport.read(getDataFolder().getParentFile(), source, hologram);
+        if (result == null) { lang.send(sender, "import-missing", "source", source.folder, "hologram", hologram); return; }
+        int lines = result.pages().stream().mapToInt(List::size).sum();
+        if (lines == 0) { lang.send(sender, "import-empty", "hologram", hologram, "skipped", Integer.toString(result.skipped())); return; }
+        Board board = runtime.board;
+        YamlConfiguration yaml = readBoards();
+        if (yaml == null) { lang.send(sender, "failed"); return; }
+        confirmBoard(sender, runtime, yaml, lang.component(sender, "qol.import", "name", key, "hologram", hologram, "source", source.folder),
+                fresh -> {
+                    String path = "boards." + board.name;
+                    int w = board.pixelWidth(), h = board.pixelHeight();
+                    if (result.pages().size() == 1) {
+                        fresh.set(path + ".elements", HologramImport.elements(result.pages().get(0), w, h));
+                        fresh.set(path + ".pages", null);
+                    } else {
+                        fresh.set(path + ".elements", List.of());
+                        List<Object> pages = new ArrayList<>();
+                        for (List<String> page : result.pages()) pages.add(HologramImport.elements(page, w, h));
+                        fresh.set(path + ".pages", pages);
+                    }
+                    if (!write(boardsFile, fresh)) { lang.send(sender, "failed"); return; }
+                    load();
+                    lang.send(sender, "import-done", "name", key, "lines", Integer.toString(lines),
+                            "pages", Integer.toString(result.pages().size()), "skipped", Integer.toString(result.skipped()));
+                });
+    }
+
     void remove(CommandSender sender, String[] args) {
         if (off(sender, Feature.BOARDS)) return;
         if (args.length < 2) { lang.send(sender, "usage-remove"); return; }
@@ -2002,18 +2150,37 @@ public final class BoardsPlugin implements Listener {
         yaml.set("boards." + board.name, null);
         if (!write(boardsFile, yaml)) { lang.send(sender, "failed"); return; }
         World world = Bukkit.getWorld(board.world);
-        int removed = 0;
-        if (world != null) {
-            for (int ty = 0; ty < board.height; ty++) for (int tx = 0; tx < board.width; tx++) {
-                int[] at = Geometry.tile(board.x, board.y, board.z, board.facingX, board.facingZ, tx, ty);
-                Block spot = world.getBlockAt(at[0], at[1], at[2]);
-                for (Entity entity : world.getNearbyEntities(org.bukkit.util.BoundingBox.of(spot).expand(0.05), e -> e instanceof ItemFrame)) {
-                    if (entity.isValid() && board.name.equals(entity.getPersistentDataContainer().get(boardKey, PersistentDataType.STRING))) { entity.remove(); removed++; }
-                }
-            }
+        if (world == null || tasks == null || !TaskGroup.regionThreaded()) {
+            int removed = world == null ? 0 : deleteFrames(world, board, null);
+            load();
+            lang.send(sender, "removed", "name", name, "frames", Integer.toString(removed));
+            return;
         }
         load();
-        lang.send(sender, "removed", "name", name, "frames", Integer.toString(removed));
+        // Folia: the frames of each chunk go on that chunk's region thread; the count is told when the last chunk is done
+        List<int[]> chunks = chunksOf(board);
+        java.util.concurrent.atomic.AtomicInteger removed = new java.util.concurrent.atomic.AtomicInteger(), left = new java.util.concurrent.atomic.AtomicInteger(chunks.size());
+        for (int[] chunk : chunks) {
+            int cx = chunk[0], cz = chunk[1];
+            tasks.region(world, cx, cz, () -> {
+                try { if (world.isChunkLoaded(cx, cz)) removed.addAndGet(deleteFrames(world, board, world.getChunkAt(cx, cz))); }
+                finally { if (left.decrementAndGet() == 0) lang.send(sender, "removed", "name", name, "frames", Integer.toString(removed.get())); }
+            });
+        }
+    }
+
+    /** Removes the item frames of a deleted board (in loaded chunks, or only in {@code only}). */
+    private int deleteFrames(World world, Board board, org.bukkit.Chunk only) {
+        int removed = 0;
+        for (int ty = 0; ty < board.height; ty++) for (int tx = 0; tx < board.width; tx++) {
+            int[] at = Geometry.tile(board.x, board.y, board.z, board.facingX, board.facingZ, tx, ty);
+            if (only != null && (only.getX() != at[0] >> 4 || only.getZ() != at[2] >> 4)) continue;
+            Block spot = world.getBlockAt(at[0], at[1], at[2]);
+            for (Entity entity : world.getNearbyEntities(org.bukkit.util.BoundingBox.of(spot).expand(0.05), e -> e instanceof ItemFrame)) {
+                if (entity.isValid() && board.name.equals(entity.getPersistentDataContainer().get(boardKey, PersistentDataType.STRING))) { entity.remove(); removed++; }
+            }
+        }
+        return removed;
     }
 
 }

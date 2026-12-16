@@ -40,7 +40,7 @@ public final class Guestbooks {
     }
 
     /** Adds an entry (newest first); false when the text is empty after cleaning or the id is invalid. */
-    public boolean add(String book, UUID player, String name, String text, long now) {
+    public synchronized boolean add(String book, UUID player, String name, String text, long now) {
         String clean = clean(text);
         if (clean.isEmpty() || tooLong(clean) || book == null || !ID.matcher(book).matches()) return false;
         Deque<Entry> entries = books.computeIfAbsent(book, b -> new ArrayDeque<>());
@@ -51,10 +51,10 @@ public final class Guestbooks {
     }
 
     /** Newest first. */
-    public List<Entry> entries(String book) { return List.copyOf(books.getOrDefault(book, new ArrayDeque<>())); }
+    public synchronized List<Entry> entries(String book) { return List.copyOf(books.getOrDefault(book, new ArrayDeque<>())); }
 
     /** Removes the N-th newest entry (1-based); false when there is none. */
-    public boolean remove(String book, int index) {
+    public synchronized boolean remove(String book, int index) {
         Deque<Entry> entries = books.get(book);
         if (entries == null || index < 1 || index > entries.size()) return false;
         List<Entry> list = new ArrayList<>(entries);
@@ -65,26 +65,26 @@ public final class Guestbooks {
         return true;
     }
 
-    public boolean remove(String book, UUID id) {
+    public synchronized boolean remove(String book, UUID id) {
         Deque<Entry> entries = books.get(book);
         if (entries == null || !entries.removeIf(entry -> entry.id().equals(id))) return false;
         dirty = true;
         return true;
     }
 
-    public int clear(String book) {
+    public synchronized int clear(String book) {
         Deque<Entry> entries = books.remove(book);
         if (entries == null) return 0;
         dirty = true;
         return entries.size();
     }
 
-    public Set<String> ids() { return books.keySet(); }
-    public boolean dirty() { return dirty; }
-    public void markDirty() { dirty = true; }
+    public synchronized Set<String> ids() { return new java.util.LinkedHashSet<>(books.keySet()); }
+    public synchronized boolean dirty() { return dirty; }
+    public synchronized void markDirty() { dirty = true; }
 
     /** Replaces the guestbook placeholders in a board text. */
-    public String apply(String text) {
+    public synchronized String apply(String text) {
         if (text == null || !text.contains("{guestbook:")) return text;
         Matcher m = PLACEHOLDER.matcher(text);
         StringBuilder out = new StringBuilder();
@@ -104,7 +104,7 @@ public final class Guestbooks {
         return out.toString();
     }
 
-    public void load(YamlConfiguration yaml) {
+    public synchronized void load(YamlConfiguration yaml) {
         books.clear();
         ConfigurationSection all = yaml.getConfigurationSection("guestbooks");
         if (all == null) return;
@@ -127,7 +127,7 @@ public final class Guestbooks {
         dirty = false;
     }
 
-    public YamlConfiguration save() {
+    public synchronized YamlConfiguration save() {
         YamlConfiguration yaml = new YamlConfiguration();
         books.forEach((book, entries) -> {
             List<Map<String, Object>> list = new ArrayList<>();

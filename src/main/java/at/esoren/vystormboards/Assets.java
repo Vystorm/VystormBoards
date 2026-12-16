@@ -42,14 +42,22 @@ final class Assets implements Composer.Images {
     private final Map<String, Object> loadingFaces = new ConcurrentHashMap<>();
     private final Runnable changed;
     private final Vystorm.vystorm_core.compat.PlatformCompatInterface platform;
+    private final Work work;
 
-    Assets(Plugin plugin, Vystorm.vystorm_core.compat.PlatformCompatInterface platform, Path folder, MapColors colors, Runnable changed) {
+    /** Where loading runs: files and skins off the server threads, the result back on the global thread (Core tasks). */
+    interface Work {
+        void async(Runnable work);
+        void now(Runnable work);
+    }
+
+    Assets(Plugin plugin, Vystorm.vystorm_core.compat.PlatformCompatInterface platform, Path folder, MapColors colors, Runnable changed, Work work) {
         this.plugin = plugin;
         this.platform = platform;
         this.folder = folder;
         this.colors = colors;
         this.logger = plugin.getLogger();
         this.changed = changed;
+        this.work = work;
     }
 
     void clear() {
@@ -70,8 +78,8 @@ final class Assets implements Composer.Images {
     /** When each snapshot: source was last read; they are read again after a minute so new photos appear. */
     private final Map<String, Long> snapshotRead = new ConcurrentHashMap<>();
 
-    private final Map<String, SnapshotPhotos.Album> albums = new java.util.HashMap<>();
-    private long generation;
+    private final Map<String, SnapshotPhotos.Album> albums = new ConcurrentHashMap<>();
+    private volatile long generation;
 
     private Loaded snapshot(String file) {
         if (!plugin.getConfig().getBoolean("snapshot-photos.enabled", true)) return null; // switched off: nothing read or drawn
@@ -85,10 +93,10 @@ final class Assets implements Composer.Images {
         int seconds = config.getInt("snapshot-photos.seconds", 8);
         long request = generation;
         var previous = albums.get(file);
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        work.async(() -> {
             var album = SnapshotPhotos.refresh(photos, file, max, seconds, previous == null ? Map.of() : previous.photos());
             if (!plugin.isEnabled()) return;
-            Bukkit.getScheduler().runTask(plugin, () -> {
+            work.now(() -> {
                 if (generation != request || !Long.valueOf(now).equals(snapshotRead.get(file))) return;
                 Loaded loaded = album.loaded();
                 albums.put(file, album);
@@ -270,7 +278,7 @@ final class Assets implements Composer.Images {
         } catch (IllegalArgumentException invalidName) {
             return null; // scoreboard entries need not be valid player names
         }
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        work.async(() -> {
             try {
                 var complete = profile.getTextures().getSkin() != null ? profile : profile.update().get();
                 URL skin = complete.getTextures().getSkin();
@@ -282,7 +290,7 @@ final class Assets implements Composer.Images {
                 g.drawImage(image.getSubimage(8, 8, 8, 8), 0, 0, null);
                 g.drawImage(image.getSubimage(40, 8, 8, 8), 0, 0, null);
                 g.dispose();
-                Bukkit.getScheduler().runTask(plugin, () -> {
+                work.now(() -> {
                     if (loadingFaces.get(key) != request) return;
                     faces.put(key, face);
                     changed.run();

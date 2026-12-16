@@ -21,8 +21,20 @@ public final class Board {
     /** Bar filled to {@code value}/{@code max}; both may contain placeholders (resolved, then read as numbers). */
     public record Progress(int x, int y, int w, int h, String value, String max, int rgb, int backgroundRgb) implements Element {}
 
-    /** An element shown only to viewers with {@code permission} (or without it when the permission starts with "!"). */
-    public record Gated(String permission, Element element) implements Element {}
+    /**
+     * An element shown only to viewers with {@code permission} (or without it when the permission starts with "!") and,
+     * since 1.25, only while {@code condition} holds for the viewer ({@code if: "%vault_eco_balance% >= 1000"}, see
+     * {@link Condition}). Blank parts always pass.
+     */
+    public record Gated(String permission, Element element, String condition) implements Element {
+        public Gated(String permission, Element element) { this(permission, element, ""); }
+    }
+
+    /** Whether a gated element shows to a viewer with these permissions and placeholder values. */
+    public static boolean shown(Gated gated, java.util.function.Predicate<String> hasPermission, java.util.function.UnaryOperator<String> placeholders) {
+        if (!gated.permission().isBlank() && !permitted(gated.permission(), hasPermission)) return false;
+        return gated.condition().isBlank() || Condition.holds(gated.condition(), placeholders);
+    }
 
     /** A player's face; {@code player} empty = whoever looks at the board. */
     public record Head(int x, int y, int size, String player) implements Element {}
@@ -282,8 +294,8 @@ public final class Board {
                             Math.clamp(e.getDouble("line-height", 1.2), 0.5, 3), e.getBoolean("fit", true));
                 }
             };
-            String permission = e.getString("permission", "");
-            elements.add(permission.isBlank() ? element : new Gated(permission.trim(), element));
+            String permission = e.getString("permission", ""), condition = e.getString("if", "");
+            elements.add(permission.isBlank() && condition.isBlank() ? element : new Gated(permission.trim(), element, condition.trim()));
         }
         return elements;
     }

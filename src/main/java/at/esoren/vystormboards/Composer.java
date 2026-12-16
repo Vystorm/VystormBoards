@@ -113,9 +113,7 @@ public final class Composer {
                       long now, int width, int height, boolean preview) {
         switch (element) {
             case Board.Gated gated -> {
-                boolean negate = gated.permission().startsWith("!");
-                boolean has = allowed.test(negate ? gated.permission().substring(1) : gated.permission());
-                if (has != negate) draw(g, gated.element(), placeholders, viewer, allowed, now, width, height, preview);
+                if (Board.shown(gated, allowed, placeholders)) draw(g, gated.element(), placeholders, viewer, allowed, now, width, height, preview);
             }
             case Board.Rect rect -> {
                 if (!switches.on(Feature.RECTANGLES)) return;

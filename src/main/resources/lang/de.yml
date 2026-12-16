@@ -146,6 +146,14 @@ commands:
         args:
           name: NAME
           source: SOURCE
+      import:
+        name: "importieren"
+        aliases: []
+        description: "Den Text eines Hologramms aus DecentHolograms oder FancyHolograms auf eine Tafel bringen"
+        args:
+          name: NAME
+          source: SOURCE
+          hologram: HOLOGRAM
       reload:
         name: neuladen
         aliases: []
@@ -225,6 +233,10 @@ guestbook:
   cleared: "<green>{book} geleert ({count} Einträge)."
 photos-set: "<green>Tafel {name} zeigt jetzt Snapshot-Fotos ({source})."
 photos-usage: "<gray>/boards photos NAME [gallery | newest | player:NAME]"
+import-usage: "<gray>/boards importieren TAFEL decentholograms|fancyholograms HOLOGRAMM"
+import-missing: "<red>Kein Hologramm {hologram} in plugins/{source} gefunden."
+import-empty: "<red>Hologramm {hologram} hat keine Textzeilen ({skipped} Item-, Kopf- oder Entity-Zeilen werden nicht übernommen)."
+import-done: "<green>Tafel {name} zeigt jetzt {lines} Zeilen auf {pages} Seite(n). Übersprungen (Items, Köpfe, Entities): {skipped}."
 
 panel:
   pages: "Seiten"
@@ -352,6 +364,7 @@ area-flag:
   create-boards-desc: "Ist diese Einstellung gesperrt, können hier keine neuen Tafeln mit der linken oberen Ecke an der Wand platziert werden."
 
 qol:
+  import: "Inhalt von {name} durch Hologramm {hologram} aus {source} ersetzen?"
   confirm-console: "Innerhalb von 60 Sekunden /boards confirm ausführen."
   expired: "Anfrage abgelaufen. Bitte erneut prüfen."
   clear-book: "{book} mit {count} Einträgen leeren?"

@@ -93,7 +93,7 @@ final class NewBoardPanel {
     }
 
     void close() {
-        for (Player player : Bukkit.getOnlinePlayers()) panels.close(player, NAME);
+        BoardsPlugin.eachPlayer(plugin, player -> panels.close(player, NAME));
         panels.unregister(NAME);
     }
 
@@ -180,7 +180,7 @@ final class NewBoardPanel {
                     int slot = event.getRawSlot();
                     boolean right = event.isRightClick();
                     // dialogs and picks open their own menus: never from inside the click event
-                    Bukkit.getScheduler().runTask(plugin.owner(), () -> chestClick(player, session, context, slot, right));
+                    BoardsPlugin.nextTick(plugin, player, () -> chestClick(player, session, context, slot, right));
                 }
             });
         } catch (RuntimeException failure) {

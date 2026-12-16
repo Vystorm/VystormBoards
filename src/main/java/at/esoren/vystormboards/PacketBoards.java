@@ -23,8 +23,9 @@ final class PacketBoards {
 
     private final Plugin plugin;
     private final ClientDisplaysInterface displays;
-    private final Map<String, Shown> shown = new LinkedHashMap<>();
-    private final Map<String, Long> sharedVersions = new HashMap<>();
+    // read by the global clock, written by reloads (any thread on Folia): concurrent
+    private final Map<String, Shown> shown = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<String, Long> sharedVersions = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** @param displays {@code api.packages().clientDisplays()} */
     PacketBoards(Plugin plugin, ClientDisplaysInterface displays) { this.plugin = plugin; this.displays = displays; }
@@ -44,14 +45,20 @@ final class PacketBoards {
         var wall = displays.mapWall(plugin, spec);
         if (wall.isEmpty()) return false;
         wall.get().onClick(c -> click.accept(c.player(), runtime));
-        shown.put(board.name.toLowerCase(java.util.Locale.ROOT), new Shown(runtime, wall.get(), runtime.perPlayer(), new HashMap<>()));
+        shown.put(board.name.toLowerCase(java.util.Locale.ROOT), new Shown(runtime, wall.get(), runtime.perPlayer(), new java.util.concurrent.ConcurrentHashMap<>()));
         return true;
     }
 
     boolean has(String name) { return shown.containsKey(name); }
 
     /** Pushes changed pictures to the viewers Core currently shows each board to (only the changed parts are sent). */
-    void tick() {
+    void tick() { tick((viewer, work) -> work.run()); }
+
+    /**
+     * The same; {@code forViewer} runs the work of one viewer of a personal board on that viewer's thread (Folia: his
+     * texts, permissions and placeholders are read there). Shared boards are drawn without a viewer on the calling thread.
+     */
+    void tick(BiConsumer<Player, Runnable> forViewer) {
         for (var entry : shown.entrySet()) {
             Shown s = entry.getValue();
             List<Player> viewers = s.wall().viewers();
@@ -66,7 +73,7 @@ final class PacketBoards {
                 for (Player viewer : viewers) s.runtime().delivered(viewer, picture, -1);
                 continue;
             }
-            for (Player viewer : viewers) {
+            for (Player viewer : viewers) forViewer.accept(viewer, () -> {
                 BoardRuntime.Picture picture = s.runtime().current(viewer);
                 Long sent = s.versions().get(viewer.getUniqueId());
                 if (sent == null || sent != picture.version() || !s.wall().hasOwnContent(viewer)) {
@@ -74,7 +81,7 @@ final class PacketBoards {
                     s.runtime().delivered(viewer, picture, -1);
                     s.versions().put(viewer.getUniqueId(), picture.version());
                 }
-            }
+            });
         }
     }
 

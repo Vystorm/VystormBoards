@@ -144,6 +144,14 @@ commands:
         args:
           name: NAME
           source: SOURCE
+      import:
+        name: "import"
+        aliases: []
+        description: "Portare il testo di un ologramma di DecentHolograms o FancyHolograms su una bacheca"
+        args:
+          name: NAME
+          source: SOURCE
+          hologram: HOLOGRAM
       reload:
         name: reload
         aliases: []
@@ -223,6 +231,10 @@ guestbook:
   cleared: "<green>{book} svuotato ({count} voci)."
 photos-set: "<green>La bacheca {name} ora mostra foto Snapshot ({source})."
 photos-usage: "<gray>/boards photos NOME [gallery | newest | player:NOME]"
+import-usage: "<gray>/boards import BACHECA decentholograms|fancyholograms OLOGRAMMA"
+import-missing: "<red>Nessun ologramma {hologram} trovato in plugins/{source}."
+import-empty: "<red>L'ologramma {hologram} non ha righe di testo ({skipped} righe di oggetti, teste o entità non vengono importate)."
+import-done: "<green>La bacheca {name} ora mostra {lines} righe su {pages} pagina/e. Righe saltate (oggetti, teste, entità): {skipped}."
 
 panel:
   pages: "Pagine"
@@ -350,6 +362,7 @@ area-flag:
   create-boards-desc: "Se questa opzione è negata, non si possono creare tabelloni con l’angolo superiore sinistro su un blocco di parete in questa zona."
 
 qol:
+  import: "Sostituire il contenuto di {name} con l'ologramma {hologram} di {source}?"
   confirm-console: "Esegui /boards confirm entro 60 secondi."
   expired: "Richiesta scaduta. Controlla di nuovo."
   clear-book: "Cancellare le {count} voci di {book}?"

@@ -42,10 +42,11 @@ final class BoardEditor implements Listener {
     private final BoardsPlugin plugin;
     private final API core;
     private final Path file, previewFile;
-    private final Map<UUID, Session> sessions = new HashMap<>();
-    private final Map<UUID, BoardDraft> checkpoints = new HashMap<>();
-    private final Map<UUID, Integer> previewIds = new LinkedHashMap<>();
-    private final Map<Integer, Preview> previews = new HashMap<>();
+    // editors work on their own threads on Folia: concurrent maps (reservations keep their order under a lock)
+    private final Map<UUID, Session> sessions = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, BoardDraft> checkpoints = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, Integer> previewIds = java.util.Collections.synchronizedMap(new LinkedHashMap<>());
+    private final Map<Integer, Preview> previews = new java.util.concurrent.ConcurrentHashMap<>();
     private static final NamespacedKey ISSUED = new NamespacedKey("vystormboards", "issued_preview");
     private boolean previewReadOnly;
     BoardEditor(BoardsPlugin plugin, API core, Path file) {
@@ -187,7 +188,7 @@ final class BoardEditor implements Listener {
         if (start + 45 < d.count()) h.set(48, item(Material.ARROW, Component.text("→")), who -> pagesChest(who, start + 45));
         h.set(50, item(Material.PAINTING, plugin.lang().component(p, "editor-fixed")), who -> pageChest(who, -2));
         h.set(45, item(p, Material.WRITABLE_BOOK, "add-page"), who -> { if (!d.addPage(-1)) plugin.lang().send(who, "editor.invalid"); pages(who); });
-        h.set(47, item(Material.ITEM_FRAME, plugin.lang().component(p, "new-board.title")), who -> { who.closeInventory(); Bukkit.getScheduler().runTask(plugin.owner(), () -> { if (who.isOnline()) plugin.openNewBoard(who); }); });
+        h.set(47, item(Material.ITEM_FRAME, plugin.lang().component(p, "new-board.title")), who -> { who.closeInventory(); BoardsPlugin.nextTick(plugin, who, () -> { if (who.isOnline()) plugin.openNewBoard(who); }); });
         h.set(49, item(Material.CLOCK, plugin.lang().component(p, "editor.interval", "seconds", d.interval())), who -> prompt(who, -1, "interval-prompt", Integer.toString(d.interval()), text -> {
             try { d.interval(Integer.parseInt(text.strip())); } catch (RuntimeException invalid) { plugin.lang().send(who, "editor.invalid"); } pages(who);
         }));
@@ -328,10 +329,12 @@ final class BoardEditor implements Listener {
                     retired = inactiveReservation(System.currentTimeMillis());
                     if (retired == null) { plugin.lang().send(p, "preview-capacity"); return; }
                 }
-                MapView map = retired == null ? null : Bukkit.getMap(previewIds.get(retired));
+                // previews is a ConcurrentHashMap (Folia): never look it up or remove from it with a null id
+                Integer retiredId = retired == null ? null : previewIds.get(retired);
+                MapView map = retiredId == null ? null : Bukkit.getMap(retiredId);
                 if (map == null) map = Bukkit.createMap(p.getWorld());
                 mapId = map.getId();
-                var reservations = new LinkedHashMap<>(previewIds);
+                var reservations = reservations();
                 reservations.remove(retired);
                 reservations.put(p.getUniqueId(), mapId);
                 YamlConfiguration y = new YamlConfiguration();
@@ -339,7 +342,8 @@ final class BoardEditor implements Listener {
                 core.data().files().write(previewFile, y);
                 if (retired != null) {
                     clearPreview(retired);
-                    Preview old = previews.remove(previewIds.remove(retired));
+                    Integer oldId = previewIds.remove(retired);
+                    Preview old = oldId == null ? null : previews.remove(oldId);
                     if (old != null) map.removeRenderer(old);
                 }
                 previewIds.put(p.getUniqueId(), mapId);
@@ -349,9 +353,9 @@ final class BoardEditor implements Listener {
             Board b = draft.board(); int[] rgb = plugin.editorPixels(b, p, page);
             display.show(tile < 0 ? previewImage(b, rgb, page) : tileImage(b, rgb, tile));
             long revision = display.version;
-            Bukkit.getScheduler().runTaskLater(plugin.owner(), () -> {
+            BoardsPlugin.laterFor(plugin, p, 2400L, () -> {
                 if (display.version == revision && previews.get(mapId) == display) clearPreview(p.getUniqueId());
-            }, 2400L);
+            });
             if (!hasCopy) {
                 ItemStack item = item(p, Material.FILLED_MAP, "preview-item"); MapMeta meta = (MapMeta) item.getItemMeta(); meta.setMapView(Bukkit.getMap(mapId));
                 meta.getPersistentDataContainer().set(ISSUED, org.bukkit.persistence.PersistentDataType.BYTE, (byte) 1);
@@ -369,8 +373,12 @@ final class BoardEditor implements Listener {
             }
         } catch (Exception failure) { plugin.getLogger().warning("Board preview failed: " + failure.getMessage()); plugin.lang().send(p, "editor.unavailable"); }
     }
+    /** A copy of the reserved preview maps in reservation order, taken under the map's lock (Folia: other threads change it). */
+    LinkedHashMap<UUID, Integer> reservations() {
+        synchronized (previewIds) { return new LinkedHashMap<>(previewIds); }
+    }
     UUID inactiveReservation(long now) {
-        for (var entry : previewIds.entrySet()) {
+        for (var entry : reservations().entrySet()) {
             Preview preview = previews.get(entry.getValue());
             if (preview == null || preview.image == null || preview.expires <= now) return entry.getKey();
         }
@@ -420,11 +428,17 @@ final class BoardEditor implements Listener {
         for (MapRenderer renderer : new ArrayList<>(view.getRenderers())) view.removeRenderer(renderer);
         Preview renderer = new Preview(owner); previews.put(view.getId(), renderer); view.addRenderer(renderer);
     }
+    /** The preview of {@code owner}'s reserved map, null when he has none (previews is concurrent: no null key). */
+    private Preview previewOf(UUID owner) {
+        Integer id = previewIds.get(owner);
+        return id == null ? null : previews.get(id);
+    }
     private void clearPreview(UUID owner) {
         Integer id = previewIds.get(owner);
         if (id == null) return;
         Player player = Bukkit.getPlayer(owner);
-        if (player != null) {
+        // the issued map leaves the inventory only on the player's own thread (Folia); it stays dead without its preview
+        if (player != null && BoardsPlugin.owns(player)) {
             if (issued(player.getItemOnCursor())) player.setItemOnCursor(null);
             var inventory = player.getInventory();
             for (int slot = 0; slot < inventory.getSize(); slot++) {
@@ -444,7 +458,7 @@ final class BoardEditor implements Listener {
         var stage = Vystorm.vystorm_core._coreMethods.eventRegulator.EventStage.PROTECT;
         stages.handle(plugin.owner(), InventoryOpenEvent.class, stage, event -> {
             if (event.getPlayer() instanceof Player p) {
-                Preview preview = previews.get(previewIds.get(p.getUniqueId()));
+                Preview preview = previewOf(p.getUniqueId());
                 if (preview != null && preview.image != null) clearPreview(p.getUniqueId());
             }
         });
@@ -464,18 +478,22 @@ final class BoardEditor implements Listener {
     /** Editor switched off (page-editor.enabled): open drafts and previews end; boards.yml and saved map ids stay. */
     void endSessions() {
         checkpoints.clear();
-        for (Player player : Bukkit.getOnlinePlayers()) {
+        BoardsPlugin.eachPlayer(plugin, player -> {
             if (core.compat().inventory().top(player.getOpenInventory()).getHolder() instanceof Holder) player.closeInventory();
+        });
+        for (UUID owner : List.copyOf(sessions.keySet())) {
+            Player online = Bukkit.getPlayer(owner);
+            if (online == null || !BoardsPlugin.onThread(plugin, online, () -> clearPreview(owner))) clearPreview(owner);
+            if (panel != null) panel.forget(owner);
         }
-        for (UUID owner : sessions.keySet()) { clearPreview(owner); if (panel != null) panel.forget(owner); }
         sessions.clear();
     }
     void close() {
         if (panel != null) { panel.close(); panel = null; }
-        for (Player player : Bukkit.getOnlinePlayers()) {
+        BoardsPlugin.eachPlayer(plugin, player -> {
             if (core.compat().inventory().top(player.getOpenInventory()).getHolder() instanceof Holder) player.closeInventory();
-        }
-        previewIds.keySet().forEach(this::clearPreview);
+        });
+        List.copyOf(reservations().keySet()).forEach(this::clearPreview);
         sessions.clear(); previews.forEach((id, renderer) -> { MapView view = Bukkit.getMap(id); if (view != null) view.removeRenderer(renderer); }); previews.clear();
     }
     @EventHandler public void initialized(MapInitializeEvent e) { previewIds.forEach((owner, id) -> { if (id == e.getMap().getId()) attach(e.getMap(), owner); }); }
@@ -494,7 +512,7 @@ final class BoardEditor implements Listener {
         int slot = event.getSlot();
         boolean shift = event.isShiftClick();
         boolean move = !shift && event.isRightClick();
-        Bukkit.getScheduler().runTask(plugin.owner(), () -> {
+        BoardsPlugin.nextTick(plugin, p, () -> {
             if (session(p) == h.session && core.compat().inventory().top(p.getOpenInventory()) == h.inventory)
                 chestAction(p, h, slot, shift, move);
         });

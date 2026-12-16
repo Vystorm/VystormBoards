@@ -57,11 +57,11 @@ public final class Leaderboards {
     public static String argument(String source) { return source.substring(source.indexOf(':') + 1); }
 
     /** Records a value; returns true if it changed. Stored sources are capped at {@code max} players (least recently seen dropped). */
-    public boolean put(String source, UUID id, String name, double value, long now, int max) {
+    public synchronized boolean put(String source, UUID id, String name, double value, long now, int max) {
         return put(source, id, name, value, now, max, 0, false);
     }
 
-    boolean put(String source, UUID id, String name, double value, long now, int max, int leading, boolean lowest) {
+    synchronized boolean put(String source, UUID id, String name, double value, long now, int max, int leading, boolean lowest) {
         Map<UUID, Entry> entries = sources.computeIfAbsent(source, s -> new HashMap<>());
         Entry old = entries.get(id);
         if (old != null && old.seen() > now) return false;
@@ -84,7 +84,7 @@ public final class Leaderboards {
     }
 
     /** Whole ranking of a stored source, best first ({@code lowest}: smallest value first, e.g. fastest times). */
-    public List<Ranked> ranking(String source, boolean lowest) {
+    public synchronized List<Ranked> ranking(String source, boolean lowest) {
         return sorted.computeIfAbsent(source + '\u0000' + lowest, key -> rank(sources.getOrDefault(source, Map.of()).values(), lowest));
     }
 
@@ -125,24 +125,24 @@ public final class Leaderboards {
         return null;
     }
 
-    public int size(String source) { return sources.getOrDefault(source, Map.of()).size(); }
+    public synchronized int size(String source) { return sources.getOrDefault(source, Map.of()).size(); }
 
     /** Forgets a source (admin reset); its offline statistics are read again. */
-    public void clear(String source) {
+    public synchronized void clear(String source) {
         if (sources.remove(source) != null) dirty = true;
         if (seeded.remove(source)) dirty = true;
         sorted.keySet().removeIf(key -> key.startsWith(source + '\u0000'));
     }
 
     /** Whether the saved statistics of offline players were already read for this stat source. */
-    public boolean seeded(String source) { return seeded.contains(source); }
+    public synchronized boolean seeded(String source) { return seeded.contains(source); }
 
-    public void markSeeded(String source) { if (seeded.add(source)) dirty = true; }
+    public synchronized void markSeeded(String source) { if (seeded.add(source)) dirty = true; }
 
-    public Set<String> sources() { return sources.keySet(); }
+    public synchronized Set<String> sources() { return new java.util.LinkedHashSet<>(sources.keySet()); }
 
-    public boolean dirty() { return dirty; }
-    void markDirty() { dirty = true; }
+    public synchronized boolean dirty() { return dirty; }
+    synchronized void markDirty() { dirty = true; }
 
     // ------------------------------------------------------------------ formatting
 
@@ -191,7 +191,7 @@ public final class Leaderboards {
     // ------------------------------------------------------------------ storage (leaderboards.yml)
 
     /** Reads leaderboards.yml; unknown or broken rows are skipped. */
-    public void load(YamlConfiguration yaml) {
+    public synchronized void load(YamlConfiguration yaml) {
         sources.clear();
         sorted.clear();
         seeded.clear();
@@ -216,7 +216,7 @@ public final class Leaderboards {
         dirty = false;
     }
 
-    public YamlConfiguration save() {
+    public synchronized YamlConfiguration save() {
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.options().setHeader(List.of("Vystorm Boards – remembered ranking values for \"top\" elements. Do not edit while the server runs."));
         yaml.set("version", 1);

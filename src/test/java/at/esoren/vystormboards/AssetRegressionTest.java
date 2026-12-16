@@ -22,7 +22,7 @@ class AssetRegressionTest {
         Plugin plugin = mock(Plugin.class);
         when(plugin.getLogger()).thenReturn(mock(Logger.class));
         when(plugin.getConfig()).thenReturn(new org.bukkit.configuration.file.YamlConfiguration());
-        return new Assets(plugin, Vystorm.vystorm_core.compat.PlatformCompatInterface.DEFAULT, dir, mock(MapColors.class), () -> {});
+        return new Assets(plugin, Vystorm.vystorm_core.compat.PlatformCompatInterface.DEFAULT, dir, mock(MapColors.class), () -> {}, mock(Assets.Work.class));
     }
 
     @Test void invalidImagePathDoesNotAbortRendering() {
@@ -41,21 +41,20 @@ class AssetRegressionTest {
         ImageIO.write(new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB), "png", skin.toFile());
         Plugin plugin = mock(Plugin.class); when(plugin.getLogger()).thenReturn(mock(Logger.class));
         Runnable changed = mock(Runnable.class);
-        Assets assets = new Assets(plugin, Vystorm.vystorm_core.compat.PlatformCompatInterface.DEFAULT, dir, mock(MapColors.class), changed);
+        var scheduler = mock(Assets.Work.class); // Core tasks: async loading, the result on the global thread
+        Assets assets = new Assets(plugin, Vystorm.vystorm_core.compat.PlatformCompatInterface.DEFAULT, dir, mock(MapColors.class), changed, scheduler);
         var profile = mock(org.bukkit.profile.PlayerProfile.class);
         var textures = mock(org.bukkit.profile.PlayerTextures.class);
         when(profile.getTextures()).thenReturn(textures); when(textures.getSkin()).thenReturn(skin.toUri().toURL());
-        var scheduler = mock(org.bukkit.scheduler.BukkitScheduler.class);
-        var async = org.mockito.ArgumentCaptor.forClass(Runnable.class);
+                var async = org.mockito.ArgumentCaptor.forClass(Runnable.class);
         var sync = org.mockito.ArgumentCaptor.forClass(Runnable.class);
         try (var bukkit = mockStatic(Bukkit.class)) {
-            bukkit.when(Bukkit::getScheduler).thenReturn(scheduler);
             bukkit.when(() -> Bukkit.createPlayerProfile("Steve")).thenReturn(profile);
             assertNull(assets.face("Steve"));
-            verify(scheduler).runTaskAsynchronously(eq(plugin), async.capture());
+            verify(scheduler).async(async.capture());
             assets.forgetFace(java.util.UUID.randomUUID(), "Steve");
             async.getValue().run();
-            verify(scheduler).runTask(eq(plugin), sync.capture());
+            verify(scheduler).now(sync.capture());
             sync.getValue().run();
             assertTrue(((java.util.Map<?, ?>) BugFixRegressionTest.get(assets, "faces")).isEmpty());
             verifyNoInteractions(changed);
@@ -73,26 +72,25 @@ class AssetRegressionTest {
         when(plugin.getLogger()).thenReturn(mock(Logger.class));
         when(plugin.isEnabled()).thenReturn(true);
         Runnable changed = mock(Runnable.class);
-        var assets = new Assets(plugin, Vystorm.vystorm_core.compat.PlatformCompatInterface.DEFAULT, dir, mock(MapColors.class), changed);
-        var scheduler = mock(org.bukkit.scheduler.BukkitScheduler.class);
-        var worker = org.mockito.ArgumentCaptor.forClass(Runnable.class);
+        var scheduler = mock(Assets.Work.class); // Core tasks: async loading, the result on the global thread
+        var assets = new Assets(plugin, Vystorm.vystorm_core.compat.PlatformCompatInterface.DEFAULT, dir, mock(MapColors.class), changed, scheduler);
+                var worker = org.mockito.ArgumentCaptor.forClass(Runnable.class);
         var publish = org.mockito.ArgumentCaptor.forClass(Runnable.class);
         String source = "snapshot:gallery";
         try (var bukkit = mockStatic(Bukkit.class)) {
-            bukkit.when(Bukkit::getScheduler).thenReturn(scheduler);
             assertNull(assets.fitted(source, 0, 4, 4, false));
-            verify(scheduler).runTaskAsynchronously(eq(plugin), worker.capture());
+            verify(scheduler).async(worker.capture());
             worker.getValue().run();
-            verify(scheduler).runTask(eq(plugin), publish.capture());
+            verify(scheduler).now(publish.capture());
             publish.getValue().run();
             assertNotNull(assets.fitted(source, 0, 4, 4, false));
             verify(changed).run();
             java.nio.file.Files.writeString(photos.resolve("gallery.yml"), "exhibits: {}");
             ((java.util.Map<?,?>)BugFixRegressionTest.get(assets, "snapshotRead")).clear();
             assertNotNull(assets.fitted(source, 0, 4, 4, false));
-            verify(scheduler, times(2)).runTaskAsynchronously(eq(plugin), worker.capture());
+            verify(scheduler, times(2)).async(worker.capture());
             worker.getValue().run();
-            verify(scheduler, times(2)).runTask(eq(plugin), publish.capture());
+            verify(scheduler, times(2)).now(publish.capture());
             publish.getValue().run();
             assertNull(assets.fitted(source, 0, 4, 4, false));
             verify(changed, times(2)).run();

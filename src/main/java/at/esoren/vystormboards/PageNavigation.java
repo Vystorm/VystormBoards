@@ -6,7 +6,7 @@ import java.util.UUID;
 
 /** Server-lifetime page selections; automatic rotation continues independently for other viewers. */
 final class PageNavigation {
-    private final Map<UUID, Map<String, Integer>> selections = new HashMap<>();
+    private final Map<UUID, Map<String, Integer>> selections = java.util.Collections.synchronizedMap(new HashMap<>());
 
     /** page-navigation.enabled: while off nobody has a personal page and every viewer follows the rotation. */
     private boolean off;

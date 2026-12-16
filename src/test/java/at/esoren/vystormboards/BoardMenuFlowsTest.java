@@ -32,7 +32,7 @@ class BoardMenuFlowsTest {
         plugin = spy(new BoardsPlugin(owner));
         core = mock(API.class, RETURNS_DEEP_STUBS);
         BugFixRegressionTest.set(plugin, "core", core);
-        BugFixRegressionTest.set(plugin, "tasks", mock(Vystorm.vystorm_core.schedule.TaskGroup.class));
+        BugFixRegressionTest.set(plugin, "tasks", BugFixRegressionTest.inlineTasks());
         BugFixRegressionTest.set(plugin, "lang", BoardEditorPanelTest.lang());
         player = mock(Player.class);
         when(player.locale()).thenReturn(Locale.US);

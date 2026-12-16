@@ -146,6 +146,14 @@ commands:
         args:
           name: NAME
           source: SOURCE
+      import:
+        name: "导入"
+        aliases: []
+        description: "把 DecentHolograms 或 FancyHolograms 全息图的文字放到公告板上"
+        args:
+          name: NAME
+          source: SOURCE
+          hologram: HOLOGRAM
       reload:
         name: 重载
         aliases: []
@@ -225,6 +233,10 @@ guestbook:
   cleared: "<green>已清空 {book}（{count} 条）。"
 photos-set: "<green>展板 {name} 现在展示 Snapshot 照片（{source}）。"
 photos-usage: "<gray>/boards photos 名称 [gallery | newest | player:名称]"
+import-usage: "<gray>/boards import 公告板 decentholograms|fancyholograms 全息图"
+import-missing: "<red>在 plugins/{source} 中找不到全息图 {hologram}。"
+import-empty: "<red>全息图 {hologram} 没有文字行（{skipped} 行物品、头颅或实体不会导入）。"
+import-done: "<green>公告板 {name} 现在在 {pages} 页上显示 {lines} 行。跳过的行（物品、头颅、实体）：{skipped}。"
 
 panel:
   pages: "页面"
@@ -352,6 +364,7 @@ area-flag:
   create-boards-desc: "禁用后，无法将此区域内的墙面方块用作新展示板的左上角。"
 
 qol:
+  import: "用来自 {source} 的全息图 {hologram} 替换 {name} 的内容？"
   confirm-console: "请在60秒内运行 /boards confirm。"
   expired: "请求已过期，请重新查看。"
   clear-book: "清空留言簿 {book} 的 {count} 条留言？"
