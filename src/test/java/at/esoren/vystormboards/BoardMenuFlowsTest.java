@@ -139,6 +139,35 @@ class BoardMenuFlowsTest {
         assertTrue(Files.readString(file).contains("demo"));
     }
 
+    @Test void anyRegisteredRankingCanBeChosenForABoard() throws Exception {
+        Files.writeString(file, "boards:\n  demo:\n    world: world\n    width: 2\n    height: 2\n    elements: [{type: text, text: original}]\n");
+        var board = Board.read("demo", YamlConfiguration.loadConfiguration(file.toFile()).getConfigurationSection("boards.demo"));
+        @SuppressWarnings("unchecked") var boards = (Map<String, BoardRuntime>) BugFixRegressionTest.get(plugin, "boards");
+        boards.put("demo", new BoardRuntime(board, (b, v) -> "", (b, v) -> new byte[16384]));
+        BugFixRegressionTest.set(plugin, "rankingsOn", true);
+        var mining = new RankingReader.Info("skills:mining", "Mining", "", false, "number", "VystormSkills");
+        RankingReader reader = mock(RankingReader.class);
+        when(core.lang().resolve(any(), anyString())).thenAnswer(call -> call.getArgument(1));
+        when(reader.rankings()).thenReturn(List.of(mining));
+        when(reader.info("skills:mining")).thenReturn(Optional.of(mining));
+        when(reader.info("skills:gone")).thenReturn(Optional.empty());
+        BugFixRegressionTest.set(plugin, "placeholderRankings", new PlaceholderRankings(() -> reader, () -> null));
+        plugin.showRanking(player, "demo", null);
+        assertEquals(List.of("Mining (VystormSkills)"), dialog.buttons().stream().map(b -> plain(b.label())).toList());
+        plugin.showRanking(player, "demo", "skills:gone");
+        plugin.showRanking(player, "demo", "skills:mining");
+        assertTrue(Files.readString(file).contains("original"), "asks first");
+    }
+
+    @Test void rankingLayoutFitsTheBoard() {
+        for (int w = 1; w <= 4; w++) for (int h = 1; h <= 4; h++) {
+            int height = h * 128;
+            var top = BoardFormats.rankingElements(w * 128, height, "Mining", "skills:mining").get(2);
+            int rows = (int) top.get("rows"), size = (int) top.get("size"), y = (int) top.get("y");
+            assertTrue(rows >= 3 && rows <= 10 && y + rows * Math.round(size * 1.35) <= height, w + "x" + h + " " + top);
+        }
+    }
+
     @Test void incompleteCoordinatesAndUnknownPollNeverReachMutation() throws Exception {
         for (int length = 5; length < 9; length++)
             plugin.create(player, Arrays.copyOf(new String[]{"create","demo","2","2","world","1","2","3"}, length));

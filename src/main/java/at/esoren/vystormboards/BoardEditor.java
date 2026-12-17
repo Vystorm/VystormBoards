@@ -31,6 +31,8 @@ final class BoardEditor implements Listener {
         BoardDraft draft() { return draft; }
         long started() { return started; }
         long revision() { return revision; }
+        /** One more edit: panels opened before it see a stale revision. */
+        void touch() { revision++; }
     }
     /** Keeps optional Core panel types out of the legacy editor's signatures. */
     interface PanelView {
@@ -49,8 +51,9 @@ final class BoardEditor implements Listener {
     private final Map<Integer, Preview> previews = new java.util.concurrent.ConcurrentHashMap<>();
     private static final NamespacedKey ISSUED = new NamespacedKey("vystormboards", "issued_preview");
     private boolean previewReadOnly;
+    private final EditorChest chest;
     BoardEditor(BoardsPlugin plugin, API core, Path file) {
-        this.plugin = plugin; this.core = core; this.file = file; this.previewFile = file.resolveSibling("editor-previews.yml");
+        this.plugin = plugin; this.core = core; this.chest = new EditorChest(this, plugin, core); this.file = file; this.previewFile = file.resolveSibling("editor-previews.yml");
         if (Files.exists(previewFile)) try {
             YamlConfiguration y = new YamlConfiguration(); y.load(previewFile.toFile());
             var ids = y.getConfigurationSection("maps"); if (ids == null) throw new IllegalArgumentException("missing maps");
@@ -151,7 +154,7 @@ final class BoardEditor implements Listener {
             pages(p);
         } catch (Exception failure) { plugin.lang().send(p, "editor.unavailable"); }
     }
-    private void prompt(Player p, int index, String key, String initial, Consumer<String> callback) {
+    void prompt(Player p, int index, String key, String initial, Consumer<String> callback) {
         Session expected = session(p);
         if (expected == null) return;
         long revision = expected.revision();
@@ -160,10 +163,10 @@ final class BoardEditor implements Listener {
                 () -> { if (current(p, expected, revision)) openChest(p, index); },
                 who -> current(who, expected, revision));
     }
-    private void pages(Player p) {
+    void pages(Player p) {
         if (!openPanel(p, -1)) openChest(p, -1);
     }
-    private void page(Player p, int index) {
+    void page(Player p, int index) {
         if (index == -2 || !openPanel(p, index)) openChest(p, index);
     }
     private boolean openPanel(Player p, int index) {
@@ -175,72 +178,10 @@ final class BoardEditor implements Listener {
         catch (RuntimeException failure) { plugin.getLogger().fine("Board panel failed; using chest editor: " + failure); }
         return false;
     }
-    void openChest(Player p, int index) { if (index == -1) pagesChest(p); else pageChest(p, index); }
-    private void pagesChest(Player p) { pagesChest(p, 0); }
-    private void pagesChest(Player p, int start) {
-        Session s = session(p); if (s == null) return; BoardDraft d = s.draft();
-        Holder h = holder(p, s, plugin.lang().component(p, "editor.title"));
-        for (int i = start; i < Math.min(start + 45, d.count()); i++) {
-            int at = i; h.set(i - start, item(Material.PAPER, plugin.lang().component(p, "editor.page", "page", i + 1),
-                    plugin.lang().component(p, "editor.elements", "count", d.elements(i).size())), who -> page(who, at));
-        }
-        if (start > 0) h.set(46, item(Material.ARROW, Component.text("←")), who -> pagesChest(who, start - 45));
-        if (start + 45 < d.count()) h.set(48, item(Material.ARROW, Component.text("→")), who -> pagesChest(who, start + 45));
-        h.set(50, item(Material.PAINTING, plugin.lang().component(p, "editor-fixed")), who -> pageChest(who, -2));
-        h.set(45, item(p, Material.WRITABLE_BOOK, "add-page"), who -> { if (!d.addPage(-1)) plugin.lang().send(who, "editor.invalid"); pages(who); });
-        h.set(47, item(Material.ITEM_FRAME, plugin.lang().component(p, "new-board.title")), who -> { who.closeInventory(); BoardsPlugin.nextTick(plugin, who, () -> { if (who.isOnline()) plugin.openNewBoard(who); }); });
-        h.set(49, item(Material.CLOCK, plugin.lang().component(p, "editor.interval", "seconds", d.interval())), who -> prompt(who, -1, "interval-prompt", Integer.toString(d.interval()), text -> {
-            try { d.interval(Integer.parseInt(text.strip())); } catch (RuntimeException invalid) { plugin.lang().send(who, "editor.invalid"); } pages(who);
-        }));
-        h.set(51, item(p, Material.EMERALD, "save"), this::save);
-        h.set(53, item(p, Material.BARRIER, "discard"), who -> {
-            long revision = s.revision();
-            who.closeInventory();
-            plugin.choices(who, plugin.lang().component(who, "editor.discard"),
-                    List.of(DialogBody.plainMessage(plugin.lang().component(who, "panel.discard-confirm"))),
-                    List.of(plugin.choice(plugin.lang().component(who, "editor.discard"),
-                            () -> handoff(who, s, revision, "discard", -1))), viewer -> current(viewer, s, revision),
-                    () -> { if (current(who, s, revision)) pagesChest(who); });
-        });
-        p.openInventory(h.inventory);
-    }
-    private void pageChest(Player p, int index) { pageChest(p, index, 0); }
-    private void pageChest(Player p, int index, int start) {
-        Session s = session(p); if (s == null || (index < 0 && index != -2) || index >= s.draft().count()) return; BoardDraft d = s.draft();
-        Holder h = holder(p, s, index == -2 ? plugin.lang().component(p, "editor-fixed") : plugin.lang().component(p, "editor.page", "page", index + 1)); h.page = index; h.start = start;
-        var elements = d.elements(index);
-        if (start == 0 && elements.size() > 45) plugin.lang().send(p, "editor-large", "page",
-                index == -2 ? plugin.lang().plain(p, "editor-fixed") : plugin.lang().plain(p, "editor.page", "page", index + 1),
-                "count", elements.size(), "limit", 45);
-        for (int i = start; i < Math.min(start + 45, elements.size()); i++) {
-            var e = elements.get(i); String type = Objects.toString(e.getOrDefault("type", "text"));
-            h.inventory.setItem(i - start, item(type.equalsIgnoreCase("text") ? Material.NAME_TAG : Material.PAINTING,
-                    Component.text(type), Component.text(Objects.toString(e.getOrDefault("text", e.getOrDefault("file", "")))), plugin.lang().component(p, "editor.element-hint")));
-            h.elements.add(i - start);
-        }
-        h.set(45, item(p, Material.ARROW, "back"), this::pages);
-        h.set(46, item(p, Material.NAME_TAG, "add-text"), who -> prompt(who, index, "text-prompt", "", text -> { if (!d.text(index, -1, text)) plugin.lang().send(who, "editor-no-row"); page(who, index); }));
-        if (index >= 0) {
-            h.set(47, item(p, Material.PAPER, "duplicate"), who -> { if (!d.addPage(index)) plugin.lang().send(who, "editor.invalid"); pages(who); });
-            h.set(48, item(p, Material.ARROW, "earlier"), who -> { d.movePage(index, index - 1); pages(who); });
-            h.set(49, item(p, Material.ARROW, "later"), who -> { d.movePage(index, index + 1); pages(who); });
-            h.set(50, item(p, Material.BARRIER, "remove-page"), who -> { if (!d.removePage(index)) plugin.lang().send(who, "editor.invalid"); pages(who); });
-            h.set(51, item(p, Material.FILLED_MAP, "preview"), who -> preview(who, d, index));
-            h.set(53, item(Material.STONE_BUTTON, plugin.lang().component(p, "qol.areas")), who -> {
-                var buttons = List.of("vote", "guestbook", "navigate").stream()
-                        .map(preset -> plugin.choice(plugin.lang().component(who, "qol." + preset), () -> area(who, s, index, preset))).toList();
-                who.closeInventory();
-                plugin.choices(who, plugin.lang().component(who, "qol.areas"), List.of(), buttons, viewer -> session(viewer) == s,
-                        () -> page(who, index));
-            });
-        }
-        if (elements.size() > 45) {
-            h.set(48, item(Material.ARROW, Component.text("←")), who -> pageChest(who, index, Math.max(0, start - 45)));
-            h.set(49, item(Material.ARROW, Component.text("→")), who -> pageChest(who, index, Math.min((elements.size() - 1) / 45 * 45, start + 45)));
-        }
-        h.set(52, item(p, Material.EMERALD, "save"), this::save);
-        p.openInventory(h.inventory);
-    }
+    /** The chest editor for a page ({@code -1} = page list, {@code -2} = fixed elements); used where Core's panel is missing or fails. */
+    void openChest(Player p, int index) { chest.open(p, index); }
+    @EventHandler public void click(InventoryClickEvent event) { chest.click(event); }
+    @EventHandler public void drag(InventoryDragEvent event) { chest.drag(event); }
     void moveText(Player p, Session session, int page, int element) {
         long revision = session.revision();
         if (!current(p, session, revision)) return;
@@ -283,13 +224,13 @@ final class BoardEditor implements Listener {
                 List.of(submit), who -> current(who, session, revision), () -> page(p, page)));
     }
 
-    private void save(Player p) {
+    void save(Player p) {
         Session expected = session(p); if (expected == null) return;
         long revision = expected.revision();
         p.closeInventory();
         plugin.choices(p, plugin.lang().component(p, "editor.save"), List.of(DialogBody.plainMessage(plugin.lang().component(p, "editor.confirm"))),
                 List.of(plugin.choice(plugin.lang().component(p, "editor.save"), () -> handoff(p, expected, revision, "save", -1))),
-                who -> current(who, expected, revision), () -> { if (current(p, expected, revision)) pagesChest(p); });
+                who -> current(who, expected, revision), () -> { if (current(p, expected, revision)) chest.open(p, -1); });
     }
     private boolean apply(Player p, Session expected) {
         if (session(p) != expected) return false;
@@ -303,7 +244,7 @@ final class BoardEditor implements Listener {
         }
         return false;
     }
-    private void preview(Player p, BoardDraft draft, int page) {
+    void preview(Player p, BoardDraft draft, int page) {
         preview(p, draft, page, -1);
     }
 
@@ -351,13 +292,13 @@ final class BoardEditor implements Listener {
             } else { mapId = id; attach(Bukkit.getMap(mapId), p.getUniqueId()); }
             Preview display = previews.get(mapId); if (display == null) throw new IllegalStateException("preview map unavailable");
             Board b = draft.board(); int[] rgb = plugin.editorPixels(b, p, page);
-            display.show(tile < 0 ? previewImage(b, rgb, page) : tileImage(b, rgb, tile));
+            display.show(tile < 0 ? PreviewImages.previewImage(b, rgb, page) : PreviewImages.tileImage(b, rgb, tile));
             long revision = display.version;
-            BoardsPlugin.laterFor(plugin, p, 2400L, () -> {
+            BoardThreads.laterFor(plugin, p, 2400L, () -> {
                 if (display.version == revision && previews.get(mapId) == display) clearPreview(p.getUniqueId());
             });
             if (!hasCopy) {
-                ItemStack item = item(p, Material.FILLED_MAP, "preview-item"); MapMeta meta = (MapMeta) item.getItemMeta(); meta.setMapView(Bukkit.getMap(mapId));
+                ItemStack item = chest.item(p, Material.FILLED_MAP, "preview-item"); MapMeta meta = (MapMeta) item.getItemMeta(); meta.setMapView(Bukkit.getMap(mapId));
                 meta.getPersistentDataContainer().set(ISSUED, org.bukkit.persistence.PersistentDataType.BYTE, (byte) 1);
                 item.setItemMeta(meta);
                 if (!p.getInventory().addItem(item).isEmpty()) throw new IllegalStateException("inventory changed");
@@ -389,40 +330,6 @@ final class BoardEditor implements Listener {
         return Component.text("[" + label + "]").clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand(command + (tile + 1)));
     }
 
-    static BufferedImage tileImage(Board board, int[] pixels, int tile) {
-        var image = new BufferedImage(128, 128, BufferedImage.TYPE_INT_RGB);
-        int start = tile % board.width * 128 + tile / board.width * 128 * board.pixelWidth();
-        image.setRGB(0, 0, 128, 128, pixels, start, board.pixelWidth());
-        return image;
-    }
-
-    static BufferedImage previewImage(Board board, int[] pixels, int page) {
-        int width = board.pixelWidth(), height = board.pixelHeight();
-        BufferedImage image = thumbnail(pixels, width, height);
-        double scale = 128.0 / Math.max(width, height);
-        int dx = (128 - (int)(width * scale)) / 2, dy = (128 - (int)(height * scale)) / 2;
-        var graphics = image.createGraphics();
-        try {
-            graphics.setColor(java.awt.Color.YELLOW);
-            for (Board.Click area : board.clicks) {
-                if (area.page() > 0 && area.page() != page + 1) continue;
-                int left = Math.max(0, area.x()), top = Math.max(0, area.y());
-                long right = Math.min(width, (long)area.x() + area.w()), bottom = Math.min(height, (long)area.y() + area.h());
-                if (right <= left || bottom <= top) continue;
-                int x = (int)(left * scale), y = (int)(top * scale);
-                graphics.drawRect(dx + x, dy + y, (int)Math.ceil(right * scale) - x - 1, (int)Math.ceil(bottom * scale) - y - 1);
-            }
-        } finally { graphics.dispose(); }
-        return image;
-    }
-
-    static BufferedImage thumbnail(int[] pixels, int width, int height) {
-        BufferedImage source = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB); source.setRGB(0, 0, width, height, pixels, 0, width);
-        BufferedImage out = new BufferedImage(128, 128, BufferedImage.TYPE_INT_RGB); var g = out.createGraphics();
-        try { double scale = Math.min(128.0 / width, 128.0 / height); int w = Math.max(1, (int) (width * scale)), h = Math.max(1, (int) (height * scale));
-            g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR); g.drawImage(source, (128 - w) / 2, (128 - h) / 2, w, h, null);
-        } finally { g.dispose(); } return out;
-    }
     private void attach(MapView view, UUID owner) {
         if (view == null || previews.containsKey(view.getId())) return;
         for (MapRenderer renderer : new ArrayList<>(view.getRenderers())) view.removeRenderer(renderer);
@@ -438,7 +345,7 @@ final class BoardEditor implements Listener {
         if (id == null) return;
         Player player = Bukkit.getPlayer(owner);
         // the issued map leaves the inventory only on the player's own thread (Folia); it stays dead without its preview
-        if (player != null && BoardsPlugin.owns(player)) {
+        if (player != null && BoardThreads.owns(plugin, player)) {
             if (issued(player.getItemOnCursor())) player.setItemOnCursor(null);
             var inventory = player.getInventory();
             for (int slot = 0; slot < inventory.getSize(); slot++) {
@@ -478,20 +385,20 @@ final class BoardEditor implements Listener {
     /** Editor switched off (page-editor.enabled): open drafts and previews end; boards.yml and saved map ids stay. */
     void endSessions() {
         checkpoints.clear();
-        BoardsPlugin.eachPlayer(plugin, player -> {
-            if (core.compat().inventory().top(player.getOpenInventory()).getHolder() instanceof Holder) player.closeInventory();
+        BoardThreads.eachPlayer(plugin, player -> {
+            if (core.compat().inventory().top(player.getOpenInventory()).getHolder() instanceof EditorChest.Holder) player.closeInventory();
         });
         for (UUID owner : List.copyOf(sessions.keySet())) {
             Player online = Bukkit.getPlayer(owner);
-            if (online == null || !BoardsPlugin.onThread(plugin, online, () -> clearPreview(owner))) clearPreview(owner);
+            if (online == null || !BoardThreads.onThread(plugin, online, () -> clearPreview(owner))) clearPreview(owner);
             if (panel != null) panel.forget(owner);
         }
         sessions.clear();
     }
     void close() {
         if (panel != null) { panel.close(); panel = null; }
-        BoardsPlugin.eachPlayer(plugin, player -> {
-            if (core.compat().inventory().top(player.getOpenInventory()).getHolder() instanceof Holder) player.closeInventory();
+        BoardThreads.eachPlayer(plugin, player -> {
+            if (core.compat().inventory().top(player.getOpenInventory()).getHolder() instanceof EditorChest.Holder) player.closeInventory();
         });
         List.copyOf(reservations().keySet()).forEach(this::clearPreview);
         sessions.clear(); previews.forEach((id, renderer) -> { MapView view = Bukkit.getMap(id); if (view != null) view.removeRenderer(renderer); }); previews.clear();
@@ -505,42 +412,6 @@ final class BoardEditor implements Listener {
     }
 
     @EventHandler public void quit(PlayerQuitEvent e) { if (panel != null) panel.forget(e.getPlayer().getUniqueId()); checkpoint(e.getPlayer()); clearPreview(e.getPlayer().getUniqueId()); previews.values().forEach(p -> p.sent.remove(e.getPlayer().getUniqueId())); }
-    @EventHandler public void click(InventoryClickEvent event) {
-        if (!(core.compat().inventory().top(event.getView()).getHolder() instanceof Holder h)) return;
-        event.setCancelled(true);
-        if (!(event.getWhoClicked() instanceof Player p) || !h.viewer.equals(p.getUniqueId()) || session(p) != h.session || event.getClickedInventory() != h.inventory) return;
-        int slot = event.getSlot();
-        boolean shift = event.isShiftClick();
-        boolean move = !shift && event.isRightClick();
-        BoardsPlugin.nextTick(plugin, p, () -> {
-            if (session(p) == h.session && core.compat().inventory().top(p.getOpenInventory()) == h.inventory)
-                chestAction(p, h, slot, shift, move);
-        });
-    }
-
-    private void chestAction(Player p, Holder h, int slot, boolean shift, boolean move) {
-        var d = h.session.draft();
-        h.session.revision++;
-        if (h.elements.contains(slot)) {
-            int elementIndex = h.start + slot;
-            if (move && "text".equalsIgnoreCase(Objects.toString(d.elements(h.page).get(elementIndex).getOrDefault("type", "text")))) { moveText(p, h.session, h.page, elementIndex); return; }
-            if (shift) { d.removeElement(h.page, elementIndex); page(p, h.page); }
-            else {
-                var element = d.elements(h.page).get(elementIndex);
-                if ("text".equalsIgnoreCase(Objects.toString(element.getOrDefault("type", "text")))) prompt(p, h.page, "text-prompt", Objects.toString(element.get("text"), ""), text -> { if (!d.text(h.page, elementIndex, text)) plugin.lang().send(p, "editor.invalid"); page(p, h.page); });
-            }
-        } else { var action = h.actions.get(slot); if (action != null) action.accept(p); }
-    }
-    @EventHandler public void drag(InventoryDragEvent event) { if (core.compat().inventory().top(event.getView()).getHolder() instanceof Holder) event.setCancelled(true); }
-    private ItemStack item(Player p, Material type, String key) { return item(type, plugin.lang().component(p, "editor." + key)); }
-    private ItemStack item(Material type, Component title, Component... lore) { var platform = core.compat().platform(); ItemStack i = new ItemStack(type); platform.editMeta(i, m -> { platform.displayName(m, title.decoration(TextDecoration.ITALIC, false)); platform.lore(m, Arrays.asList(lore)); }); return i; }
-    private Holder holder(Player p, Session s, Component title) { Holder h = new Holder(p.getUniqueId(), s); h.inventory = core.compat().platform().createInventory(h, 54, title); return h; }
-    private static final class Holder implements InventoryHolder {
-        final UUID viewer; final Session session; final Map<Integer, Consumer<Player>> actions = new HashMap<>(); final Set<Integer> elements = new HashSet<>(); Inventory inventory; int page, start;
-        Holder(UUID viewer, Session session) { this.viewer = viewer; this.session = session; }
-        void set(int at, ItemStack icon, Consumer<Player> action) { inventory.setItem(at, icon); actions.put(at, action); }
-        @Override public Inventory getInventory() { return inventory; }
-    }
     static final class Preview extends MapRenderer {
         final UUID owner; final Map<UUID, Long> sent = new HashMap<>(); BufferedImage image; long expires, version = 1;
         Preview(UUID owner) { super(true); this.owner = owner; }

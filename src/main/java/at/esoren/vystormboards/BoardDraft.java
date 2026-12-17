@@ -152,7 +152,7 @@ final class BoardDraft {
     String yaml() { board(); return document.saveToString(); }
     Save save(AtomicFilesInterface files, Path file) {
         try {
-            YamlConfiguration latest = BoardsPlugin.readStrict(file.toFile());
+            YamlConfiguration latest = BoardStore.readStrict(file.toFile());
             String path = "boards." + name;
             if (!Files.isRegularFile(file)) return Save.FAILED;
             if (!original.equals(BoardsPlugin.boardSnapshot(latest.getConfigurationSection(path)))) return Save.CONFLICT;

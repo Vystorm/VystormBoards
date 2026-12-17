@@ -393,7 +393,7 @@ class BugFixRegressionTest {
     @Test void disablingEditorClosesItsInventories() throws Exception {
         BoardsPlugin p = plugin();
         BoardEditor editor = new BoardEditor(p, TestCore.api(), dir.resolve("boards.yml"));
-        Class<?> holderClass = Class.forName(BoardEditor.class.getName() + "$Holder");
+        Class<?> holderClass = Class.forName(EditorChest.class.getName() + "$Holder");
         var constructor = holderClass.getDeclaredConstructors()[0]; constructor.setAccessible(true);
         var holder = (org.bukkit.inventory.InventoryHolder) constructor.newInstance(UUID.randomUUID(), null);
         var inventory = mock(org.bukkit.inventory.Inventory.class); when(inventory.getHolder()).thenReturn(holder);

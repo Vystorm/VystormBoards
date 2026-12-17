@@ -227,8 +227,8 @@ class BoardsTest {
     @Test
     void brokenBoardsFileIsNotReadAsEmpty(@org.junit.jupiter.api.io.TempDir Path folder) throws Exception {
         java.io.File file = folder.resolve("boards.yml").toFile();
-        assertTrue(BoardsPlugin.readStrict(file).getKeys(false).isEmpty(), "a missing file is empty");
+        assertTrue(BoardStore.readStrict(file).getKeys(false).isEmpty(), "a missing file is empty");
         java.nio.file.Files.writeString(file.toPath(), "boards:\n  a: [unclosed\n");
-        org.junit.jupiter.api.Assertions.assertThrows(org.bukkit.configuration.InvalidConfigurationException.class, () -> BoardsPlugin.readStrict(file));
+        org.junit.jupiter.api.Assertions.assertThrows(org.bukkit.configuration.InvalidConfigurationException.class, () -> BoardStore.readStrict(file));
     }
 }

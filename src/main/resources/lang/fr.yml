@@ -154,6 +154,13 @@ commands:
           name: NAME
           source: SOURCE
           hologram: HOLOGRAM
+      ranking:
+        name: ranking
+        aliases: []
+        description: "Afficher un classement de vos plugins sur un tableau"
+        args:
+          name: NAME
+          source: SOURCE
       reload:
         name: reload
         aliases: []
@@ -365,6 +372,7 @@ area-flag:
 
 qol:
   import: "Remplacer le contenu de {name} par l'hologramme {hologram} de {source} ?"
+  ranking: "Choisir un classement"
   confirm-console: "Exécutez /boards confirm dans les 60 secondes."
   expired: "Demande expirée. Vérifiez à nouveau."
   clear-book: "Effacer les {count} entrées de {book} ?"
@@ -442,3 +450,9 @@ gif-limit-name: "Lecture des GIF longs"
 gif-limit-help: "Au-delà de 120 images, truncate garde le début et sample couvre toute la durée."
 
 editor-no-row: "Aucune ligne libre. Déplacez le texte ou créez une page."
+ranking-choice: "{name} ({plugin})"
+ranking-none: "<gray>Aucun plugin de ce serveur ne propose encore de classement."
+ranking-unknown: "<red>Aucun plugin ne propose le classement {source}. /boards top les liste tous."
+ranking-set: "<green>Le tableau {name} affiche maintenant le classement {source}."
+photos-choice-gallery: "Galerie"
+photos-choice-newest: "Plus récentes"

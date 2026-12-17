@@ -20,6 +20,7 @@ final class TestCore {
         API core = mock(API.class);
         AreaInterface area = mock(AreaInterface.class, RETURNS_DEEP_STUBS);
         when(core.area()).thenReturn(area);
+        when(core.tasks()).thenReturn(Vystorm.vystorm_core.schedule.TaskGroupInterface.DEFAULT);
         GuiInteface gui = mock(GuiInteface.class);
         when(gui.panels()).thenReturn(PanelsInterface.DEFAULT);
         DataStorageInterface data = mock(DataStorageInterface.class);

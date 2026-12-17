@@ -156,7 +156,7 @@ class SwitchesTest {
 
     @Test void givenSwitchesOff_whenTheCommandTreeIsBuilt_thenTheirSubcommandsAreHiddenAndReloadStays() throws Exception {
         BoardsPlugin p = plugin();
-        CommandSpec tree = BoardsPlugin.commandSpec(p);
+        CommandSpec tree = BoardsCommands.commandSpec(p);
         assertTrue(tree.children().values().stream().allMatch(sub -> sub.visibleTo(null)));
         assertTrue(tree.children().values().stream().noneMatch(CommandSpec::hidden));
         // the same built tree follows the switch: no second registration needed
@@ -394,6 +394,7 @@ class SwitchesTest {
     @Test void givenPacketModeOff_whenTheRenderModeIsChosen_thenRealItemFramesAreUsedAndCoreIsNotAsked() throws Exception {
         BoardsPlugin p = plugin(Feature.PACKETS);
         API core = mock(API.class);
+        when(core.tasks()).thenReturn(Vystorm.vystorm_core.schedule.TaskGroupInterface.DEFAULT);
         set(p, "core", core);
         when(p.getConfig()).thenReturn(yaml("render-mode: packets\n"));
         call(p, "resolveRenderMode", new Class<?>[0]);
@@ -433,6 +434,7 @@ class SwitchesTest {
         for (boolean enabled : List.of(true, false)) {
             BoardsPlugin p = mock(BoardsPlugin.class);
             API core = mock(API.class);
+            when(core.tasks()).thenReturn(Vystorm.vystorm_core.schedule.TaskGroupInterface.DEFAULT);
             set(p, "core", core);
             when(p.getConfig()).thenReturn(yaml("tutorial: {enabled: " + enabled + "}\n"));
             var owner = mock(org.bukkit.plugin.java.JavaPlugin.class);

@@ -252,7 +252,7 @@ class RankingsAndPollsTest {
         assertEquals("", board.clicks.get(1).vote());
         assertTrue(board.mentions("{votes:event"));
         assertFalse(board.mentions("{votes:map"));
-        assertEquals("||||||....", BoardsPlugin.bar(62));
-        assertNotEquals(BoardsPlugin.bar(0), BoardsPlugin.bar(100));
+        assertEquals("||||||....", BoardFormats.bar(62));
+        assertNotEquals(BoardFormats.bar(0), BoardFormats.bar(100));
     }
 }

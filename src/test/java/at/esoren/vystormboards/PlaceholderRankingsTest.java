@@ -197,7 +197,7 @@ class PlaceholderRankingsTest {
     void coreWithoutTheCapabilityGivesNoDataNoErrorAndOneLine() {
         Log log = new Log();
         // the reader is never built without the capability, so Core's ranking classes are never touched
-        assertNull(BoardsPlugin.rankingReader(false, () -> { throw new AssertionError("asked an older Core for rankings"); }, log.logger));
+        assertNull(BoardRankings.rankingReader(false, () -> { throw new AssertionError("asked an older Core for rankings"); }, log.logger));
         PlaceholderRankings source = new PlaceholderRankings(() -> null, () -> log.logger);
         assertFalse(source.available());
         assertTrue(source.declared().isEmpty());
@@ -209,7 +209,7 @@ class PlaceholderRankingsTest {
         assertEquals(1, log.lines.size(), log.lines.toString());
         assertTrue(log.lines.getFirst().contains("0.67.0"));
         // a Core that refuses (an old jar would throw a LinkageError) is logged and treated the same
-        assertNull(BoardsPlugin.rankingReader(true, () -> { throw new NoClassDefFoundError("RankingInfo"); }, log.logger));
+        assertNull(BoardRankings.rankingReader(true, () -> { throw new NoClassDefFoundError("RankingInfo"); }, log.logger));
         assertEquals(2, log.lines.size());
     }
 
@@ -271,7 +271,7 @@ class PlaceholderRankingsTest {
             }
         }
         assertEquals(List.of(), offending);
-        String plugin = Files.readString(Path.of("src/main/java/at/esoren/vystormboards/BoardsPlugin.java"));
+        String plugin = Files.readString(Path.of("src/main/java/at/esoren/vystormboards/BoardRankings.java"));
         assertTrue(plugin.contains("CoreApi.has(\"placeholder-rankings\")"));
         assertEquals("0.88.0", BoardsBootstrap.MIN_CORE, "the minimum Core version (Folia scheduling through Core 0.88.0) must not rise");
     }

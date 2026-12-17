@@ -152,6 +152,13 @@ commands:
           name: NAME
           source: SOURCE
           hologram: HOLOGRAM
+      ranking:
+        name: ranking
+        aliases: []
+        description: "Mostrar um ranking dos seus plugins em um quadro"
+        args:
+          name: NAME
+          source: SOURCE
       reload:
         name: reload
         aliases: []
@@ -363,6 +370,7 @@ area-flag:
 
 qol:
   import: "Substituir o conteúdo de {name} pelo holograma {hologram} de {source}?"
+  ranking: "Escolha um ranking"
   confirm-console: "Execute /boards confirm em até 60 segundos."
   expired: "Pedido expirado. Confira novamente."
   clear-book: "Limpar {count} entradas de {book}?"
@@ -440,3 +448,9 @@ gif-limit-name: "Reprodução de GIFs longos"
 gif-limit-help: "Acima de 120 quadros, truncate mostra o início e sample cobre toda a duração."
 
 editor-no-row: "Nenhuma linha livre. Mova o texto ou crie uma página."
+ranking-choice: "{name} ({plugin})"
+ranking-none: "<gray>Nenhum plugin deste servidor oferece um ranking ainda."
+ranking-unknown: "<red>Nenhum plugin oferece o ranking {source}. /boards top lista todos."
+ranking-set: "<green>O quadro {name} agora mostra o ranking {source}."
+photos-choice-gallery: "Galeria"
+photos-choice-newest: "Mais recentes"

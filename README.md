@@ -75,6 +75,8 @@ Other Vystorm plugins offer rankings through Vystorm Core 0.67.0 or newer. `/boa
 | `format: ...` | Any format from the options below |
 | `rows`, `heads`, `medals`, `highlight`, `label`, ... | As for every ranking |
 
+The quick way: `/boards ranking BOARD` lets you pick one of them from a list and turns the board into a heading with the first places (after a question, because it replaces what the board shows). `/boards ranking BOARD skills:mining` does the same without the list.
+
 Offline players are included; faces and `highlight: true` come from the players in the ranking. The rows are read every `sample-seconds`, never while a board is drawn. A ranking that no plugin offers (yet), or a Vystorm Core older than 0.67.0, gives the empty "no data" look and one console line per source; a plugin that starts later shows up at the next sample. `stat:`, `placeholder:`, `objective:` and `minigames:` keep their meaning, so a plugin namespace with one of these names is never asked. Boards keeps no copy of these rankings: `/boards top SOURCE reset` only says to change them in their plugin. Two examples, each with a text element above as heading:
 
 ```yaml

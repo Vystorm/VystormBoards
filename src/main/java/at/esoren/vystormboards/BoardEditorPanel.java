@@ -64,7 +64,7 @@ final class BoardEditorPanel implements BoardEditor.PanelView {
     }
 
     @Override public void close() {
-        BoardsPlugin.eachPlayer(plugin, player -> panels.close(player, NAME));
+        BoardThreads.eachPlayer(plugin, player -> panels.close(player, NAME));
         panels.unregister(NAME);
         selectedPages.clear(); selectedElements.clear(); tabs.clear();
     }

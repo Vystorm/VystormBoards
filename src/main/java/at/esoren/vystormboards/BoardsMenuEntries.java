@@ -21,7 +21,7 @@ final class BoardsMenuEntries {
     static void register(BoardsPlugin plugin, Vystorm.vystorm_core.API core) {
         core.gui().registerMenu(plugin.owner(), "my-rankings", plugin.lang().ref("qol.my-rankings"), Material.GOLD_INGOT,
                 who -> plugin.playerMenuOn() && who.hasPermission(PERMISSION),
-                who -> plugin.rankingMenu(who, who.getName(), 0, () -> BoardsPlugin.runCommand(plugin, who, "vmenu", false)));
+                who -> plugin.rankingMenu(who, who.getName(), 0, () -> BoardThreads.runCommand(plugin, who, "vmenu", false)));
         core.admin().register(plugin.owner(), new Vystorm.vystorm_core._uiMethods.admin.AdminModule(
                 "boards", "Boards", plugin.owner().getName(), "vboards", NewBoardPanel.PERMISSION, "",
                 List.of(new Vystorm.vystorm_core._uiMethods.admin.AdminAction("boards", plugin.lang().ref("qol.boards"),
@@ -45,7 +45,7 @@ final class BoardsMenuEntries {
                     return item;
                 })
                 .onClick((viewer, target, click) -> {
-                    BoardsPlugin.nextTick(plugin, viewer, () -> plugin.rankingMenu(viewer, target.getName(), 0,
+                    BoardThreads.nextTick(plugin, viewer, () -> plugin.rankingMenu(viewer, target.getName(), 0,
                             () -> { if (target.isOnline()) core.gui().playerMenu().open(viewer, target); }));
 
                     return PlayerMenu.Result.CLOSE;

@@ -152,6 +152,13 @@ commands:
           name: NAME
           source: SOURCE
           hologram: HOLOGRAM
+      ranking:
+        name: ranking
+        aliases: []
+        description: "Mostra una classifica dei tuoi plugin su una bacheca"
+        args:
+          name: NAME
+          source: SOURCE
       reload:
         name: reload
         aliases: []
@@ -363,6 +370,7 @@ area-flag:
 
 qol:
   import: "Sostituire il contenuto di {name} con l'ologramma {hologram} di {source}?"
+  ranking: "Scegli una classifica"
   confirm-console: "Esegui /boards confirm entro 60 secondi."
   expired: "Richiesta scaduta. Controlla di nuovo."
   clear-book: "Cancellare le {count} voci di {book}?"
@@ -440,3 +448,9 @@ gif-limit-name: "Riproduzione GIF lunghe"
 gif-limit-help: "Oltre 120 fotogrammi, truncate mostra la parte iniziale e sample copre tutta la durata."
 
 editor-no-row: "Nessuna riga libera. Sposta il testo o crea una pagina."
+ranking-choice: "{name} ({plugin})"
+ranking-none: "<gray>Nessun plugin di questo server offre ancora una classifica."
+ranking-unknown: "<red>Nessun plugin offre la classifica {source}. /boards top le elenca tutte."
+ranking-set: "<green>La bacheca {name} ora mostra la classifica {source}."
+photos-choice-gallery: "Galleria"
+photos-choice-newest: "Più recenti"

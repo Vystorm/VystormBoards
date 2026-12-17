@@ -154,6 +154,13 @@ commands:
           name: NAME
           source: SOURCE
           hologram: HOLOGRAM
+      ranking:
+        name: bestenliste
+        aliases: []
+        description: "Eine Rangliste deiner Plugins auf einer Tafel zeigen"
+        args:
+          name: NAME
+          source: SOURCE
       reload:
         name: neuladen
         aliases: []
@@ -365,6 +372,7 @@ area-flag:
 
 qol:
   import: "Inhalt von {name} durch Hologramm {hologram} aus {source} ersetzen?"
+  ranking: "Rangliste wählen"
   confirm-console: "Innerhalb von 60 Sekunden /boards confirm ausführen."
   expired: "Anfrage abgelaufen. Bitte erneut prüfen."
   clear-book: "{book} mit {count} Einträgen leeren?"
@@ -442,3 +450,9 @@ gif-limit-name: "Lange GIFs abspielen"
 gif-limit-help: "Bei mehr als 120 Bildern zeigt truncate den Anfang und sample die gesamte Dauer."
 
 editor-no-row: "Keine sichtbare Textzeile frei. Verschiebe Text oder beginne eine neue Seite."
+ranking-choice: "{name} ({plugin})"
+ranking-none: "<gray>Noch kein Plugin auf diesem Server bietet eine Rangliste an."
+ranking-unknown: "<red>Kein Plugin bietet die Rangliste {source} an. /boards top zeigt alle."
+ranking-set: "<green>Tafel {name} zeigt jetzt die Rangliste {source}."
+photos-choice-gallery: "Galerie"
+photos-choice-newest: "Neueste"

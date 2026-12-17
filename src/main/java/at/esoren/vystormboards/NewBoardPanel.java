@@ -1,6 +1,5 @@
 package at.esoren.vystormboards;
 
-import Vystorm.vystorm_core.compat.InventoryCompat;
 import Vystorm.vystorm_core.API;
 import Vystorm.vystorm_core.CoreApi;
 import Vystorm.vystorm_core._uiMethods.autoGui.GuiCallbacks;
@@ -93,7 +92,7 @@ final class NewBoardPanel {
     }
 
     void close() {
-        BoardsPlugin.eachPlayer(plugin, player -> panels.close(player, NAME));
+        BoardThreads.eachPlayer(plugin, player -> panels.close(player, NAME));
         panels.unregister(NAME);
     }
 
@@ -144,7 +143,7 @@ final class NewBoardPanel {
         Player player = action.player();
         if (!allowed(player)) return Result.error(plugin.lang().ref("new-board.denied"));
         Form form = Form.of(action.session());
-        BoardsPlugin.Outcome problem = plugin.newBoardProblem(form.id(), form.width(), form.height());
+        Outcome problem = plugin.newBoardProblem(form.id(), form.width(), form.height());
         if (problem != null) return Result.error(plugin.lang().plain(player, problem.key(), problem.values()));
         if (worldPick) return NewBoardPick.fromPanel(plugin, core, action, form);
         action.closeAndThen(next -> lookAtWall(next, form));
@@ -176,11 +175,11 @@ final class NewBoardPanel {
             inventory = core.gui().createInventory(plugin.owner(), null, player.getUniqueId(), 27, plugin.lang().plain(player, "new-board.title"), new GuiCallbacks() {
                 @Override public void click(InventoryClickEvent event) {
                     event.setCancelled(true);
-                    if (event.getClickedInventory() != InventoryCompat.top(event.getView())) return;
+                    if (event.getClickedInventory() != core.compat().inventory().top(event.getView())) return;
                     int slot = event.getRawSlot();
                     boolean right = event.isRightClick();
                     // dialogs and picks open their own menus: never from inside the click event
-                    BoardsPlugin.nextTick(plugin, player, () -> chestClick(player, session, context, slot, right));
+                    BoardThreads.nextTick(plugin, player, () -> chestClick(player, session, context, slot, right));
                 }
             });
         } catch (RuntimeException failure) {
@@ -225,7 +224,7 @@ final class NewBoardPanel {
                 openChest(player, session, context, null);
             }
             case SLOT_PICK -> {
-                BoardsPlugin.Outcome problem = plugin.newBoardProblem(form.id(), form.width(), form.height());
+                Outcome problem = plugin.newBoardProblem(form.id(), form.width(), form.height());
                 if (problem != null) { openChest(player, session, context, Result.error(plugin.lang().plain(player, problem.key(), problem.values()))); return; }
                 player.closeInventory();
                 if (worldPick) NewBoardPick.fromChest(plugin, core, player, form, session, context, this);

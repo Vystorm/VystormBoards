@@ -127,7 +127,7 @@ class NewBoardPanelTest {
 
     @Test void givenTakenName_whenChooseWall_thenTheFormAnswersBeforeAnyPick() throws Exception {
         BoardsPlugin plugin = plugin(); Player admin = admin();
-        when(plugin.newBoardProblem("lobby", 2, 2)).thenReturn(new BoardsPlugin.Outcome("exists", "name", "lobby"));
+        when(plugin.newBoardProblem("lobby", 2, 2)).thenReturn(new Outcome("exists", "name", "lobby"));
         NewBoardPanel panel = register(plugin, true, true).panel();
         var session = new NewBoardPanel.MapSession();
         new NewBoardPanel.Form("lobby", 2, 2).into(session);

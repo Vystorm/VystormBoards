@@ -82,7 +82,7 @@ class AnnoyanceRegressionTest {
         assertEquals(-1, b.tileAt(-1, -1, 1));
         int[] rgb = new int[b.pixelWidth() * b.pixelHeight()];
         rgb[128 * b.pixelWidth() + 128] = 0xff9010;
-        assertEquals(0xff9010, BoardEditor.tileImage(b, rgb, 3).getRGB(0,0) & 0xffffff);
+        assertEquals(0xff9010, PreviewImages.tileImage(b, rgb, 3).getRGB(0,0) & 0xffffff);
     }
 
     @Test void rewardWaitSurvivesReorderAndRestart() throws Exception {
@@ -251,9 +251,9 @@ class AnnoyanceRegressionTest {
     }
 
     @Test void durationAndZeroVoteOptionsAreReadable() throws Exception {
-        assertEquals("24h 00m", BoardsPlugin.duration(86400));
-        assertEquals("2m 03s", BoardsPlugin.duration(123));
-        assertEquals("5s", BoardsPlugin.duration(5));
+        assertEquals("24h 00m", BoardFormats.duration(86400));
+        assertEquals("2m 03s", BoardFormats.duration(123));
+        assertEquals("5s", BoardFormats.duration(5));
         var plugin = BugFixRegressionTest.reloadable(dir);
         var board = layout("clicks: [{vote: 'event:a'}, {vote: 'event:b'}]");
         @SuppressWarnings("unchecked") var boards = (Map<String,BoardRuntime>)BugFixRegressionTest.get(plugin, "boards");
@@ -267,7 +267,7 @@ class AnnoyanceRegressionTest {
         doCallRealMethod().when(plugin).poll(any(), any());
         plugin.poll(sender, new String[]{"poll", "event"});
         for (String option : List.of("a", "b")) verify(lang).send(sender, "poll-option", "option", option,
-                "count", 0, "percent", 0, "bar", BoardsPlugin.bar(0));
+                "count", 0, "percent", 0, "bar", BoardFormats.bar(0));
     }
 
     @Test void previewReservationsBecomeReusableAfterExpiryAndCleanupOnlyRemovesIssuedItems() throws Exception {

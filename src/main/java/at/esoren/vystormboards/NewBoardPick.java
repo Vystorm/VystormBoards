@@ -61,7 +61,7 @@ final class NewBoardPick {
                 .faces(PickFaces.SIDES)
                 .reach(REACH)
                 .check((player, c) -> {
-                    BoardsPlugin.Outcome problem = room(plugin, c, form);
+                    Outcome problem = room(plugin, c, form);
                     return problem == null ? PickVerdict.ok() : PickVerdict.deny(plugin.lang().plain(player, problem.key(), problem.values()));
                 })
                 .outline((player, c) -> c.target() instanceof Picked.Face face ? List.of(outline(face, form.width(), form.height())) : List.of())
@@ -71,7 +71,7 @@ final class NewBoardPick {
                     World world = Bukkit.getWorld(face.world());
                     if (world == null) return Result.error(plugin.lang().plain(player, "look-at-wall"));
                     Block wall = world.getBlockAt(face.block().x(), face.block().y(), face.block().z());
-                    BoardsPlugin.Outcome outcome = plugin.createBoard(player, form.id(), form.width(), form.height(), wall, face.face());
+                    Outcome outcome = plugin.createBoard(player, form.id(), form.width(), form.height(), wall, face.face());
                     if (outcome == null) return Result.error("");
                     String text = plugin.lang().plain(player, outcome.key(), outcome.values());
                     if (!outcome.created()) return Result.error(text);
@@ -82,10 +82,10 @@ final class NewBoardPick {
                 .build();
     }
 
-    private static BoardsPlugin.Outcome room(BoardsPlugin plugin, PickCandidate c, NewBoardPanel.Form form) {
-        if (!(c.target() instanceof Picked.Face face)) return new BoardsPlugin.Outcome("look-at-wall");
+    private static Outcome room(BoardsPlugin plugin, PickCandidate c, NewBoardPanel.Form form) {
+        if (!(c.target() instanceof Picked.Face face)) return new Outcome("look-at-wall");
         World world = Bukkit.getWorld(face.world());
-        if (world == null) return new BoardsPlugin.Outcome("look-at-wall");
+        if (world == null) return new Outcome("look-at-wall");
         return plugin.room(world.getBlockAt(face.block().x(), face.block().y(), face.block().z()), face.face(), form.width(), form.height());
     }
 

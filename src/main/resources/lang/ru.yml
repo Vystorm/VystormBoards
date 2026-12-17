@@ -152,6 +152,13 @@ commands:
           name: NAME
           source: SOURCE
           hologram: HOLOGRAM
+      ranking:
+        name: ranking
+        aliases: []
+        description: "Показать рейтинг любого плагина на табло"
+        args:
+          name: NAME
+          source: SOURCE
       reload:
         name: reload
         aliases: []
@@ -363,6 +370,7 @@ area-flag:
 
 qol:
   import: "Заменить содержимое {name} голограммой {hologram} из {source}?"
+  ranking: "Выберите рейтинг"
   confirm-console: "Введите /boards confirm в течение 60 секунд."
   expired: "Запрос устарел. Проверьте ещё раз."
   clear-book: "Удалить {count} записей из книги {book}?"
@@ -440,3 +448,9 @@ gif-limit-name: "Воспроизведение длинных GIF"
 gif-limit-help: "Свыше 120 кадров truncate показывает начало, а sample охватывает всю длительность."
 
 editor-no-row: "Нет свободной строки. Переместите текст или добавьте страницу."
+ranking-choice: "{name} ({plugin})"
+ranking-none: "<gray>Ни один плагин на этом сервере пока не предлагает рейтинг."
+ranking-unknown: "<red>Ни один плагин не предлагает рейтинг {source}. Все рейтинги: /boards top."
+ranking-set: "<green>Табло {name} теперь показывает рейтинг {source}."
+photos-choice-gallery: "Галерея"
+photos-choice-newest: "Новые"

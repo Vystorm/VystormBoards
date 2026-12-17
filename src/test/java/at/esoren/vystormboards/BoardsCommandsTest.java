@@ -34,10 +34,10 @@ import org.junit.jupiter.api.Test;
 class BoardsCommandsTest {
     @Test
     void menuPagingClampsAfterResultsShrink() {
-        var page = new BoardsPlugin.MenuPage(13, 9);
+        var page = new MenuPage(13, 9);
         assertEquals(12, page.start());
         assertEquals(13, page.end());
-        assertEquals(0, new BoardsPlugin.MenuPage(0, 3).start());
+        assertEquals(0, new MenuPage(0, 3).start());
     }
 
     @Test
@@ -61,7 +61,7 @@ class BoardsCommandsTest {
         when(plugin.isEnabled()).thenReturn(true);
         when(plugin.getName()).thenReturn("VystormBoards");
         Lang lang = Lang.create("VystormBoards", Map.of("en", read("en.yml"), "de", read("de.yml"), "zh_cn", read("zh_cn.yml")));
-        return CommandTesting.detached(plugin, lang, BoardsPlugin.commandSpec(handlers));
+        return CommandTesting.detached(plugin, lang, BoardsCommands.commandSpec(handlers));
     }
 
     private <T extends CommandSender> T capture(T sender) {
@@ -88,11 +88,11 @@ class BoardsCommandsTest {
     void givenLanguages_whenCompleting_thenSubcommandsInPlayersLanguage() throws Exception {
         CommandRegistration r = registration(null);
         String[] none = {""};
-        assertEquals(List.of("edit", "create", "info", "list", "deadline", "poll", "guestbook", "photos", "import", "reload", "remove", "render", "top", "help"),
+        assertEquals(List.of("edit", "create", "info", "list", "deadline", "poll", "guestbook", "photos", "import", "ranking", "reload", "remove", "render", "top", "help"),
                 r.suggest(player(Locale.US, "vystormboards.admin"), "boards", none));
-        assertEquals(List.of("edit", "erstellen", "info", "liste", "frist", "umfrage", "guestbook", "fotos", "importieren", "neuladen", "entfernen", "darstellung", "rangliste", "hilfe"),
+        assertEquals(List.of("edit", "erstellen", "info", "liste", "frist", "umfrage", "guestbook", "fotos", "importieren", "bestenliste", "neuladen", "entfernen", "darstellung", "rangliste", "hilfe"),
                 r.suggest(player(Locale.GERMANY, "vystormboards.admin"), "boards", none));
-        assertEquals(List.of("edit", "创建", "信息", "列表", "截止", "投票", "guestbook", "照片", "导入", "重载", "移除", "渲染", "排行", "帮助"),
+        assertEquals(List.of("edit", "创建", "信息", "列表", "截止", "投票", "guestbook", "照片", "导入", "排名", "重载", "移除", "渲染", "排行", "帮助"),
                 r.suggest(player(Locale.SIMPLIFIED_CHINESE, "vystormboards.admin"), "boards", none));
         assertEquals(List.of(), r.suggest(player(Locale.US), "boards", none), "without vystormboards.admin nothing");
         assertEquals(List.of("schließen", "öffnen", "zurücksetzen"),
@@ -207,7 +207,7 @@ class BoardsCommandsTest {
     void givenLanguageFiles_whenCompared_thenSameCommandKeysAndEveryNodeDescribed() {
         Set<String> english = null;
         List<CommandSpec> nodes = new ArrayList<>();
-        collect(BoardsPlugin.commandSpec(null), nodes);
+        collect(BoardsCommands.commandSpec(null), nodes);
         for (String file : FILES) {
             YamlConfiguration yaml = YamlConfiguration.loadConfiguration(new File("src/main/resources/lang/" + file));
             Set<String> keys = new TreeSet<>(yaml.getConfigurationSection("commands").getKeys(true));

@@ -53,7 +53,7 @@ class BoardDraftTest {
             assertTrue(draft.area(1, preset[0], preset[1], 10, 5, 24, 16));
         assertTrue(draft.changed());
         Board board = new BoardDraft("demo", draft.yaml()).board();
-        var preview = BoardEditor.previewImage(board, new int[board.pixelWidth() * board.pixelHeight()], 1);
+        var preview = PreviewImages.previewImage(board, new int[board.pixelWidth() * board.pixelHeight()], 1);
         assertEquals(0xffff00, preview.getRGB(5, 34) & 0xffffff);
         assertEquals(2, board.clicks.getLast().page());
         assertEquals("3", board.clicks.getLast().navigate());
@@ -99,7 +99,7 @@ class BoardDraftTest {
     }
     @Test void thumbnailPreservesAspectRatioWithLetterboxing() {
         int[] pixels=new int[256*128];Arrays.fill(pixels,0xffffff);
-        var image=BoardEditor.thumbnail(pixels,256,128);
+        var image=PreviewImages.thumbnail(pixels,256,128);
         assertEquals(0xffffff,image.getRGB(64,64)&0xffffff);
         assertEquals(0,image.getRGB(64,1)&0xffffff);
         assertEquals(0,image.getRGB(64,127)&0xffffff);

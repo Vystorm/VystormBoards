@@ -154,6 +154,13 @@ commands:
           name: NAME
           source: SOURCE
           hologram: HOLOGRAM
+      ranking:
+        name: 排名
+        aliases: []
+        description: "在展板上显示任意插件的排行榜"
+        args:
+          name: NAME
+          source: SOURCE
       reload:
         name: 重载
         aliases: []
@@ -365,6 +372,7 @@ area-flag:
 
 qol:
   import: "用来自 {source} 的全息图 {hologram} 替换 {name} 的内容？"
+  ranking: "选择排行榜"
   confirm-console: "请在60秒内运行 /boards confirm。"
   expired: "请求已过期，请重新查看。"
   clear-book: "清空留言簿 {book} 的 {count} 条留言？"
@@ -442,3 +450,9 @@ gif-limit-name: "长 GIF 播放方式"
 gif-limit-help: "超过 120 帧时，truncate 播放开头，sample 在整个动画中抽帧。"
 
 editor-no-row: "没有可用的可见文本行。请移动文字或新建一页。"
+ranking-choice: "{name} ({plugin})"
+ranking-none: "<gray>此服务器上还没有插件提供排行榜。"
+ranking-unknown: "<red>没有插件提供排行榜 {source}。/boards top 可列出全部。"
+ranking-set: "<green>展板 {name} 现在显示排行榜 {source}。"
+photos-choice-gallery: "相册"
+photos-choice-newest: "最新"

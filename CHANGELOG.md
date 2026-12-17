@@ -1,3 +1,9 @@
+## 1.26.0 — 2026-12-17
+
+- New `/boards ranking BOARD`: pick any ranking the Vystorm plugins on your server offer (skill levels, money, veins mined, races ...) and the board shows its first places. Nothing to write in boards.yml.
+- Inside: the code is split into smaller parts by feature, the way Vystorm Core is. Apart from the points above, commands, permissions, configs and saved data stay the same.
+- Requires Vystorm Core 0.88.0 or newer.
+
 ## 1.25.0 — 2026-12-16
 
 - Runs on Folia. Boards, clicks, votes, guestbooks and rankings work there; boards built from real item frames are put up and taken down by the part of the world they hang in. Scoreboard rankings (`objective:`) stay empty on Folia, which has no scoreboards (one line in the console).
