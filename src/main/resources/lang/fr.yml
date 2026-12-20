@@ -264,6 +264,15 @@ panel:
   remove-element-confirm: "Supprimer cet élément du brouillon ?"
   remove-page-confirm: "Supprimer cette page et ses éléments du brouillon ?"
   discard-confirm: "Abandonner toutes les modifications non enregistrées ?"
+  move-up: "Monter"
+  move-down: "Descendre"
+  duplicate: "Dupliquer"
+  interval: "Secondes par page"
+  text: "Texte"
+  preview: "Aperçu"
+  tab-edit: "Modifier"
+  tab-areas: "Zones"
+  tab-fixed: "Fixes"
 feature-needs: "<red>Cela nécessite « {name} » ({switch}), qui est désactivé sur ce serveur."
 switches:
   boards: "Tout le plugin : les panneaux sont dessinés et réagissent aux clics"
@@ -343,8 +352,8 @@ new-board:
   title: "Créer panneau"
   subtitle: "Nom et taille, puis le mur"
   name: "Nom (a-z, 0-9, _ et -)"
-  width: "Largeur en cadres (1-16)"
-  height: "Hauteur en cadres (1-16)"
+  width: "Largeur en cadres"
+  height: "Hauteur en cadres"
   pick: "Choisir le mur"
   pick-hint: "Choisir le mur, puis clic gauche sur le bloc du mur qui sera le coin supérieur gauche. Le contour montre la taille du panneau."
   look-hint: "Choisir le mur ferme ce menu. Regardez le bloc du mur pour le coin supérieur gauche et cliquez sur [Créer ici] dans le chat."
@@ -361,6 +370,7 @@ new-board:
   chest-change: "Clic gauche : +1 · Clic droit : -1"
   denied: "<red>Vous ne pouvez pas créer de panneaux."
   apply: "Appliquer"
+  edit-board: "Modifier un panneau"
 
 area-flag:
   click-boards: "Interactions avec les panneaux"
@@ -402,6 +412,9 @@ qol:
   deadline: "Clôture du sondage"
   server-time: "Heure de clôture du serveur"
   switch-board: "Le brouillon {current} a des modifications. Enregistrez-les ou abandonnez-les pour ouvrir {next}, ou reprenez le brouillon."
+  previous: "Page précédente"
+  next: "Page suivante"
+  back: "Retour"
 
 wait-time: "Réessayez dans {time}."
 

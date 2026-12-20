@@ -49,16 +49,17 @@ final class BoardAdmin {
         var buttons = new ArrayList<DialogButton>();
         for (String name : matches.subList(page.start(), page.end()))
             buttons.add(plugin.choice(plugin.lang.component(player, "qol.edit", "name", name), () -> plugin.edit(player, name)));
+        // 1.27.0: "New board" before the search; paging says "Previous page"/"Next page" (it said "Move page earlier")
+        buttons.add(plugin.choice(plugin.lang.component(player, "new-board.title"), () -> plugin.openNewBoard(player)));
         if (!plugin.editorOff) buttons.add(plugin.choice(plugin.lang.component(player, "qol.search"), () -> plugin.input(player, "qol.boards", "qol.search", search, 32,
                 value -> plugin.picker(player, value, 0), () -> plugin.picker(player, search, requested), plugin::admin)));
-        buttons.add(plugin.choice(plugin.lang.component(player, "new-board.title"), () -> plugin.openNewBoard(player)));
         pageControls(player, page, buttons, index -> plugin.picker(player, search, index));
         plugin.choices(player, plugin.lang.component(player, "qol.boards"), List.of(), buttons, plugin::admin, () -> {});
     }
 
     void pageControls(Player player, MenuPage page, List<DialogButton> buttons, java.util.function.IntConsumer go) {
-        if (page.start() > 0) buttons.add(plugin.choice(plugin.lang.component(player, "editor.earlier"), () -> go.accept(page.index() - 1)));
-        if (page.end() < page.size()) buttons.add(plugin.choice(plugin.lang.component(player, "editor.later"), () -> go.accept(page.index() + 1)));
+        if (page.start() > 0) buttons.add(plugin.choice(plugin.lang.component(player, "qol.previous"), () -> go.accept(page.index() - 1)));
+        if (page.end() < page.size()) buttons.add(plugin.choice(plugin.lang.component(player, "qol.next"), () -> go.accept(page.index() + 1)));
     }
 
     void rankingMenu(Player viewer, String name, int requested, Runnable back) {
@@ -72,7 +73,7 @@ final class BoardAdmin {
         if (lines.isEmpty()) lines.add(DialogBody.plainMessage(plugin.lang.component(viewer, "rankings-none")));
         var buttons = new ArrayList<DialogButton>();
         pageControls(viewer, page, buttons, index -> plugin.rankingMenu(viewer, name, index, back));
-        buttons.add(plugin.choice(plugin.lang.component(viewer, "editor.back"), back));
+        buttons.add(plugin.choice(plugin.lang.component(viewer, "qol.back"), back));
         plugin.choices(viewer, plugin.lang.component(viewer, "menu-rankings", "player", name), lines, buttons,
                 who -> who.isOnline() && plugin.playerMenuOn() && who.hasPermission(BoardsMenuEntries.PERMISSION), back);
     }

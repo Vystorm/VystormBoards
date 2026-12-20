@@ -264,6 +264,15 @@ panel:
   remove-element-confirm: "从草稿中删除此元素？"
   remove-page-confirm: "从草稿中删除此页面及其所有元素？"
   discard-confirm: "放弃所有未保存的更改？"
+  move-up: "上移"
+  move-down: "下移"
+  duplicate: "复制"
+  interval: "每页秒数"
+  text: "文本"
+  preview: "预览"
+  tab-edit: "编辑"
+  tab-areas: "区域"
+  tab-fixed: "固定"
 feature-needs: "<red>这需要 “{name}”（{switch}），但它已在本服务器上关闭。"
 switches:
   boards: "整个插件：绘制公告板并响应点击"
@@ -343,8 +352,8 @@ new-board:
   title: "新建告示板"
   subtitle: "名称和尺寸，然后选择墙面"
   name: "名称（a-z、0-9、_ 和 -）"
-  width: "宽度（展示框数，1-16）"
-  height: "高度（展示框数，1-16）"
+  width: "宽度（展示框数）"
+  height: "高度（展示框数）"
   pick: "选择墙面"
   pick-hint: "点击选择墙面，然后左键点击作为左上角的墙面方块。轮廓显示告示板的尺寸。"
   look-hint: "选择墙面会关闭此菜单。看向作为左上角的墙面方块，然后点击聊天中的 [在此创建]。"
@@ -361,6 +370,7 @@ new-board:
   chest-change: "左键：+1 · 右键：-1"
   denied: "<red>你不能创建告示板。"
   apply: "确定"
+  edit-board: "编辑告示板"
 
 area-flag:
   click-boards: "展示板交互"
@@ -402,6 +412,9 @@ qol:
   deadline: "投票截止时间"
   server-time: "截止时间（服务器时区）"
   switch-board: "{current} 有未保存的更改。保存或放弃更改以打开 {next}，也可以继续编辑当前草稿。"
+  previous: "上一页"
+  next: "下一页"
+  back: "返回"
 
 wait-time: "请在 {time} 后重试。"
 

@@ -262,6 +262,15 @@ panel:
   remove-element-confirm: "Remover este elemento do rascunho?"
   remove-page-confirm: "Remover esta página e seus elementos do rascunho?"
   discard-confirm: "Descartar todas as alterações não salvas?"
+  move-up: "Mover acima"
+  move-down: "Mover abaixo"
+  duplicate: "Duplicar"
+  interval: "Segundos por página"
+  text: "Texto"
+  preview: "Prévia"
+  tab-edit: "Editar"
+  tab-areas: "Áreas"
+  tab-fixed: "Fixos"
 feature-needs: "<red>Isto precisa de “{name}” ({switch}), que está desligado neste servidor."
 switches:
   boards: "O plugin inteiro: os painéis são desenhados e reagem a cliques"
@@ -341,8 +350,8 @@ new-board:
   title: "Novo quadro"
   subtitle: "Nome e tamanho, depois a parede"
   name: "Nome (a-z, 0-9, _ e -)"
-  width: "Largura em molduras (1-16)"
-  height: "Altura em molduras (1-16)"
+  width: "Largura em molduras"
+  height: "Altura em molduras"
   pick: "Escolher muro"
   pick-hint: "Escolher muro, depois clique esquerdo no bloco da parede para o canto superior esquerdo. O contorno mostra o tamanho do quadro."
   look-hint: "Escolher muro fecha este menu. Olhe para o bloco da parede do canto superior esquerdo e clique em [Criar aqui] no chat."
@@ -359,6 +368,7 @@ new-board:
   chest-change: "Clique esquerdo: +1 · Clique direito: -1"
   denied: "<red>Você não pode criar quadros."
   apply: "Aplicar"
+  edit-board: "Editar um painel"
 
 area-flag:
   click-boards: "Interações com painéis"
@@ -400,6 +410,9 @@ qol:
   deadline: "Prazo da enquete"
   server-time: "Hora de encerramento no fuso do servidor"
   switch-board: "Há alterações em {current}. Salve ou descarte para abrir {next}, ou retome o rascunho."
+  previous: "Página anterior"
+  next: "Próxima página"
+  back: "Voltar"
 
 wait-time: "Tente novamente em {time}."
 

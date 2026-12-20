@@ -162,20 +162,19 @@ final class BoardEditorPanel implements BoardEditor.PanelView {
                     .subtitle(ctx.text("editor.elements", "count", view.pages().get(i).elements().size())).icon(Ui.item(Material.PAPER)));
         }
         Page page = view.pages().get(view.page());
+        // 1.27.0: the element count is already the list row's subtitle and the page count is the list itself
         Ui.Box details = Ui.col().grow(3).children(
                 Ui.heading(ctx.text("editor.page", "page", view.page() + 1)),
-                Ui.badge(ctx.text("editor.elements", "count", page.elements().size())),
-                Ui.kv().row(ctx.text("panel.pages"), view.pages().size()),
                 button(ctx, view, actions, "edit-page", "panel.edit-page", Material.WRITABLE_BOOK, "tab", "elements").primary(),
                 Ui.row().wrap().children(
-                        button(ctx, view, actions, "duplicate", "editor.duplicate", Material.PAPER).disabled(view.pages().size() >= 32),
-                        button(ctx, view, actions, "earlier", "editor.earlier", Material.ARROW).disabled(view.page() == 0),
-                        button(ctx, view, actions, "later", "editor.later", Material.ARROW).disabled(view.page() == view.pages().size() - 1)),
+                        button(ctx, view, actions, "duplicate", "panel.duplicate", Material.PAPER).disabled(view.pages().size() >= 32),
+                        button(ctx, view, actions, "earlier", "panel.move-up", Material.ARROW).disabled(view.page() == 0),
+                        button(ctx, view, actions, "later", "panel.move-down", Material.ARROW).disabled(view.page() == view.pages().size() - 1)),
                 button(ctx, view, actions, "remove-page", "editor.remove-page", Material.BARRIER).danger()
                         .disabled(view.pages().size() <= 1).confirm(ctx.text("editor.remove-page"), ctx.text("panel.remove-page-confirm")));
         Ui.Box overview = Ui.col().children(Ui.row().children(pages, details),
                 button(ctx, view, actions, "add-page", "editor.add-page", Material.WRITABLE_BOOK).disabled(view.pages().size() >= 32),
-                Ui.number("interval", ctx.text("editor.interval-prompt")).range(1, 3600, 1).value(view.interval()).decimals(0)
+                Ui.number("interval", ctx.text("panel.interval")).range(1, 3600, 1).value(view.interval()).decimals(0)
                         .onChange((a, value) -> actions.run(a, view, "interval", value)));
 
         Ui.ListView elements = Ui.list("elements").grow(2).empty(ctx.text("panel.empty"))
@@ -192,7 +191,7 @@ final class BoardEditorPanel implements BoardEditor.PanelView {
             String type = element.type().toLowerCase(Locale.ROOT);
             if (!List.of("text", "image", "rect", "head", "progress", "bar", "top", "leaderboard").contains(type)) type = "other";
             elementDetails.child(Ui.kv().row(ctx.text("panel.type"), ctx.text("panel.type-" + type)));
-            if (element.editable()) elementDetails.child(Ui.input("text", ctx.text("editor.text-prompt"))
+            if (element.editable()) elementDetails.child(Ui.input("text", ctx.text("panel.text"))
                     .value(element.content()).maxLength(240).submitOnEnter()
                     .onChange((a, value) -> actions.run(a, view, "text", value)));
             else elementDetails.child(Ui.text(element.content()));
@@ -212,19 +211,23 @@ final class BoardEditorPanel implements BoardEditor.PanelView {
         var presets = Ui.col().child(Ui.text(ctx.text("qol.preview-hint")));
         for (String preset : List.of("vote", "guestbook", "navigate"))
             presets.child(button(ctx, view, actions, preset, "qol." + preset, Material.STONE_BUTTON));
-        return panel.child(Ui.tabs("editor-tabs").select(view.tab())
+        // 1.27.0: short tab labels (Core screens cut long ones); the main action first, the destructive one last;
+        // "Back to pages" only where it leads somewhere
+        panel.child(Ui.tabs("editor-tabs").select(view.tab())
                         .tab("pages", ctx.text("panel.pages"), overview)
-                        .tab("elements", ctx.text("panel.edit-page"), editing)
-                        .tab("areas", ctx.text("qol.areas"), Ui.row().children(areaPages, presets))
-                        .tab("fixed", ctx.text("editor-fixed"), button(ctx, view, actions, "edit-fixed", "editor-fixed", Material.PAINTING, "fixed", ""))
-                        .onTab((a, value) -> actions.run(a, view, "tab", value)))
-                .footer(button(ctx, view, actions, "back", "editor.back", Material.ARROW, "tab", "pages").ghost(),
-                        button(ctx, view, actions, "preview", "editor.preview", Material.FILLED_MAP).ghost(),
-                        button(ctx, view, actions, "save", "editor.save", Material.EMERALD).primary()
-                                .confirm(ctx.text("editor.save"), ctx.text("editor.confirm")),
-                        button(ctx, view, actions, "discard", "editor.discard", Material.BARRIER).danger()
-                                .confirm(ctx.text("editor.discard"), ctx.text("panel.discard-confirm")),
-                        button(ctx, view, actions, "new-board", "new-board.title", Material.ITEM_FRAME).ghost());
+                        .tab("elements", ctx.text("panel.tab-edit"), editing)
+                        .tab("areas", ctx.text("panel.tab-areas"), Ui.row().children(areaPages, presets))
+                        .tab("fixed", ctx.text("panel.tab-fixed"), button(ctx, view, actions, "edit-fixed", "editor-fixed", Material.PAINTING, "fixed", "").primary())
+                        .onTab((a, value) -> actions.run(a, view, "tab", value)));
+        List<Ui.Button> footer = new ArrayList<>();
+        footer.add(button(ctx, view, actions, "save", "editor.save", Material.EMERALD).primary()
+                .confirm(ctx.text("editor.save"), ctx.text("editor.confirm")));
+        footer.add(button(ctx, view, actions, "preview", "panel.preview", Material.FILLED_MAP));
+        if (!"pages".equals(view.tab())) footer.add(button(ctx, view, actions, "back", "editor.back", Material.ARROW, "tab", "pages").ghost());
+        footer.add(button(ctx, view, actions, "new-board", "new-board.title", Material.ITEM_FRAME).ghost());
+        footer.add(button(ctx, view, actions, "discard", "editor.discard", Material.BARRIER).danger()
+                .confirm(ctx.text("editor.discard"), ctx.text("panel.discard-confirm")));
+        return panel.footer(footer.toArray(Ui.Button[]::new));
     }
 
     private static Ui.Button button(PanelContext ctx, Overview view, Actions actions, String id, String key, Material icon) {

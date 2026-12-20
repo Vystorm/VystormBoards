@@ -291,9 +291,9 @@ class BoardMenuFlowsTest {
         var back = mock(Runnable.class);
         plugin.rankingMenu(player, "Ann", 0, back);
         assertEquals(6, dialog.body().size());
-        click(plugin.lang().plain(player, "editor.later"));
+        click(plugin.lang().plain(player, "qol.next"));
         assertEquals(2, dialog.body().size());
-        click(plugin.lang().plain(player, "editor.back"));
+        click(plugin.lang().plain(player, "qol.back"));
         verify(back).run();
     }
 }

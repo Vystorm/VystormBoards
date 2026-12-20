@@ -1,3 +1,11 @@
+## 1.27.0 — 2026-12-20
+
+- Page editor (`/boards edit`): simpler and easier to read. Short tab names (Pages, Edit, Areas, Fixed) that are no longer cut off; the page details lose the element badge and page count that the list already shows; "Duplicate", "Move up" and "Move down" fit on one row; the text field and the seconds-per-page field have short names. The bottom row now starts with "Review and apply" and ends with "Discard draft"; "Back to pages" only shows when you are not on the Pages tab.
+- New board menu: an "Edit a board" button opens your saved boards (it replaces the line that named `/boards edit NAME`); width and height no longer repeat the 1-16 range the fields already enforce.
+- `/boards` board list: "New board" comes before the search, and the page buttons say "Previous page" and "Next page" (they said "Move page earlier/later").
+- Rankings window from the player menu: the back button says "Back" (it said "Back to pages").
+- Requires Vystorm Core 0.88.0 or newer.
+
 ## 1.26.0 — 2026-12-17
 
 - New `/boards ranking BOARD`: pick any ranking the Vystorm plugins on your server offer (skill levels, money, veins mined, races ...) and the board shows its first places. Nothing to write in boards.yml.

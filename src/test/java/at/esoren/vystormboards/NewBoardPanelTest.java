@@ -87,6 +87,26 @@ class NewBoardPanelTest {
         assertTrue(render(new NewBoardPanel.Form("", 2, 2), false, "en").toString().contains("[Create here]"), "chat button hint without world pick");
     }
 
+    @Test void givenEditorOn_whenRendered_thenEditABoardIsAButtonInsteadOfTheCommandLine() throws Exception {
+        var doc = render(new NewBoardPanel.Form("lobby", 2, 2), true, "en");
+        assertEquals("Edit a board", PanelTesting.plain(PanelTesting.find(doc, "edit-board").get("label")));
+        assertFalse(doc.toString().contains("/boards edit"), doc.toString());
+        assertFalse(doc.toString().contains("(1-16)"), "the number fields show their range themselves");
+        var off = PanelTesting.render(NewBoardPanel.panel(BoardEditorPanelTest.context(mock(Player.class), BoardEditorPanelTest.lang(), "en"),
+                new NewBoardPanel.Form("", 2, 2), true, NO_ACTIONS, false));
+        assertNull(PanelTesting.find(off, "edit-board"), "no edit button while the page editor is off");
+    }
+
+    @Test void givenEditABoard_whenClicked_thenTheSavedBoardsOpen() throws Exception {
+        BoardsPlugin plugin = plugin();
+        Player admin = admin();
+        var registered = register(plugin, true, true);
+        PanelAction action = action(admin, null);
+        doAnswer(call -> { call.<java.util.function.Consumer<Player>>getArgument(0).accept(admin); return null; }).when(action).closeAndThen(any());
+        assertTrue(registered.panel().boards(action).success());
+        verify(plugin).picker(admin, "", 0);
+    }
+
     @Test void givenEveryLanguage_whenButtonsAreLabelled_thenScreenTileLabelsFitFourteenCharacters() throws Exception {
         Lang lang = BoardEditorPanelTest.lang();
         for (String code : List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn"))

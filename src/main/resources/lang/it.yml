@@ -262,6 +262,15 @@ panel:
   remove-element-confirm: "Rimuovere questo elemento dalla bozza?"
   remove-page-confirm: "Rimuovere questa pagina e i suoi elementi dalla bozza?"
   discard-confirm: "Scartare tutte le modifiche non salvate?"
+  move-up: "Sposta su"
+  move-down: "Sposta giù"
+  duplicate: "Duplica"
+  interval: "Secondi per pagina"
+  text: "Testo"
+  preview: "Anteprima"
+  tab-edit: "Modifica"
+  tab-areas: "Aree"
+  tab-fixed: "Fissi"
 feature-needs: "<red>Questo richiede «{name}» ({switch}), che è disattivato su questo server."
 switches:
   boards: "L'intero plugin: le bacheche vengono disegnate e reagiscono ai clic"
@@ -341,8 +350,8 @@ new-board:
   title: "Nuova bacheca"
   subtitle: "Nome e misura, poi la parete"
   name: "Nome (a-z, 0-9, _ e -)"
-  width: "Larghezza in cornici (1-16)"
-  height: "Altezza in cornici (1-16)"
+  width: "Larghezza in cornici"
+  height: "Altezza in cornici"
   pick: "Scegli parete"
   pick-hint: "Scegli parete, poi clic sinistro sul blocco della parete per l'angolo in alto a sinistra. Il contorno mostra la misura della bacheca."
   look-hint: "Scegli parete chiude questo menu. Guarda il blocco della parete per l'angolo in alto a sinistra e clicca [Crea qui] nella chat."
@@ -359,6 +368,7 @@ new-board:
   chest-change: "Clic sinistro: +1 · Clic destro: -1"
   denied: "<red>Non puoi creare bacheche."
   apply: "Applica"
+  edit-board: "Modifica una bacheca"
 
 area-flag:
   click-boards: "Interazioni con i tabelloni"
@@ -400,6 +410,9 @@ qol:
   deadline: "Scadenza sondaggio"
   server-time: "Ora di chiusura del server"
   switch-board: "Il pannello {current} ha modifiche in sospeso. Salvale o scartale per aprire {next}, oppure riprendi la bozza."
+  previous: "Pagina precedente"
+  next: "Pagina successiva"
+  back: "Indietro"
 
 wait-time: "Riprova tra {time}."
 

@@ -98,6 +98,30 @@ class BoardEditorPanelTest {
         assertEquals("Element content 44", PanelTesting.find(doc, "text").get("value").getAsString());
     }
 
+    @Test void givenTheEditor_whenRendered_thenSaveComesFirstDiscardLastAndBackOnlyOffThePagesTab() throws Exception {
+        var elements = overview(2, 0, List.of(new BoardEditorPanel.Element("text", "Hi")), 0);
+        var doc = render(elements);
+        var footer = PanelTesting.ids(doc).stream().filter(List.of("save", "preview", "back", "new-board", "discard")::contains).toList();
+        assertEquals(List.of("save", "preview", "back", "new-board", "discard"), footer);
+        assertEquals("Move up", PanelTesting.plain(PanelTesting.find(doc, "earlier").get("label")));
+        assertEquals("Preview", PanelTesting.plain(PanelTesting.find(doc, "preview").get("label")));
+        var pagesTab = new BoardEditorPanel.Overview("Welcome", elements.pages(), 12, 0, 0, "pages", null, 0);
+        var onPages = render(pagesTab);
+        assertNull(PanelTesting.find(onPages, "back"), "the tab bar already shows the pages");
+        String json = onPages.toString();
+        assertEquals(json.indexOf("1 elements"), json.lastIndexOf("1 elements"), "the element count only as the list row's subtitle, no badge");
+    }
+
+    @Test void givenEveryLanguage_whenTabsAreLabelled_thenTheyStayShort() throws Exception {
+        Lang lang = lang();
+        for (String code : List.of("de", "en", "fr", "it", "pt_br", "ru", "zh_cn"))
+            for (String key : List.of("panel.pages", "panel.tab-edit", "panel.tab-areas", "panel.tab-fixed")) {
+                String label = lang.plain(code, key);
+                assertFalse(label.equals(key) || label.isBlank(), code + " " + key);
+                assertTrue(label.codePointCount(0, label.length()) <= 10, code + " " + key + ": " + label);
+            }
+    }
+
     @Test void givenEveryLanguage_whenRendered_thenPanelLabelsResolveInThatLanguage() throws Exception {
         var view = overview(2, 0, List.of(new BoardEditorPanel.Element("text", "Hi")), 0);
         for (String code : List.of("de", "en", "fr", "it", "pt_br", "ru", "zh_cn")) {

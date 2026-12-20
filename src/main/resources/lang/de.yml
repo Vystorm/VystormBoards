@@ -264,6 +264,15 @@ panel:
   remove-element-confirm: "Dieses Element aus dem Entwurf entfernen?"
   remove-page-confirm: "Diese Seite mit allen Elementen aus dem Entwurf entfernen?"
   discard-confirm: "Alle ungespeicherten Änderungen verwerfen?"
+  move-up: "Nach oben"
+  move-down: "Nach unten"
+  duplicate: "Duplizieren"
+  interval: "Sekunden pro Seite"
+  text: "Text"
+  preview: "Vorschau"
+  tab-edit: "Bearbeiten"
+  tab-areas: "Bereiche"
+  tab-fixed: "Fest"
 feature-needs: "<red>Dafür braucht es „{name}“ ({switch}), das auf diesem Server ausgeschaltet ist."
 switches:
   boards: "Das ganze Plugin: Tafeln werden gezeichnet und reagieren auf Klicks"
@@ -343,8 +352,8 @@ new-board:
   title: "Neue Tafel"
   subtitle: "Name und Größe, dann die Wand"
   name: "Name (a-z, 0-9, _ und -)"
-  width: "Breite in Rahmen (1-16)"
-  height: "Höhe in Rahmen (1-16)"
+  width: "Breite in Rahmen"
+  height: "Höhe in Rahmen"
   pick: "Wand wählen"
   pick-hint: "Wand wählen, dann den Wandblock für die linke obere Ecke mit Linksklick wählen. Der Umriss zeigt die Größe der Tafel."
   look-hint: "Wand wählen schließt dieses Menü. Sieh den Wandblock für die linke obere Ecke an und klicke im Chat auf [Hier erstellen]."
@@ -361,6 +370,7 @@ new-board:
   chest-change: "Linksklick: +1 · Rechtsklick: -1"
   denied: "<red>Du darfst keine Tafeln erstellen."
   apply: "Übernehmen"
+  edit-board: "Tafel bearbeiten"
 
 area-flag:
   click-boards: "Tafelinteraktionen"
@@ -402,6 +412,9 @@ qol:
   deadline: "Umfragefrist"
   server-time: "Schlusszeit in der Serverzeitzone"
   switch-board: "Auf {current} gibt es ungespeicherte Änderungen. Speichere oder verwirf sie, um {next} zu öffnen, oder bearbeite den Entwurf weiter."
+  previous: "Vorherige Seite"
+  next: "Nächste Seite"
+  back: "Zurück"
 
 wait-time: "Warte noch {time}."
 

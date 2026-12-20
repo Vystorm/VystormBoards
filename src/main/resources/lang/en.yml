@@ -264,6 +264,15 @@ panel:
   remove-element-confirm: "Remove this element from the draft?"
   remove-page-confirm: "Remove this page and its elements from the draft?"
   discard-confirm: "Discard all unsaved changes?"
+  move-up: "Move up"
+  move-down: "Move down"
+  duplicate: "Duplicate"
+  interval: "Seconds per page"
+  text: "Text"
+  preview: "Preview"
+  tab-edit: "Edit"
+  tab-areas: "Areas"
+  tab-fixed: "Fixed"
 feature-needs: "<red>This needs “{name}” ({switch}), which is switched off on this server."
 switches:
   boards: "The whole plugin: boards are drawn and react to clicks"
@@ -343,8 +352,8 @@ new-board:
   title: "New board"
   subtitle: "Name and size, then the wall"
   name: "Name (a-z, 0-9, _ and -)"
-  width: "Width in frames (1-16)"
-  height: "Height in frames (1-16)"
+  width: "Width in frames"
+  height: "Height in frames"
   pick: "Choose wall"
   pick-hint: "Choose wall, then left-click the wall block for the top-left corner. The outline shows the board's size."
   look-hint: "Choose wall closes this menu. Look at the wall block for the top-left corner and click [Create here] in chat."
@@ -361,6 +370,7 @@ new-board:
   chest-change: "Left-click: +1 · Right-click: -1"
   denied: "<red>You may not create boards."
   apply: "Apply"
+  edit-board: "Edit a board"
 
 area-flag:
   click-boards: "Board interactions"
@@ -402,6 +412,9 @@ qol:
   deadline: "Poll deadline"
   server-time: "Closing time in the server time zone"
   switch-board: "You have unsaved changes on {current}. Save or discard them to open {next}, or resume editing."
+  previous: "Previous page"
+  next: "Next page"
+  back: "Back"
 
 wait-time: "Try again in {time}."
 

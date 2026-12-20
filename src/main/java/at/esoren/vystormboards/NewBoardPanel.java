@@ -57,6 +57,8 @@ final class NewBoardPanel {
     interface Actions {
         Result set(PanelAction action, String key, Object value);
         Result pick(PanelAction action);
+        /** "Edit a board" (1.27.0): the list of saved boards. */
+        default Result boards(PanelAction action) { return Result.ok(); }
     }
 
     private final BoardsPlugin plugin;
@@ -100,12 +102,21 @@ final class NewBoardPanel {
         return panel(ctx, Form.of(ctx.session()), worldPick, new Actions() {
             @Override public Result set(PanelAction action, String key, Object value) { return NewBoardPanel.this.set(action, key, value); }
             @Override public Result pick(PanelAction action) { return NewBoardPanel.this.pick(action); }
-        });
+            @Override public Result boards(PanelAction action) { return NewBoardPanel.this.boards(action); }
+        }, !plugin.editorOff);
     }
 
     /** Pure layout used by production and PanelTesting. */
     static Panel panel(PanelContext ctx, Form form, boolean worldPick, Actions actions) {
-        return Panel.page(ctx.text("new-board.title")).subtitle(ctx.text("new-board.subtitle"))
+        return panel(ctx, form, worldPick, actions, true);
+    }
+
+    /**
+     * {@code edit}: the page editor is on, so "Edit a board" opens the saved boards (1.27.0; it replaces the line that
+     * named the command).
+     */
+    static Panel panel(PanelContext ctx, Form form, boolean worldPick, Actions actions, boolean edit) {
+        Panel panel = Panel.page(ctx.text("new-board.title")).subtitle(ctx.text("new-board.subtitle"))
                 .icon(Ui.item(Material.ITEM_FRAME))
                 .child(Ui.input(KEY_NAME, ctx.text("new-board.name")).value(form.name()).maxLength(32).submitOnEnter()
                         .onChange((a, value) -> actions.set(a, KEY_NAME, value)))
@@ -114,9 +125,18 @@ final class NewBoardPanel {
                 .child(Ui.number(KEY_HEIGHT, ctx.text("new-board.height")).range(MIN, MAX, 1).decimals(0).value(form.height())
                         .onChange((a, value) -> actions.set(a, KEY_HEIGHT, value)))
                 .child(Ui.text(ctx.text(worldPick ? "new-board.pick-hint" : "new-board.look-hint")))
-                .child(Ui.text(ctx.text("new-board.edit-hint")))
                 .footer(Ui.button("pick").label(ctx.text("new-board.pick")).icon(Ui.item(Material.ITEM_FRAME)).primary()
                         .onClick(actions::pick));
+        if (edit) panel.footer(Ui.button("edit-board").label(ctx.text("new-board.edit-board")).icon(Ui.item(Material.WRITABLE_BOOK)).ghost()
+                .onClick(actions::boards));
+        return panel;
+    }
+
+    /** "Edit a board": the saved boards, as {@code /boards} shows them. */
+    Result boards(PanelAction action) {
+        if (!allowed(action.player())) return Result.error(plugin.lang().ref("new-board.denied"));
+        action.closeAndThen(next -> plugin.picker(next, "", 0));
+        return Result.ok();
     }
 
     Result set(PanelAction action, String key, Object value) {
