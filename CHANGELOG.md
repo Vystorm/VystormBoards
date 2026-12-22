@@ -1,3 +1,7 @@
+## 1.27.1 — 2026-12-22
+
+- config.yml: every setting now has a short explanation in plain English, which the config editor (/vadmin config) shows as well. No setting, default or behaviour changed, and an existing config.yml is kept as it is.
+
 ## 1.27.0 — 2026-12-20
 
 - Page editor (`/boards edit`): simpler and easier to read. Short tab names (Pages, Edit, Areas, Fixed) that are no longer cut off; the page details lose the element badge and page count that the list already shows; "Duplicate", "Move up" and "Move down" fit on one row; the text field and the seconds-per-page field have short names. The bottom row now starts with "Review and apply" and ends with "Discard draft"; "Back to pages" only shows when you are not on the Pages tab.

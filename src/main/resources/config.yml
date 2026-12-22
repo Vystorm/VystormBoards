@@ -74,6 +74,7 @@ animation-fps: 4
 # Packets: no item frame entities and no server-side map rendering; players only get the boards within
 # packet-view-distance. Switching to packets removes a board's item frames, switching back to entities hangs them again.
 render-mode: auto
+# Distance in blocks from which players see a board (8 to 256).
 packet-view-distance: 48
 # Packet mode. Off: works like render-mode: entities (real item frames), whatever render-mode says.
 packet-mode:
