@@ -82,6 +82,8 @@ class BoardMenuFlowsTest {
         Files.writeString(file, "boards:\n  Lobby: {}\n  Spawn: {}\n");
         doNothing().when(plugin).edit(any(), anyString());
         doNothing().when(plugin).openNewBoard(player);
+        // 1.28.0: a Core that cannot show the HTML picker keeps the button list
+        when(core.gui().screens().openHtml(any(), any(), any())).thenReturn(null);
         plugin.picker(player, "", 0);
         click("Search boards");
         var response = mock(DialogResponseView.class);
@@ -295,5 +297,32 @@ class BoardMenuFlowsTest {
         assertEquals(2, dialog.body().size());
         click(plugin.lang().plain(player, "qol.back"));
         verify(back).run();
+    }
+
+    @Test void givenCoreWithHtmlScreens_whenPickerOpens_thenHtmlScreenWithTheSavedBoardsAndNoDialog() throws Exception {
+        Files.writeString(file, "boards:\n  lobby: {}\n  spawn: {}\n");
+        var shown = org.mockito.ArgumentCaptor.forClass(Vystorm.vystorm_core.screen.HtmlScreen.class);
+        when(core.gui().screens().openHtml(any(), eq(player), shown.capture())).thenReturn(mock(Vystorm.vystorm_core.screen.HtmlScreenHandle.class));
+        dialog = null;
+        plugin.picker(player, "", 0);
+        assertNull(dialog, "no button list when the HTML screen opened");
+        String html = shown.getValue().html();
+        assertTrue(html.contains("id=\"edit-0\"") && html.contains("id=\"edit-1\"") && html.contains("id=\"new\""), html);
+        assertTrue(html.contains(">lobby<") && html.contains(">spawn<"), html);
+    }
+
+    @Test void givenHandWrittenBoardNameWithCapitals_whenEditClickedInTheHtmlPicker_thenThatBoardOpens() throws Exception {
+        Files.writeString(file, "boards:\n  Lobby: {}\n");
+        doNothing().when(plugin).edit(any(), anyString());
+        var shown = org.mockito.ArgumentCaptor.forClass(Vystorm.vystorm_core.screen.HtmlScreen.class);
+        var handle = mock(Vystorm.vystorm_core.screen.HtmlScreenHandle.class);
+        when(handle.player()).thenReturn(player);
+        when(core.gui().screens().openHtml(any(), eq(player), shown.capture())).thenReturn(handle);
+        plugin.picker(player, "", 0);
+        String html = shown.getValue().html();
+        var id = java.util.regex.Pattern.compile("id=\"(edit-[^\"]+)\"").matcher(html);
+        assertTrue(id.find(), html);
+        shown.getValue().onAction().accept(handle, new Vystorm.vystorm_core.screen.HtmlAction(id.group(1), "", Vystorm.vystorm_core.screen.HtmlAction.Kind.values()[0], "", java.util.Map.of()));
+        verify(plugin).edit(player, "Lobby");
     }
 }

@@ -273,6 +273,7 @@ panel:
   tab-fixed: "Fixos"
 feature-needs: "<red>Isto precisa de “{name}” ({switch}), que está desligado neste servidor."
 switches:
+  html-picker: "/boards como tela HTML com prévia de cada quadro (Core 0.90.0); desligado: a lista de botões"
   boards: "O plugin inteiro: os painéis são desenhados e reagem a cliques"
   frame-protection: "Fixa e protege as molduras. Sem proteção, podem ser removidas até a restauração do painel."
   images: "Elementos de imagem e apresentações de fotos do Snapshot"
@@ -316,6 +317,7 @@ placeholder:
   top_value: "Valor numa posição de um ranking"
   board_count: "Painéis carregados"
 switch-names:
+  html-picker: "Seletor HTML de quadros"
   boards: "Painéis"
   frame-protection: "Proteção das molduras"
   images: "Imagens"
@@ -467,3 +469,5 @@ ranking-unknown: "<red>Nenhum plugin oferece o ranking {source}. /boards top lis
 ranking-set: "<green>O quadro {name} agora mostra o ranking {source}."
 photos-choice-gallery: "Galeria"
 photos-choice-newest: "Mais recentes"
+html-picker:
+  empty: "Nenhum quadro salvo."

@@ -275,6 +275,7 @@ panel:
   tab-fixed: "固定"
 feature-needs: "<red>这需要 “{name}”（{switch}），但它已在本服务器上关闭。"
 switches:
+  html-picker: "/boards 以 HTML 屏幕显示每块看板的预览（Core 0.90.0）；关闭：按钮列表"
   boards: "整个插件：绘制公告板并响应点击"
   frame-protection: "固定并保护展示框。关闭后可以移除，展示板恢复时会重新挂上。"
   images: "图片元素和 Snapshot 照片轮播"
@@ -318,6 +319,7 @@ placeholder:
   top_value: "排行榜某名次的数值"
   board_count: "已加载的公告板"
 switch-names:
+  html-picker: "HTML 看板选择"
   boards: "公告板"
   frame-protection: "展示框保护"
   images: "图片"
@@ -469,3 +471,5 @@ ranking-unknown: "<red>没有插件提供排行榜 {source}。/boards top 可列
 ranking-set: "<green>展板 {name} 现在显示排行榜 {source}。"
 photos-choice-gallery: "相册"
 photos-choice-newest: "最新"
+html-picker:
+  empty: "没有已保存的看板。"

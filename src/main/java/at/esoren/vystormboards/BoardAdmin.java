@@ -43,6 +43,18 @@ final class BoardAdmin {
 
     void picker(Player player, String search, int requested) {
         if (!plugin.admin(player)) return;
+        // 1.28.0: the saved boards with previews on an HTML screen (Core 0.90.0); the button list stays the fallback
+        if (!plugin.editorOff && BoardsPlugin.on(plugin, Feature.HTML_PICKER) && PickerHtml.available()) {
+            if (html == null) html = new PickerHtml(plugin);
+            if (html.open(player, search, requested, p -> listPicker(p, search, requested))) return;
+        }
+        listPicker(player, search, requested);
+    }
+
+    private PickerHtml html;
+
+    /** The picker as a dialog with one button per board, as before 1.28.0. */
+    void listPicker(Player player, String search, int requested) {
         var matches = plugin.editorOff ? List.<String>of() : plugin.savedNames().stream()
                 .filter(name -> name.toLowerCase(Locale.ROOT).contains(search.strip().toLowerCase(Locale.ROOT))).toList();
         var page = new MenuPage(matches.size(), requested);
@@ -52,8 +64,8 @@ final class BoardAdmin {
         // 1.27.0: "New board" before the search; paging says "Previous page"/"Next page" (it said "Move page earlier")
         buttons.add(plugin.choice(plugin.lang.component(player, "new-board.title"), () -> plugin.openNewBoard(player)));
         if (!plugin.editorOff) buttons.add(plugin.choice(plugin.lang.component(player, "qol.search"), () -> plugin.input(player, "qol.boards", "qol.search", search, 32,
-                value -> plugin.picker(player, value, 0), () -> plugin.picker(player, search, requested), plugin::admin)));
-        pageControls(player, page, buttons, index -> plugin.picker(player, search, index));
+                value -> listPicker(player, value, 0), () -> listPicker(player, search, requested), plugin::admin)));
+        pageControls(player, page, buttons, index -> listPicker(player, search, index));
         plugin.choices(player, plugin.lang.component(player, "qol.boards"), List.of(), buttons, plugin::admin, () -> {});
     }
 

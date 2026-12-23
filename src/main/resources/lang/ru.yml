@@ -273,6 +273,7 @@ panel:
   tab-fixed: "Общие"
 feature-needs: "<red>Для этого нужна функция «{name}» ({switch}), а она отключена на этом сервере."
 switches:
+  html-picker: "/boards как HTML-экран с превью каждой доски (Core 0.90.0); выкл.: список кнопок"
   boards: "Весь плагин: доски рисуются и реагируют на клики"
   frame-protection: "Закрепляет и защищает рамки. Без защиты их можно убрать до восстановления стенда."
   images: "Картинки и слайд-шоу фото Snapshot"
@@ -316,6 +317,7 @@ placeholder:
   top_value: "Значение на месте рейтинга"
   board_count: "Загруженные доски"
 switch-names:
+  html-picker: "HTML-выбор досок"
   boards: "Доски"
   frame-protection: "Защита рамок"
   images: "Изображения"
@@ -467,3 +469,5 @@ ranking-unknown: "<red>Ни один плагин не предлагает ре
 ranking-set: "<green>Табло {name} теперь показывает рейтинг {source}."
 photos-choice-gallery: "Галерея"
 photos-choice-newest: "Новые"
+html-picker:
+  empty: "Сохранённых досок нет."

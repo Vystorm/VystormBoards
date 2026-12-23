@@ -50,7 +50,7 @@ import org.mockito.ArgumentMatchers;
  * an old config.yml gains the new keys, and the placeholders resolve and are empty while their feature is off.
  */
 class SwitchesTest {
-    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn");
+    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn");
     private static final NamespacedKey KEY = NamespacedKey.minecraft("board");
     @TempDir Path dir;
 

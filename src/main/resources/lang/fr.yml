@@ -275,6 +275,7 @@ panel:
   tab-fixed: "Fixes"
 feature-needs: "<red>Cela nécessite « {name} » ({switch}), qui est désactivé sur ce serveur."
 switches:
+  html-picker: "/boards en écran HTML avec un aperçu de chaque tableau (Core 0.90.0) ; désactivé : la liste de boutons"
   boards: "Tout le plugin : les panneaux sont dessinés et réagissent aux clics"
   frame-protection: "Fixer et protéger les cadres. Sans protection, ils sont amovibles jusqu’à la restauration du panneau."
   images: "Éléments image et diaporamas de photos Snapshot"
@@ -318,6 +319,7 @@ placeholder:
   top_value: "Valeur à une place d'un classement"
   board_count: "Panneaux chargés"
 switch-names:
+  html-picker: "Choix des tableaux en HTML"
   boards: "Panneaux"
   frame-protection: "Protection des cadres"
   images: "Images"
@@ -469,3 +471,5 @@ ranking-unknown: "<red>Aucun plugin ne propose le classement {source}. /boards t
 ranking-set: "<green>Le tableau {name} affiche maintenant le classement {source}."
 photos-choice-gallery: "Galerie"
 photos-choice-newest: "Plus récentes"
+html-picker:
+  empty: "Aucun tableau enregistré."

@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 class BoardEditorPanelTest {
     static Lang lang() throws Exception {
         Map<String, String> files = new HashMap<>();
-        for (String code : List.of("de", "en", "fr", "it", "pt_br", "ru", "zh_cn")) {
+        for (String code : List.of("de", "en", "fr", "es", "it", "pt_br", "ru", "zh_cn")) {
             try (var in = BoardEditorPanelTest.class.getResourceAsStream("/lang/" + code + ".yml")) {
                 files.put(code, new String(in.readAllBytes(), StandardCharsets.UTF_8));
             }
@@ -114,7 +114,7 @@ class BoardEditorPanelTest {
 
     @Test void givenEveryLanguage_whenTabsAreLabelled_thenTheyStayShort() throws Exception {
         Lang lang = lang();
-        for (String code : List.of("de", "en", "fr", "it", "pt_br", "ru", "zh_cn"))
+        for (String code : List.of("de", "en", "fr", "es", "it", "pt_br", "ru", "zh_cn"))
             for (String key : List.of("panel.pages", "panel.tab-edit", "panel.tab-areas", "panel.tab-fixed")) {
                 String label = lang.plain(code, key);
                 assertFalse(label.equals(key) || label.isBlank(), code + " " + key);
@@ -124,7 +124,7 @@ class BoardEditorPanelTest {
 
     @Test void givenEveryLanguage_whenRendered_thenPanelLabelsResolveInThatLanguage() throws Exception {
         var view = overview(2, 0, List.of(new BoardEditorPanel.Element("text", "Hi")), 0);
-        for (String code : List.of("de", "en", "fr", "it", "pt_br", "ru", "zh_cn")) {
+        for (String code : List.of("de", "en", "fr", "es", "it", "pt_br", "ru", "zh_cn")) {
             var doc = render(view, code);
             assertEquals(lang().plain(code, "panel.edit-page"), PanelTesting.plain(PanelTesting.find(doc, "edit-page").get("label")));
             assertEquals(lang().plain(code, "panel.remove-element"), PanelTesting.plain(PanelTesting.find(doc, "remove-element").get("label")));

@@ -273,6 +273,7 @@ panel:
   tab-fixed: "Fissi"
 feature-needs: "<red>Questo richiede «{name}» ({switch}), che è disattivato su questo server."
 switches:
+  html-picker: "/boards come schermata HTML con anteprima di ogni bacheca (Core 0.90.0); spento: l'elenco di pulsanti"
   boards: "L'intero plugin: le bacheche vengono disegnate e reagiscono ai clic"
   frame-protection: "Fissa e protegge le cornici. Senza protezione sono rimovibili fino al ripristino del pannello."
   images: "Elementi immagine e presentazioni di foto Snapshot"
@@ -316,6 +317,7 @@ placeholder:
   top_value: "Valore in una posizione di una classifica"
   board_count: "Bacheche caricate"
 switch-names:
+  html-picker: "Scelta HTML delle bacheche"
   boards: "Tabelloni"
   frame-protection: "Protezione delle cornici"
   images: "Immagini"
@@ -467,3 +469,5 @@ ranking-unknown: "<red>Nessun plugin offre la classifica {source}. /boards top l
 ranking-set: "<green>La bacheca {name} ora mostra la classifica {source}."
 photos-choice-gallery: "Galleria"
 photos-choice-newest: "Più recenti"
+html-picker:
+  empty: "Nessuna bacheca salvata."

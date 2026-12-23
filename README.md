@@ -18,7 +18,7 @@
 - **Rankings** (`type: top`): live leaderboards for playtime, kills, mined diamonds, balance or any scoreboard – with faces and medals. See below.
 - **Polls**: board buttons with `vote:` let players vote with one click; results show live on the board. See below.
 - `/boards create … <world> <x> <y> <z> <facing>` from the console, `/boards remove`, `/boards list`, `/boards reload`.
-- Texts in seven languages (`lang/en.yml`, `de`, `fr`, `it`, `pt_br`, `ru` and `zh_cn`) through the Vystorm Core language system (player language, `/vadmin language audit`); `config.yml` is editable in game with `/vadmin config`.
+- Texts in eight languages (`lang/en.yml`, `de`, `fr`, `es`, `it`, `pt_br`, `ru` and `zh_cn`) through the Vystorm Core language system (player language, `/vadmin language audit`); `config.yml` is editable in game with `/vadmin config`.
 - Needs [Vystorm Core](https://www.spigotmc.org/resources/139848/) 0.88.0 or newer (free); PlaceholderAPI optional. What the build checks: the plugin is compiled for Java 21 (`--release 21`) against the Paper API 1.21.11 and, in `compat1206`, against Paper 1.20.6; packet mode needs a server where Core supports client-only displays (Paper/Purpur 1.21.8 to 26.2), elsewhere boards use real item frames. Use the Java version your server needs.
 - Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2.
 - On older servers, packet rendering uses real item frames and maps when Core's runtime capability probe cannot support client displays. Board content, GIFs, personal pages, clicks, rankings and polls remain available. Ranking sources for materials, entities or statistics absent on that server are skipped and logged; use sources available on that server.
@@ -177,6 +177,10 @@ Build with JDK 25; all Java sources compile with `--release 21`. Supply Core wit
 `check` includes `compat1206`, which separately compiles all main sources against the offline Paper 1.20.6 library tree, without the current Paper API on its classpath. Set `-Ppaper1206Libraries=<libraries-directory>` to override `<home>/source/tools/smoke-1206/libraries`. The check fails with setup instructions if those libraries are missing. No additional modern API adapter is needed by Boards; Core already provides runtime detection and fallback for client displays.
 
 `./gradlew build` → `build/libs/VystormBoards-<version>.jar`
+
+## Board list as an HTML screen (1.28.0)
+
+With Vystorm Core 0.90.0 or newer, `/boards` shows the saved boards as an HTML screen: a preview of each board's first page, its size and place, an Edit button, New board and a search field. Clients that cannot show it and older Core versions get the button list. Switch: `page-editor.html-picker`.
 
 ## Page editor with private preview
 

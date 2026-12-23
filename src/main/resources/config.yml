@@ -154,6 +154,9 @@ page-navigation:
 page-editor:
   # Open the editor. When off, open drafts end unsaved. New board stays available through /boards.
   enabled: true
+  # 1.28.0: with Vystorm Core 0.90.0 or newer /boards lists the saved boards as an HTML screen with a preview of each
+  # board, its size and place. Clients that cannot show it get the button list as before. false: always the list.
+  html-picker: true
 
 # Tutorial in the Vystorm Core main menu (/vmenu -> Tutorials).
 tutorial:

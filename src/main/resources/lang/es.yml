@@ -1,0 +1,475 @@
+usage-create: "<gray>/boards create NOMBRE ANCHO ALTO – mira el bloque de pared que debe ser la esquina superior izquierda."
+usage-create-console: "<gray>/boards create NOMBRE ANCHO ALTO MUNDO X Y Z north|east|south|west – bloque de pared de la esquina superior izquierda y lado hacia el que mira el tablero."
+usage-remove: "<gray>/boards remove NOMBRE"
+denied: "<red>No tienes permiso para esto."
+player-only: "<red>Ejecuta esto dentro del juego."
+reloaded: "<green>Vystorm Boards recargado ({count} tableros)."
+list-header: "<gold>Tableros ({count}):"
+list-entry: "<gray>- <yellow>{name}</yellow> {size} en {where}"
+bad-name: "<red>Los nombres pueden usar a-z, 0-9, _ y - (máx. 32)."
+bad-size: "<red>El ancho y el alto deben ser de 1 a 16 marcos."
+exists: "<red>Ya existe un tablero llamado {name}."
+look-at-wall: "<red>Mira el lado de un bloque de pared (máx. a 10 bloques)."
+no-room: "<red>No hay sitio en {x} {y} {z}: hace falta una pared sólida detrás y espacio libre delante."
+created: "<green>Tablero <yellow>{name}</yellow> ({size}) creado. Edítalo en boards.yml y luego usa /boards reload."
+removed: "<green>Tablero {name} quitado ({frames} marcos)."
+unknown-board: "<red>No hay ningún tablero llamado {name}."
+failed: "<red>No funcionó; los detalles están en el registro del servidor."
+info: "<gold>{name}</gold> <gray>{size} marcos ({pixels} px) en {where} – {elements} elementos, {pages} páginas, {clicks} zonas de clic, {mode}, mapas {maps}"
+info-per-player: "dibujado por jugador"
+info-shared: "una imagen para todos"
+click-cooldown: "<red>Todavía no; inténtalo de nuevo en {seconds} s."
+# clasificaciones (elementos "top")
+top-disabled: "<red>Las clasificaciones están desactivadas (leaderboards.enabled en config.yml)."
+top-list-header: "<gold>Clasificaciones en tus tableros ({count}):</gold> <gray>haz clic en una para ver los primeros puestos"
+top-list-entry: "<gray>- <yellow>{name}</yellow> <dark_gray>{source}</dark_gray> – {players} jugadores"
+top-unknown: "<red>Fuente de clasificación desconocida {source}. Usa stat:NOMBRE, placeholder:%...%, objective:NOMBRE, minigames:RECORRIDO o NAMESPACE:CLAVE para una clasificación de otro plugin de Vystorm."
+top-header: "<gold>{name}</gold> <dark_gray>({source}, {players} jugadores)"
+top-entry: "<gray>#{rank} <white>{name}</white> <yellow>{value}"
+top-empty: "<gray>Aún no hay valores; se recogen mientras los jugadores están conectados."
+top-reset-ask: "<yellow>¿Olvidar todos los valores guardados de {source}?"
+top-reset: "<green>Clasificación {source} reiniciada; se vuelve a llenar con jugadores conectados y estadísticas guardadas."
+top-reset-objective: "<red>Las clasificaciones del marcador vienen en directo del marcador; reinicia el objetivo allí."
+top-reset-minigames: "<red>Los tiempos de recorrido vienen de Vystorm Minigames; reinícialos allí."
+top-reset-ranking: "<red>Esta clasificación pertenece a otro plugin; Boards no guarda ninguno de sus valores."
+top-registered-header: "<gold>Clasificaciones de otros plugins de Vystorm ({count}):</gold> <gray>haz clic en una para ver los primeros puestos"
+top-registered-entry: "<gray>- <yellow>{name}</yellow> <dark_gray>{source}</dark_gray> – {plugin}"
+rankings-header: "<gold>Clasificaciones de {player}:"
+rankings-none: "<gray>Aún no aparece en ninguna clasificación."
+rankings-line: "<gray>- {name}: <yellow>#{rank}</yellow> ({value})"
+menu-rankings: "<gold>Clasificaciones de {player}"
+menu-rankings-line: "<gray>{name}: <yellow>#{rank}</yellow> <dark_gray>({value})"
+menu-rankings-click: "<dark_gray>Clic: mostrar en el chat"
+# encuestas (zonas de clic con "vote")
+vote-cast: "<green>Votaste por <yellow>{option}</yellow>."
+vote-changed: "<green>Tu voto ahora va para <yellow>{option}</yellow>."
+vote-same: "<gray>Ya votaste por <yellow>{option}</yellow>."
+vote-locked: "<red>Ya votaste por {option}; los votos no se pueden cambiar."
+vote-closed: "<red>Esta encuesta está cerrada."
+poll-disabled: "<red>Las encuestas están desactivadas (polls.enabled en config.yml)."
+poll-bad-id: "<red>Los ID de encuesta pueden usar a-z, 0-9, _ y - (máx. 32)."
+poll-unknown: "<red>No hay ninguna encuesta llamada {poll} (sin votos ni botón en un tablero)."
+poll-list-header: "<gold>Encuestas ({count}):</gold> <gray>haz clic en una para ver los resultados"
+poll-list-empty: "<gray>Aún no hay encuestas. Añade a un tablero una zona de clic con vote: \"encuesta:opción\"."
+poll-list-entry: "<gray>- <yellow>{poll}</yellow> – {votes} votos, {state}"
+poll-header: "<gold>Encuesta {poll}</gold> <gray>– {votes} votos, {state}"
+poll-option: "<gray>{bar} <white>{option}</white> <yellow>{count}</yellow> ({percent} %)"
+poll-state-open: "abierta"
+poll-state-closed: "cerrada"
+poll-closed: "<green>Encuesta {poll} cerrada: los botones del tablero ya no aceptan votos."
+poll-opened: "<green>La encuesta {poll} vuelve a estar abierta."
+poll-reset-ask: "<yellow>¿Borrar los {votes} votos de la encuesta {poll}?"
+poll-reset: "<green>Encuesta {poll} reiniciada ({votes} votos borrados)."
+button-confirm: "<red>[Confirmar reinicio]"
+button-close: "<yellow>[Cerrar encuesta]"
+button-open: "<green>[Abrir encuesta]"
+button-reset: "<red>[Reiniciar votos]"
+button-refresh: "<gray>[Actualizar]"
+render-status: "<gray>Los tableros se dibujan como <gold>{mode}</gold> (render-mode: {configured}). <dark_gray>{reason}"
+render-stats: "<gray>Paredes por paquetes <white>{walls}</white>, espectadores <white>{viewers}</white>, marcos solo de cliente <white>{frames}</white>; enviados <white>{spawns}</white> apariciones de marcos y <white>{maps}</white> actualizaciones de mapa ({pixels} píxeles, unos {kib} KiB antes de comprimir), <white>{clicks}</white> clics; ID en uso {mapids} mapas / {entityids} marcos; tick de Core {avg} µs de media, {max} µs máx."
+
+# /boards mediante Vystorm Core: descripción, ayuda y autocompletado por jugador. Los "aliases" bajo commands.boards son
+# comandos raíz extra (en todo el servidor, el admin elige los idiomas: config de Core commands.localized-aliases); "name" y
+# "aliases" de un subcomando se aceptan en todos los idiomas, el inglés siempre funciona.
+# Días delante de una cuenta atrás del tablero ({countdown:2026-12-24T18:00}), p. ej. "3d 04:12:09".
+countdown-days: "{days}d"
+
+poll-deadline: "<gray>Plazo de la encuesta {poll}: {time}"
+poll-deadline-none: "<gray>La encuesta {poll} no tiene plazo."
+poll-deadline-invalid: "<red>Usa una fecha/hora futura como 2026-12-24T18:00 (hora del servidor), o clear."
+
+commands:
+  boards:
+    description: "Tableros: crea, lista y quita tableros, clasificaciones y encuestas"
+    aliases: []
+    sub:
+      confirm:
+        name: confirm
+        aliases: []
+        description: "Confirmar"
+      edit:
+        name: edit
+        aliases: []
+        description: "Editor de páginas del tablero"
+        args:
+          name: NAME
+      create:
+        name: create
+        aliases: []
+        description: "Cuelga un tablero nuevo en la pared que miras (esquina superior izquierda); desde la consola con mundo, posición y orientación"
+        args:
+          name: NAME
+          width: ANCHO
+          height: ALTO
+          world: MUNDO
+          x: X
+          "y": "Y"
+          z: Z
+          facing: "north|east|south|west"
+      info:
+        name: info
+        aliases: []
+        description: "Tamaño, posición, elementos, páginas y zonas de clic de un tablero"
+        args:
+          name: NAME
+      list:
+        name: list
+        aliases: []
+        description: "Todos los tableros con tamaño y posición"
+      deadline:
+        name: deadline
+        aliases: []
+        description: "Muestra o fija el plazo de una encuesta en hora del servidor; clear lo quita"
+        args:
+          id: ID
+          time: "HORA|set|clear"
+      poll:
+        name: poll
+        aliases: []
+        description: "Todas las encuestas, o los resultados de una; ciérrala, ábrela o reiníciala"
+        args:
+          id: ID
+          action: "cerrar|abrir|restablecer"
+          confirm: confirm
+      guestbook:
+        name: guestbook
+        aliases: []
+        description: "Entradas del libro de visitas: listar, quitar una o vaciar"
+        args:
+          id: ID
+          action: "remove|clear"
+          number: ID
+      photos:
+        name: photos
+        aliases: []
+        description: "Convierte un tablero en una presentación de fotos de Snapshot"
+        args:
+          name: NAME
+          source: FUENTE
+      import:
+        name: "import"
+        aliases: []
+        description: "Pone en un tablero el texto de un holograma de DecentHolograms o FancyHolograms"
+        args:
+          name: NAME
+          source: FUENTE
+          hologram: HOLOGRAMA
+      ranking:
+        name: ranking
+        aliases: []
+        description: "Muestra en un tablero cualquier clasificación de tus plugins"
+        args:
+          name: NAME
+          source: FUENTE
+      reload:
+        name: reload
+        aliases: []
+        description: "Recarga la configuración, los tableros y los archivos de idioma"
+      remove:
+        name: remove
+        aliases: []
+        description: "Quita un tablero y sus marcos"
+        args:
+          name: NAME
+      render:
+        name: render
+        aliases: []
+        description: "Modo de dibujo en uso y contadores de paquetes"
+      top:
+        name: top
+        aliases: []
+        description: "Clasificaciones en uso, los primeros puestos de una fuente, o reinicia sus valores guardados"
+        args:
+          source: FUENTE
+          action: reset
+          confirm: confirm
+    values:
+      close: cerrar
+      open: abrir
+      reset: restablecer
+      confirm: confirmar
+navigation-invalid: "<red>Este botón de página tiene un destino no válido o el tablero no tiene páginas."
+navigation-auto: "<green>Rotación automática de páginas reanudada."
+navigation-page: "<gray>Página {page} de {pages}."
+feature-off: "<red>Esta función está desactivada en este servidor."
+
+# Función gratuita: editor
+editor:
+  title: "Editor de páginas del tablero"
+  usage: "Usa /boards edit NOMBRE para editar un tablero."
+  page: "Página {page}"
+  elements: "{count} elementos"
+  add-page: "Añadir página vacía"
+  interval: "Rotar cada {seconds}s"
+  interval-prompt: "Segundos por página (1–3600)"
+  save: "Revisar y aplicar"
+  discard: "Descartar borrador"
+  element-hint: "Clic: editar texto. Mayús+clic: quitar elemento. Clic derecho para mover el texto."
+  back: "Volver a las páginas"
+  add-text: "Añadir texto"
+  text-prompt: "Texto (hasta 240 caracteres)"
+  duplicate: "Duplicar página"
+  earlier: "Mover página antes"
+  later: "Mover página después"
+  remove-page: "Quitar página"
+  preview: "Vista previa en un mapa privado"
+  preview-item: "Vista previa del borrador del tablero"
+  preview-ready: "<green>Sostén el mapa de vista previa. Solo lo ves tú durante dos minutos. /boards edit vuelve a tu borrador."
+  confirm: "¿Aplicar este borrador al tablero real? Otros cambios en boards.yml impedirán guardar."
+  save-saved: "<green>Tablero guardado."
+  save-conflict: "<red>boards.yml cambió. Vuelve a abrir el editor; no se sobrescribió nada."
+  save-failed: "<red>No se pudo guardar. Tu borrador sigue abierto."
+  invalid: "<red>Valor no válido o límite del editor alcanzado: 32 páginas, 45 elementos por página."
+  inventory-full: "<red>Libera un hueco del inventario para el mapa de vista previa."
+  unavailable: "<red>Editor o vista previa no disponibles. Revisa el tablero y el registro del servidor."
+guestbook:
+  title: "Libro de visitas"
+  question: "Deja un mensaje corto (hasta 60 caracteres)."
+  written: "<green>✍ Gracias, tu entrada está en el tablero."
+  empty: "<red>Escribe primero unas palabras."
+  cooldown: "<red>Puedes volver a escribir en {seconds} s."
+  disabled: "<gray>Los libros de visitas están desactivados en este servidor."
+  none: "<gray>Ningún libro de visitas tiene entradas todavía."
+  list-entry: "<gray>- <yellow>{book}</yellow> – {count} entradas"
+  empty-book: "<gray>El libro de visitas {book} está vacío."
+  header: "<gold>Libro de visitas {book} ({count}, las más nuevas primero):"
+  line: "<gray>{number}. <white>{player}</white>: {text}"
+  remove-button: "<red>[quitar]"
+  removed: "<green>Entrada {number} quitada de {book}."
+  no-entry: "<red>{book} no tiene la entrada {number}."
+  cleared: "<green>{book} vaciado ({count} entradas)."
+photos-set: "<green>El tablero {name} ahora muestra fotos de Snapshot ({source})."
+photos-usage: "<gray>/boards photos NOMBRE [gallery | newest | player:NOMBRE]"
+import-usage: "<gray>/boards import TABLERO decentholograms|fancyholograms HOLOGRAMA"
+import-missing: "<red>No se encontró el holograma {hologram} en plugins/{source}."
+import-empty: "<red>El holograma {hologram} no tiene líneas de texto ({skipped} líneas de objeto, cabeza o entidad no se importan)."
+import-done: "<green>El tablero {name} ahora muestra {lines} líneas en {pages} página(s). Líneas omitidas (objetos, cabezas, entidades): {skipped}."
+
+panel:
+  pages: "Páginas"
+  edit-page: "Editar página"
+  empty: "No hay elementos en esta página."
+  element: "Elemento {number}"
+  type: "Tipo"
+  type-text: "Texto"
+  type-image: "Imagen"
+  type-rect: "Rectángulo"
+  type-head: "Cabeza de jugador"
+  type-progress: "Barra de progreso"
+  type-bar: "Barra de progreso"
+  type-top: "Clasificación"
+  type-leaderboard: "Clasificación"
+  type-other: "Otro elemento"
+  remove-element: "Quitar elemento"
+  remove-element-confirm: "¿Quitar este elemento del borrador?"
+  remove-page-confirm: "¿Quitar esta página y sus elementos del borrador?"
+  discard-confirm: "¿Descartar todos los cambios sin guardar?"
+  move-up: "Subir"
+  move-down: "Bajar"
+  duplicate: "Duplicar"
+  interval: "Segundos por página"
+  text: "Texto"
+  preview: "Vista previa"
+  tab-edit: "Editar"
+  tab-areas: "Zonas"
+  tab-fixed: "Fijos"
+feature-needs: "<red>Esto necesita “{name}” ({switch}), que está desactivado en este servidor."
+switches:
+  html-picker: "/boards como pantalla HTML con vista previa de cada tablero (Core 0.90.0); desactivado: la lista de botones"
+  boards: "Todo el plugin: los tableros se dibujan y responden a los clics"
+  frame-protection: "Fija y protege los marcos guardados. Si está desactivado, los marcos se pueden quitar hasta que se restaure la pared."
+  images: "Elementos de imagen y presentaciones de fotos de Snapshot"
+  animations: "Los GIF animados se reproducen (desactivado: solo el primer fotograma)"
+  text: "Elementos de texto"
+  rectangles: "Rectángulos de colores"
+  heads: "Caras de jugadores en elementos de cabeza y clasificaciones"
+  progress: "Barras de progreso"
+  placeholders: "Placeholders integrados como nombre del jugador y número de conectados"
+  countdowns: "Cuentas atrás en los textos del tablero"
+  placeholderapi: "Placeholders de PlaceholderAPI en los textos del tablero"
+  per-player: "Los tableros con datos del espectador se dibujan por jugador"
+  pages: "Los tableros rotan entre sus páginas"
+  clicks: "Zonas de clic: comandos, mensajes, votos, libros de visitas, botones de página"
+  packets: "Tableros por paquetes solo en el cliente (desactivado: marcos reales)"
+  rankings: "Clasificaciones en tableros y /boards top"
+  rankings-menu: "Entrada de clasificaciones en el menú del jugador de Core"
+  offline-stats: "Lee las estadísticas guardadas de jugadores desconectados para las clasificaciones"
+  polls: "Encuestas: votos en tableros y /boards poll"
+  vote-change: "Los jugadores pueden cambiar su voto"
+  poll-deadlines: "Las encuestas se cierran solas al llegar su plazo"
+  guestbooks: "Libros de visitas: los jugadores dejan una línea en un tablero"
+  photos: "Presentaciones de fotos de Snapshot y /boards photos"
+  clock: "Reloj del juego en los textos del tablero"
+  navigation: "Navegación personal de páginas con botones"
+  editor: "Editor de páginas con vista previa privada"
+  render-info: "Diagnóstico de dibujo con /boards render"
+  tutorial: "Tutorial en el menú principal"
+  glow: "Los tableros nuevos usan marcos luminosos"
+placeholder:
+  votes: "Votos de una encuesta, o de una opción"
+  votes_percent: "Parte de una opción en porcentaje"
+  vote: "Opción que votó el jugador, o -"
+  poll_open: "true o false: la encuesta acepta votos"
+  guestbook_count: "Entradas en un libro de visitas"
+  guestbook_name: "Autor de la n-ésima entrada más nueva del libro de visitas"
+  guestbook_text: "Texto de la n-ésima entrada más nueva del libro de visitas"
+  rank: "Puesto del jugador en una clasificación"
+  rank_value: "Valor del jugador en una clasificación"
+  top_name: "Nombre en un puesto de una clasificación"
+  top_value: "Valor en un puesto de una clasificación"
+  board_count: "Tableros cargados"
+switch-names:
+  html-picker: "Selector HTML de tableros"
+  boards: "Tableros"
+  frame-protection: "Protección de marcos"
+  images: "Imágenes"
+  animations: "GIF animados"
+  text: "Texto"
+  rectangles: "Rectángulos"
+  heads: "Cabezas de jugador"
+  progress: "Barras de progreso"
+  placeholders: "Placeholders integrados"
+  countdowns: "Cuentas atrás"
+  placeholderapi: "PlaceholderAPI"
+  per-player: "Tableros por jugador"
+  pages: "Páginas rotativas"
+  clicks: "Zonas de clic"
+  packets: "Modo por paquetes"
+  rankings: "Clasificaciones"
+  rankings-menu: "Clasificaciones en el menú del jugador"
+  offline-stats: "Estadísticas sin conexión para clasificaciones"
+  polls: "Encuestas"
+  vote-change: "Cambiar el voto"
+  poll-deadlines: "Plazos de encuestas"
+  guestbooks: "Libros de visitas"
+  photos: "Presentaciones de fotos"
+  clock: "Reloj del juego"
+  navigation: "Navegación personal de páginas"
+  editor: "Editor de páginas"
+  render-info: "Diagnóstico de dibujo"
+  tutorial: "Tutorial"
+  glow: "Marcos luminosos para tableros nuevos"
+config-broken: "<red>{file} no se recargó: error YAML en {problem}. El archivo no se modificó; siguen en uso los últimos ajustes que funcionaban."
+new-board:
+  title: "Tablero nuevo"
+  subtitle: "Nombre y tamaño, luego la pared"
+  name: "Nombre (a-z, 0-9, _ y -)"
+  width: "Ancho en marcos"
+  height: "Alto en marcos"
+  pick: "Elegir pared"
+  pick-hint: "Elige pared y luego haz clic izquierdo en el bloque de pared de la esquina superior izquierda. El contorno muestra el tamaño del tablero."
+  look-hint: "Elegir pared cierra este menú. Mira el bloque de pared de la esquina superior izquierda y haz clic en [Crear aquí] en el chat."
+  edit-hint: "Para editar un tablero existente: /boards edit NOMBRE"
+  pick-title: "Pared para el tablero {name} ({size})"
+  pick-subtitle: "Clic izquierdo en el bloque de pared de la esquina superior izquierda"
+  look-line: "<gray>Mira el bloque de pared de la esquina superior izquierda del tablero de {size} y haz clic"
+  create-here: "<green>[Crear aquí]"
+  name-none: "sin definir"
+  chest-name: "Nombre: {name}"
+  chest-type: "Clic: escribe el nombre"
+  chest-width: "Ancho: {width}"
+  chest-height: "Alto: {height}"
+  chest-change: "Clic izquierdo: +1 · Clic derecho: -1"
+  denied: "<red>No puedes crear tableros."
+  apply: "Aplicar"
+  edit-board: "Editar un tablero"
+
+area-flag:
+  click-boards: "Interacción con tableros"
+  click-boards-desc: "Si se deniega este flag, se desactivan los botones, encuestas y libros de visitas del tablero en la casilla pulsada."
+  board-frame-protection: "Protección de marcos del tablero"
+  board-frame-protection-desc: "Si se deniega este flag, Boards deja de impedir aquí que se usen, dañen o rompan los marcos del tablero."
+  create-boards: "Creación de tableros"
+  create-boards-desc: "Si se deniega este flag, no se pueden colocar tableros nuevos con su bloque de pared superior izquierdo aquí."
+
+qol:
+  import: "¿Reemplazar el contenido de {name} con el holograma {hologram} de {source}?"
+  ranking: "Elige una clasificación"
+  confirm-console: "Ejecuta /boards confirm en 60 segundos."
+  expired: "Esta solicitud caducó. Revísala de nuevo."
+  clear-book: "¿Vaciar {book} con {count} entradas?"
+  set-deadline: "Fijar plazo ({time}, hora del servidor)"
+  clear-deadline: "Quitar plazo"
+  photos: "Elige una fuente de fotos"
+  player: "Nombre del jugador"
+  replace: "¿Reemplazar {elements} elementos base y {pages} páginas de {name} con {source}?"
+  remove: "¿Quitar {name} y sus marcos en {world} ({x}, {y}, {z})?"
+  resume: "Retomar borrador"
+  areas: "Zonas de clic"
+  vote: "Votar (encuesta:opción)"
+  guestbook: "Firmar el libro de visitas"
+  navigate: "Ir a la página"
+  target: "Destino"
+  x: "Izquierda (x)"
+  y: "Arriba (y)"
+  width: "Ancho en píxeles"
+  height: "Alto en píxeles"
+  preview-hint: "La vista previa marca en amarillo los rectángulos clicables."
+  boards: "Tableros"
+  edit: "Editar {name}"
+  search: "Buscar tableros"
+  my-rankings: "Mis clasificaciones"
+  open-rankings: "Abrir clasificaciones"
+  confirm: "Confirmar"
+  deadline: "Plazo de la encuesta"
+  server-time: "Hora de cierre en la zona horaria del servidor"
+  switch-board: "Tienes cambios sin guardar en {current}. Guárdalos o descártalos para abrir {next}, o sigue editando."
+  previous: "Página anterior"
+  next: "Página siguiente"
+  back: "Atrás"
+
+wait-time: "Inténtalo de nuevo en {time}."
+
+guestbook-shorten: "Acorta tu entrada a 60 caracteres."
+
+board-overlap: "Esta casilla pertenece a {name}."
+
+action-unavailable: "Esta acción no está disponible."
+
+vote-confirm: "¿Votar por {option}? Tu elección es definitiva."
+
+editor-fixed: "Elementos fijos"
+
+preview-capacity: "Los 256 mapas de vista previa están en uso."
+
+board-heading: "Bienvenido"
+
+board-greeting: "Hola"
+
+photo-missing: "Falta la carpeta de fotos de Snapshot. Primero toma y publica una foto en Snapshot."
+
+photo-empty: "Ninguna foto coincide con {source}. Añade una foto que coincida en Snapshot."
+
+deadline-suspended: "Plazo suspendido para {poll}: {time}"
+
+ranking-empty: "Aún no hay puntuaciones"
+
+editor-large: "{page} tiene {count} entradas. Se muestran hasta {limit} a la vez."
+
+editor-position: "Mover texto"
+
+poll-reopening: "Desactivar los plazos volvería a abrir {polls}."
+
+include-private: "Incluir fotos no publicadas"
+
+number-locale-name: "Formato numérico"
+
+number-locale-help: "Configuración regional de los valores numéricos de placeholders, como de-DE."
+
+book-global-name: "Espera entre libros de visitas"
+
+book-global-help: "Segundos mínimos entre firmas en cualquier libro. Cero desactiva esta espera."
+
+gif-limit-name: "Reproducción de GIF largos"
+
+gif-limit-help: "Más allá de 120 fotogramas, truncate muestra el principio y sample abarca toda la duración."
+
+editor-no-row: "No queda ninguna fila de texto visible libre. Mueve texto o empieza una página nueva."
+ranking-choice: "{name} ({plugin})"
+ranking-none: "<gray>Ningún plugin de este servidor ofrece aún una clasificación."
+ranking-unknown: "<red>Ningún plugin ofrece la clasificación {source}. /boards top las lista todas."
+ranking-set: "<green>El tablero {name} ahora muestra la clasificación {source}."
+photos-choice-gallery: "Galería"
+photos-choice-newest: "Más recientes"
+html-picker:
+  empty: "No hay tableros guardados."

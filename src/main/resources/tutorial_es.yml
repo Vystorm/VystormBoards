@@ -1,0 +1,13 @@
+title: 'Boards'
+permission: vystormboards.admin
+pages:
+  - title: 'Cuelga un tablero'
+    text: |
+      Abre /boards, elige Tablero nuevo, escribe el nombre y las medidas y selecciona Elegir pared. Sigue las indicaciones para seleccionar el bloque de pared superior izquierdo.
+  - title: 'Editar páginas'
+    text: |
+      Usa /boards edit NOMBRE para editar un tablero existente. Añade o reordena páginas, edita el texto, fija la rotación, configura zonas de clic y mira la vista previa antes de guardar.
+  - title: 'Clasificaciones y encuestas'
+    text: |
+      Muestra clasificaciones con /boards top y deja que los jugadores voten en encuestas directamente en el tablero.
+      Escribe /boards help para ver todos los comandos.

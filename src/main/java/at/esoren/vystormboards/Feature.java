@@ -43,6 +43,8 @@ enum Feature {
     CLOCK("world-clock.enabled"),
     NAVIGATION("page-navigation.enabled"),
     EDITOR("page-editor.enabled"),
+    /** 1.28.0: the admins' board picker as an HTML screen with previews (Core 0.90.0 or newer). */
+    HTML_PICKER("page-editor.html-picker"),
     RENDER_INFO("render-diagnostics.enabled"),
     /** Owner-scoped tutorial menu entry. */
     TUTORIAL("tutorial.enabled"),

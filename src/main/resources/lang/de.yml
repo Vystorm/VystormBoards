@@ -275,6 +275,7 @@ panel:
   tab-fixed: "Fest"
 feature-needs: "<red>Dafür braucht es „{name}“ ({switch}), das auf diesem Server ausgeschaltet ist."
 switches:
+  html-picker: "/boards als HTML-Screen mit Vorschau jedes Boards (Core 0.90.0); aus: die Knopfliste"
   boards: "Das ganze Plugin: Tafeln werden gezeichnet und reagieren auf Klicks"
   frame-protection: "Gespeicherte Rahmen fixieren und schützen. Ohne Schutz bleiben sie bis zur Wiederherstellung entfernbar."
   images: "Bildelemente und Snapshot-Diashows"
@@ -318,6 +319,7 @@ placeholder:
   top_value: "Wert auf einem Platz einer Rangliste"
   board_count: "Geladene Tafeln"
 switch-names:
+  html-picker: "HTML-Board-Auswahl"
   boards: "Tafeln"
   frame-protection: "Rahmenschutz"
   images: "Bilder"
@@ -469,3 +471,5 @@ ranking-unknown: "<red>Kein Plugin bietet die Rangliste {source} an. /boards top
 ranking-set: "<green>Tafel {name} zeigt jetzt die Rangliste {source}."
 photos-choice-gallery: "Galerie"
 photos-choice-newest: "Neueste"
+html-picker:
+  empty: "Keine gespeicherten Boards."

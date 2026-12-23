@@ -275,6 +275,7 @@ panel:
   tab-fixed: "Fixed"
 feature-needs: "<red>This needs “{name}” ({switch}), which is switched off on this server."
 switches:
+  html-picker: "/boards as an HTML screen with board previews (Core 0.90.0); off: the button list"
   boards: "The whole plugin: boards are drawn and react to clicks"
   frame-protection: "Fix and protect saved frames. When off, frames can be removed until the wall is restored."
   images: "Picture elements and Snapshot photo slideshows"
@@ -318,6 +319,7 @@ placeholder:
   top_value: "Value on a place of a ranking"
   board_count: "Boards loaded"
 switch-names:
+  html-picker: "HTML board picker"
   boards: "Boards"
   frame-protection: "Frame protection"
   images: "Images"
@@ -469,3 +471,5 @@ ranking-unknown: "<red>No plugin offers the ranking {source}. /boards top lists 
 ranking-set: "<green>Board {name} now shows the ranking {source}."
 photos-choice-gallery: "gallery"
 photos-choice-newest: "newest"
+html-picker:
+  empty: "No saved boards."

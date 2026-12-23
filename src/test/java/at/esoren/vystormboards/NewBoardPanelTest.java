@@ -109,7 +109,7 @@ class NewBoardPanelTest {
 
     @Test void givenEveryLanguage_whenButtonsAreLabelled_thenScreenTileLabelsFitFourteenCharacters() throws Exception {
         Lang lang = BoardEditorPanelTest.lang();
-        for (String code : List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn"))
+        for (String code : List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn"))
             for (String key : List.of("new-board.title", "new-board.pick")) {
                 String label = lang.plain(code, key);
                 assertFalse(label.equals(key) || label.isBlank(), code + " " + key);

@@ -10,7 +10,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class CommandLanguageRegressionTest {
     @ParameterizedTest
-    @ValueSource(strings = {"en", "de", "zh_cn", "fr", "pt_br", "it", "ru"})
+    @ValueSource(strings = {"en", "de", "zh_cn", "fr", "es", "pt_br", "it", "ru"})
     void commandHelpUsesAcceptedKeywordsAndTranslatedButtons(String language) throws Exception {
         YamlConfiguration yaml = new YamlConfiguration();
         try (var reader = new InputStreamReader(getClass().getResourceAsStream("/lang/" + language + ".yml"), StandardCharsets.UTF_8)) {
