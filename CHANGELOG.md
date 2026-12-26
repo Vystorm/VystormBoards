@@ -1,3 +1,8 @@
+## 1.29.0 — 2026-12-26
+
+- Needs Vystorm Core 0.91.0 or newer.
+- YAML error handling for config.yml and boards.yml now comes from Vystorm Core. A broken file is still left unchanged, the console and `/boards reload` name its line and column, and the last working settings and boards stay in use.
+
 ## 1.28.0 — 2026-12-23
 
 - `/boards` (the list of saved boards for admins) can open as an HTML screen with Vystorm Core 0.90.0 or newer: every board with a small preview of its first page, its size and place, an Edit button, "New board" and a search field, eight boards per page. Clients that cannot show it, and older Core versions, get the button list as before. Switch: `page-editor.html-picker` (on).

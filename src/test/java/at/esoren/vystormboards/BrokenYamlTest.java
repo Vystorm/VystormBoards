@@ -34,6 +34,7 @@ class BrokenYamlTest {
         field(plugin, "owner", owner);
         doAnswer(call -> { config.get().save(configFile); return null; }).when(owner).saveConfig();
         field(plugin, "lang", mock(Lang.class));
+        field(plugin, "core", TestCore.api());
         return plugin;
     }
 
@@ -68,6 +69,16 @@ class BrokenYamlTest {
         Lang lang = (Lang) get(plugin, "lang");
         verify(lang).send(admin, "config-broken", "file", "config.yml", "problem", "line 4, column 1: could not find expected ':'");
         verify(lang, never()).send(eq(admin), eq("reloaded"), any(Object[].class));
+    }
+
+    @Test void givenABrokenBoardsFile_whenRead_thenTheProblemNamesLineAndColumnAndTheFileStays() throws Exception {
+        BoardsPlugin plugin = plugin();
+        Path boards = Files.writeString(dir.resolve("boards.yml"), "boards:\n  hall:\n    world: w\nthis line has no colon\nx: 1\n");
+        field(plugin, "boardsFile", boards.toFile());
+        BoardStore store = BoardsPlugin.store(plugin);
+        assertNull(store.readBoards());
+        assertEquals("line 5, column 1: could not find expected ':'", get(plugin, "boardsProblem"));
+        assertArrayEquals("boards:\n  hall:\n    world: w\nthis line has no colon\nx: 1\n".getBytes(), Files.readAllBytes(boards));
     }
 
     private static void field(Object target, String name, Object value) throws Exception {

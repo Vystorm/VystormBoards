@@ -278,7 +278,8 @@ final class BoardStore {
     YamlConfiguration readBoards() {
         try { plugin.boardsProblem = null; return BoardStore.readStrict(plugin.boardsFile); }
         catch (IOException | org.bukkit.configuration.InvalidConfigurationException broken) {
-            plugin.boardsProblem = YamlCheck.describe(broken.getMessage());
+            String syntax = plugin.core.data().yaml().problem(plugin.boardsFile);
+            plugin.boardsProblem = syntax != null ? syntax : String.valueOf(broken.getMessage()).strip();
             plugin.getLogger().log(Level.SEVERE, "boards.yml could not be read; live boards are retained and /boards create|remove are refused"
                     + " so the file is not overwritten. Fix it and run /boards reload.", broken);
             return null;

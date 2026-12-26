@@ -385,7 +385,7 @@ public final class BoardsPlugin implements Listener {
      * false is returned so that a reload keeps the last good settings and boards (Bukkit would hand back the jar defaults).
      */
     boolean readConfig() {
-        configProblem = YamlCheck.problem(new File(getDataFolder(), "config.yml"));
+        configProblem = core.data().yaml().problem(new File(getDataFolder(), "config.yml"));
         if (configProblem != null) {
             getLogger().severe("config.yml has a YAML error at " + configProblem + ". The file was left unchanged; "
                     + (configLoaded ? "the last working settings stay in use." : "the default settings are used.") + " Fix it and run /boards reload.");
