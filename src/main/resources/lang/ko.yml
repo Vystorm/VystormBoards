@@ -1,0 +1,475 @@
+usage-create: "<gray>/boards create NAME WIDTH HEIGHT – 왼쪽 위 모서리로 삼을 벽 블록을 바라보세요."
+usage-create-console: "<gray>/boards create NAME WIDTH HEIGHT WORLD X Y Z north|east|south|west – 왼쪽 위 모서리의 벽 블록과 게시판이 향하는 쪽."
+usage-remove: "<gray>/boards remove NAME"
+denied: "<red>이 작업을 할 권한이 없습니다."
+player-only: "<red>게임 안에서 실행하세요."
+reloaded: "<green>Vystorm Boards를 다시 불러왔습니다 (게시판 {count}개)."
+list-header: "<gold>게시판 ({count}):"
+list-entry: "<gray>- <yellow>{name}</yellow> {size} {where}"
+bad-name: "<red>이름에는 a-z, 0-9, _, -를 쓸 수 있습니다 (최대 32자)."
+bad-size: "<red>너비와 높이는 1~16프레임이어야 합니다."
+exists: "<red>{name}(이)라는 게시판이 이미 있습니다."
+look-at-wall: "<red>벽 블록의 옆면을 바라보세요 (최대 10블록)."
+no-room: "<red>{x} {y} {z}에 둘 공간이 없습니다: 뒤에 단단한 벽, 앞에 빈 공간이 필요합니다."
+created: "<green>게시판 <yellow>{name}</yellow> ({size})을(를) 만들었습니다. boards.yml에서 편집한 뒤 /boards reload 하세요."
+removed: "<green>게시판 {name}을(를) 삭제했습니다 (프레임 {frames}개)."
+unknown-board: "<red>{name}(이)라는 게시판이 없습니다."
+failed: "<red>실패했습니다. 자세한 내용은 서버 로그를 확인하세요."
+info: "<gold>{name}</gold> <gray>{size} 프레임 ({pixels}px) {where} – 요소 {elements}개, 페이지 {pages}개, 클릭 영역 {clicks}개, {mode}, 지도 {maps}"
+info-per-player: "플레이어별로 그림"
+info-shared: "모두에게 같은 그림 한 장"
+click-cooldown: "<red>아직 안 됩니다 – {seconds}초 후에 다시 시도하세요."
+# 순위 ("top" 요소)
+top-disabled: "<red>순위가 꺼져 있습니다 (config.yml의 leaderboards.enabled)."
+top-list-header: "<gold>내 게시판의 순위 ({count}):</gold> <gray>하나를 클릭하면 상위 순위를 봅니다"
+top-list-entry: "<gray>- <yellow>{name}</yellow> <dark_gray>{source}</dark_gray> – {players}명"
+top-unknown: "<red>알 수 없는 순위 소스 {source}. 다른 Vystorm 플러그인의 순위에는 stat:NAME, placeholder:%...%, objective:NAME, minigames:COURSE 또는 NAMESPACE:KEY를 사용하세요."
+top-header: "<gold>{name}</gold> <dark_gray>({source}, {players}명)"
+top-entry: "<gray>#{rank} <white>{name}</white> <yellow>{value}"
+top-empty: "<gray>아직 값이 없습니다 – 플레이어가 접속해 있는 동안 수집됩니다."
+top-reset-ask: "<yellow>{source}에 저장된 모든 값을 지울까요?"
+top-reset: "<green>순위 {source}을(를) 초기화했습니다. 접속 중인 플레이어와 저장된 통계로 다시 채워집니다."
+top-reset-objective: "<red>점수판 순위는 점수판에서 실시간으로 가져옵니다. 거기서 목표를 초기화하세요."
+top-reset-minigames: "<red>코스 기록은 Vystorm Minigames에서 가져옵니다. 거기서 초기화하세요."
+top-reset-ranking: "<red>이 순위는 다른 플러그인의 것입니다. Boards는 값을 보관하지 않습니다."
+top-registered-header: "<gold>다른 Vystorm 플러그인의 순위 ({count}):</gold> <gray>하나를 클릭하면 상위 순위를 봅니다"
+top-registered-entry: "<gray>- <yellow>{name}</yellow> <dark_gray>{source}</dark_gray> – {plugin}"
+rankings-header: "<gold>{player}의 순위:"
+rankings-none: "<gray>아직 어떤 순위에도 없습니다."
+rankings-line: "<gray>- {name}: <yellow>#{rank}</yellow> ({value})"
+menu-rankings: "<gold>{player}의 순위"
+menu-rankings-line: "<gray>{name}: <yellow>#{rank}</yellow> <dark_gray>({value})"
+menu-rankings-click: "<dark_gray>클릭: 채팅에 표시"
+# 투표 ("vote"가 있는 클릭 영역)
+vote-cast: "<green><yellow>{option}</yellow>에 투표했습니다."
+vote-changed: "<green>투표가 이제 <yellow>{option}</yellow>(으)로 바뀌었습니다."
+vote-same: "<gray>이미 <yellow>{option}</yellow>에 투표했습니다."
+vote-locked: "<red>이미 {option}에 투표했습니다. 투표는 바꿀 수 없습니다."
+vote-closed: "<red>이 투표는 마감되었습니다."
+poll-disabled: "<red>투표가 꺼져 있습니다 (config.yml의 polls.enabled)."
+poll-bad-id: "<red>투표 ID에는 a-z, 0-9, _, -를 쓸 수 있습니다 (최대 32자)."
+poll-unknown: "<red>{poll}(이)라는 투표가 없습니다 (표도 게시판 버튼도 없음)."
+poll-list-header: "<gold>투표 ({count}):</gold> <gray>하나를 클릭하면 결과를 봅니다"
+poll-list-empty: "<gray>아직 투표가 없습니다. 게시판에 vote: \"poll:option\" 클릭 영역을 추가하세요."
+poll-list-entry: "<gray>- <yellow>{poll}</yellow> – {votes}표, {state}"
+poll-header: "<gold>투표 {poll}</gold> <gray>– {votes}표, {state}"
+poll-option: "<gray>{bar} <white>{option}</white> <yellow>{count}</yellow> ({percent} %)"
+poll-state-open: "진행 중"
+poll-state-closed: "마감"
+poll-closed: "<green>투표 {poll}을(를) 마감했습니다 – 게시판 버튼은 더 이상 표를 받지 않습니다."
+poll-opened: "<green>투표 {poll}을(를) 다시 열었습니다."
+poll-reset-ask: "<yellow>투표 {poll}의 {votes}표를 모두 삭제할까요?"
+poll-reset: "<green>투표 {poll}을(를) 초기화했습니다 ({votes}표 삭제)."
+button-confirm: "<red>[초기화 확인]"
+button-close: "<yellow>[투표 마감]"
+button-open: "<green>[투표 열기]"
+button-reset: "<red>[표 초기화]"
+button-refresh: "<gray>[새로고침]"
+render-status: "<gray>게시판은 <gold>{mode}</gold>(으)로 그려집니다 (render-mode: {configured}). <dark_gray>{reason}"
+render-stats: "<gray>패킷 벽 <white>{walls}</white>, 시청자 <white>{viewers}</white>, 클라이언트 전용 프레임 <white>{frames}</white>. 전송: 프레임 생성 <white>{spawns}</white>건, 지도 갱신 <white>{maps}</white>건 ({pixels}픽셀, 압축 전 약 {kib}KiB), 클릭 <white>{clicks}</white>회. 사용 ID: 지도 {mapids} / 프레임 {entityids}. Core 틱 평균 {avg}µs, 최대 {max}µs."
+
+# /boards는 Vystorm Core를 통해 제공: 설명, 도움말, 탭 완성은 플레이어별. commands.boards 아래의 "aliases"는 추가
+# 루트 명령어 (서버 전체, 관리자가 언어 선택: Core 설정 commands.localized-aliases). 하위 명령어의 "name"과
+# "aliases"는 모든 언어에서 인식되며 영어는 항상 동작합니다.
+# 게시판 카운트다운 앞의 일수 ({countdown:2026-12-24T18:00}). 예: "3일 04:12:09".
+countdown-days: "{days}일"
+
+poll-deadline: "<gray>투표 {poll}의 마감: {time}"
+poll-deadline-none: "<gray>투표 {poll}에는 마감이 없습니다."
+poll-deadline-invalid: "<red>2026-12-24T18:00(서버 시간)처럼 미래의 날짜/시간을 쓰거나 clear를 쓰세요."
+
+commands:
+  boards:
+    description: "광고판: 게시판, 순위, 투표 생성·목록·삭제"
+    aliases: []
+    sub:
+      confirm:
+        name: confirm
+        aliases: []
+        description: "확인"
+      edit:
+        name: edit
+        aliases: []
+        description: "게시판 페이지 편집기"
+        args:
+          name: NAME
+      create:
+        name: create
+        aliases: []
+        description: "바라보는 벽에 새 게시판 걸기 (왼쪽 위 모서리). 콘솔에서는 월드, 위치, 방향 지정"
+        args:
+          name: NAME
+          width: WIDTH
+          height: HEIGHT
+          world: WORLD
+          x: X
+          "y": "Y"
+          z: Z
+          facing: "north|east|south|west"
+      info:
+        name: info
+        aliases: []
+        description: "게시판의 크기, 위치, 요소, 페이지, 클릭 영역"
+        args:
+          name: NAME
+      list:
+        name: list
+        aliases: []
+        description: "크기와 위치가 있는 모든 게시판"
+      deadline:
+        name: deadline
+        aliases: []
+        description: "서버 시간으로 투표 마감 표시/설정. clear는 제거"
+        args:
+          id: ID
+          time: "TIME|set|clear"
+      poll:
+        name: poll
+        aliases: []
+        description: "모든 투표 또는 한 투표의 결과. 마감, 열기, 초기화"
+        args:
+          id: ID
+          action: "닫기|열기|초기화"
+          confirm: confirm
+      guestbook:
+        name: guestbook
+        aliases: []
+        description: "방명록 항목: 목록, 하나 삭제 또는 모두 지우기"
+        args:
+          id: ID
+          action: "remove|clear"
+          number: ID
+      photos:
+        name: photos
+        aliases: []
+        description: "게시판을 Snapshot 사진 슬라이드쇼로 만들기"
+        args:
+          name: NAME
+          source: SOURCE
+      import:
+        name: "import"
+        aliases: []
+        description: "DecentHolograms 또는 FancyHolograms 홀로그램의 텍스트를 게시판에 표시"
+        args:
+          name: NAME
+          source: SOURCE
+          hologram: HOLOGRAM
+      ranking:
+        name: ranking
+        aliases: []
+        description: "플러그인의 아무 순위나 게시판에 표시"
+        args:
+          name: NAME
+          source: SOURCE
+      reload:
+        name: reload
+        aliases: []
+        description: "설정, 게시판, 언어 파일 다시 불러오기"
+      remove:
+        name: remove
+        aliases: []
+        description: "게시판과 그 아이템 액자 제거"
+        args:
+          name: NAME
+      render:
+        name: render
+        aliases: []
+        description: "사용 중인 렌더 모드와 패킷 카운터"
+      top:
+        name: top
+        aliases: []
+        description: "사용 중인 순위, 한 소스의 상위 순위, 또는 저장된 값 초기화"
+        args:
+          source: SOURCE
+          action: reset
+          confirm: confirm
+    values:
+      close: "닫기"
+      open: "열기"
+      reset: "초기화"
+      confirm: "확인"
+navigation-invalid: "<red>이 페이지 버튼의 대상이 잘못되었거나 게시판에 페이지가 없습니다."
+navigation-auto: "<green>자동 페이지 전환을 다시 시작했습니다."
+navigation-page: "<gray>{page}/{pages}쪽."
+feature-off: "<red>이 기능은 이 서버에서 꺼져 있습니다."
+
+# 무료 기능 릴리스: 편집기
+editor:
+  title: "게시판 페이지 편집기"
+  usage: "/boards edit NAME으로 게시판을 편집하세요."
+  page: "{page}쪽"
+  elements: "요소 {count}개"
+  add-page: "빈 페이지 추가"
+  interval: "{seconds}초마다 전환"
+  interval-prompt: "페이지당 초 (1–3600)"
+  save: "검토 후 적용"
+  discard: "초안 버리기"
+  element-hint: "클릭: 텍스트 편집. Shift+클릭: 요소 제거. 우클릭: 텍스트 이동."
+  back: "페이지 목록으로"
+  add-text: "텍스트 추가"
+  text-prompt: "텍스트 (최대 240자)"
+  duplicate: "페이지 복제"
+  earlier: "페이지 앞으로"
+  later: "페이지 뒤로"
+  remove-page: "페이지 제거"
+  preview: "개인 지도로 미리보기"
+  preview-item: "게시판 초안 미리보기"
+  preview-ready: "<green>미리보기 지도를 드세요. 2분 동안 나에게만 보입니다. /boards edit로 초안으로 돌아갑니다."
+  confirm: "이 초안을 실제 게시판에 적용할까요? boards.yml을 다른 곳에서 편집하면 저장할 수 없습니다."
+  save-saved: "<green>게시판을 저장했습니다."
+  save-conflict: "<red>boards.yml이 바뀌었습니다. 편집기를 다시 여세요. 아무것도 덮어쓰지 않았습니다."
+  save-failed: "<red>저장할 수 없습니다. 초안은 그대로 열려 있습니다."
+  invalid: "<red>잘못된 값이거나 편집기 한도에 도달했습니다: 32페이지, 페이지당 45요소."
+  inventory-full: "<red>미리보기 지도를 위해 인벤토리 한 칸을 비우세요."
+  unavailable: "<red>편집기 또는 미리보기를 사용할 수 없습니다. 게시판과 서버 로그를 확인하세요."
+guestbook:
+  title: "방명록"
+  question: "짧은 메시지를 남기세요 (최대 60자)."
+  written: "<green>✍ 감사합니다 – 방명록이 게시판에 올라갔습니다."
+  empty: "<red>먼저 몇 글자 적어 주세요."
+  cooldown: "<red>{seconds}초 후에 다시 쓸 수 있습니다."
+  disabled: "<gray>이 서버에서는 방명록이 꺼져 있습니다."
+  none: "<gray>항목이 있는 방명록이 아직 없습니다."
+  list-entry: "<gray>- <yellow>{book}</yellow> – {count}개 항목"
+  empty-book: "<gray>방명록 {book}은(는) 비어 있습니다."
+  header: "<gold>방명록 {book} ({count}개, 최신순):"
+  line: "<gray>{number}. <white>{player}</white>: {text}"
+  remove-button: "<red>[삭제]"
+  removed: "<green>{book}에서 항목 {number}을(를) 삭제했습니다."
+  no-entry: "<red>{book}에 항목 {number}이(가) 없습니다."
+  cleared: "<green>{book}을(를) 비웠습니다 ({count}개 항목)."
+photos-set: "<green>게시판 {name}이(가) 이제 Snapshot 사진을 표시합니다 ({source})."
+photos-usage: "<gray>/boards photos NAME [gallery | newest | player:NAME]"
+import-usage: "<gray>/boards import BOARD decentholograms|fancyholograms HOLOGRAM"
+import-missing: "<red>plugins/{source}에서 홀로그램 {hologram}을(를) 찾을 수 없습니다."
+import-empty: "<red>홀로그램 {hologram}에 텍스트 줄이 없습니다 (아이템, 머리, 개체 줄 {skipped}개는 가져오지 않습니다)."
+import-done: "<green>게시판 {name}이(가) 이제 {pages}페이지에 {lines}줄을 표시합니다. 건너뛴 줄 (아이템, 머리, 개체): {skipped}."
+
+panel:
+  pages: "페이지"
+  edit-page: "페이지 편집"
+  empty: "이 페이지에는 요소가 없습니다."
+  element: "요소 {number}"
+  type: "종류"
+  type-text: "텍스트"
+  type-image: "이미지"
+  type-rect: "사각형"
+  type-head: "플레이어 머리"
+  type-progress: "진행 막대"
+  type-bar: "진행 막대"
+  type-top: "순위"
+  type-leaderboard: "순위"
+  type-other: "기타 요소"
+  remove-element: "요소 제거"
+  remove-element-confirm: "이 요소를 초안에서 제거할까요?"
+  remove-page-confirm: "이 페이지와 요소를 초안에서 제거할까요?"
+  discard-confirm: "저장하지 않은 모든 변경을 버릴까요?"
+  move-up: "위로"
+  move-down: "아래로"
+  duplicate: "복제"
+  interval: "페이지당 초"
+  text: "텍스트"
+  preview: "미리보기"
+  tab-edit: "편집"
+  tab-areas: "영역"
+  tab-fixed: "고정"
+feature-needs: "<red>이 기능에는 이 서버에서 꺼져 있는 “{name}”({switch})이(가) 필요합니다."
+switches:
+  html-picker: "게시판 미리보기가 있는 HTML 화면 /boards (Core 0.90.0). 꺼짐: 버튼 목록"
+  boards: "플러그인 전체: 게시판을 그리고 클릭에 반응"
+  frame-protection: "저장된 프레임을 고정하고 보호. 꺼져 있으면 벽이 복구될 때까지 프레임을 뗄 수 있음"
+  images: "이미지 요소와 Snapshot 사진 슬라이드쇼"
+  animations: "애니메이션 GIF 재생 (꺼짐: 첫 프레임만)"
+  text: "텍스트 요소"
+  rectangles: "색 사각형"
+  heads: "머리 요소와 순위의 플레이어 얼굴"
+  progress: "진행 막대"
+  placeholders: "플레이어 이름, 접속자 수 같은 내장 플레이스홀더"
+  countdowns: "게시판 텍스트의 카운트다운"
+  placeholderapi: "게시판 텍스트의 PlaceholderAPI 플레이스홀더"
+  per-player: "시청자 데이터가 있는 게시판은 플레이어별로 그림"
+  pages: "게시판이 페이지를 순환"
+  clicks: "클릭 영역: 명령어, 메시지, 투표, 방명록, 페이지 버튼"
+  packets: "클라이언트 전용 패킷 게시판 (꺼짐: 실제 아이템 액자)"
+  rankings: "게시판의 순위와 /boards top"
+  rankings-menu: "Core 플레이어 메뉴의 순위 항목"
+  offline-stats: "순위를 위해 오프라인 플레이어의 저장된 통계 읽기"
+  polls: "투표: 게시판의 표와 /boards poll"
+  vote-change: "플레이어가 투표를 바꿀 수 있음"
+  poll-deadlines: "투표가 마감 시각에 자동으로 닫힘"
+  guestbooks: "방명록: 플레이어가 게시판에 한 줄 남김"
+  photos: "Snapshot 사진 슬라이드쇼와 /boards photos"
+  clock: "게시판 텍스트의 게임 내 시계"
+  navigation: "버튼으로 개인 페이지 이동"
+  editor: "비공개 미리보기가 있는 페이지 편집기"
+  render-info: "/boards render로 렌더 진단"
+  tutorial: "메인 메뉴의 튜토리얼"
+  glow: "새 게시판은 빛나는 프레임 사용"
+placeholder:
+  votes: "투표 또는 한 선택지의 표 수"
+  votes_percent: "한 선택지의 비율(%)"
+  vote: "플레이어가 투표한 선택지, 없으면 -"
+  poll_open: "true 또는 false: 투표를 받는 중"
+  guestbook_count: "방명록의 항목 수"
+  guestbook_name: "n번째 최신 방명록 항목의 작성자"
+  guestbook_text: "n번째 최신 방명록 항목의 텍스트"
+  rank: "순위에서 플레이어의 등수"
+  rank_value: "순위에서 플레이어의 값"
+  top_name: "순위의 한 등수에 있는 이름"
+  top_value: "순위의 한 등수에 있는 값"
+  board_count: "불러온 게시판"
+switch-names:
+  html-picker: "HTML 게시판 선택기"
+  boards: "게시판"
+  frame-protection: "프레임 보호"
+  images: "이미지"
+  animations: "애니메이션 GIF"
+  text: "텍스트"
+  rectangles: "사각형"
+  heads: "플레이어 머리"
+  progress: "진행 막대"
+  placeholders: "내장 플레이스홀더"
+  countdowns: "카운트다운"
+  placeholderapi: "PlaceholderAPI"
+  per-player: "플레이어별 게시판"
+  pages: "페이지 순환"
+  clicks: "클릭 영역"
+  packets: "패킷 모드"
+  rankings: "순위"
+  rankings-menu: "플레이어 메뉴의 순위"
+  offline-stats: "순위용 오프라인 통계"
+  polls: "투표"
+  vote-change: "투표 변경"
+  poll-deadlines: "투표 마감"
+  guestbooks: "방명록"
+  photos: "사진 슬라이드쇼"
+  clock: "게임 내 시계"
+  navigation: "개인 페이지 이동"
+  editor: "페이지 편집기"
+  render-info: "렌더 진단"
+  tutorial: "튜토리얼"
+  glow: "새 게시판용 빛나는 프레임"
+config-broken: "<red>{file}을(를) 다시 불러오지 못했습니다: {problem}에서 YAML 오류. 파일은 그대로 두었고 마지막 정상 설정을 계속 사용합니다."
+new-board:
+  title: "새 게시판"
+  subtitle: "이름과 크기, 그다음 벽"
+  name: "이름 (a-z, 0-9, _ 및 -)"
+  width: "너비(프레임 수)"
+  height: "높이(프레임 수)"
+  pick: "벽 선택"
+  pick-hint: "벽 선택 후 왼쪽 위 모서리로 삼을 벽 블록을 좌클릭하세요. 윤곽선이 게시판 크기를 보여 줍니다."
+  look-hint: "벽 선택은 이 메뉴를 닫습니다. 왼쪽 위 모서리의 벽 블록을 바라보고 채팅의 [여기에 만들기]를 클릭하세요."
+  edit-hint: "기존 게시판 편집: /boards edit NAME"
+  pick-title: "게시판 {name} ({size})의 벽"
+  pick-subtitle: "왼쪽 위 모서리로 삼을 벽 블록을 좌클릭"
+  look-line: "<gray>{size} 게시판의 왼쪽 위 모서리로 삼을 벽 블록을 바라본 뒤 클릭하세요"
+  create-here: "<green>[여기에 만들기]"
+  name-none: "설정 안 됨"
+  chest-name: "이름: {name}"
+  chest-type: "클릭: 이름 입력"
+  chest-width: "너비: {width}"
+  chest-height: "높이: {height}"
+  chest-change: "좌클릭: +1 · 우클릭: -1"
+  denied: "<red>게시판을 만들 수 없습니다."
+  apply: "적용"
+  edit-board: "게시판 편집"
+
+area-flag:
+  click-boards: "게시판 상호작용"
+  click-boards-desc: "이 플래그를 거부하면 클릭한 타일의 게시판 버튼, 투표, 방명록이 비활성화됩니다."
+  board-frame-protection: "게시판 프레임 보호"
+  board-frame-protection-desc: "이 플래그를 거부하면 여기서 게시판 프레임 사용, 손상, 파괴 시도를 Boards가 취소하지 않습니다."
+  create-boards: "게시판 생성"
+  create-boards-desc: "이 플래그를 거부하면 여기를 왼쪽 위 벽 블록으로 하는 새 게시판을 설치할 수 없습니다."
+
+qol:
+  import: "{name}의 내용을 {source}의 홀로그램 {hologram}(으)로 바꿀까요?"
+  ranking: "순위 선택"
+  confirm-console: "60초 안에 /boards confirm을 실행하세요."
+  expired: "이 요청이 만료되었습니다. 다시 확인하세요."
+  clear-book: "{book}({count}개 항목)을(를) 비울까요?"
+  set-deadline: "마감 설정 ({time}, 서버 시간)"
+  clear-deadline: "마감 해제"
+  photos: "사진 소스 선택"
+  player: "플레이어 이름"
+  replace: "{name}의 기본 요소 {elements}개와 페이지 {pages}개를 {source}(으)로 바꿀까요?"
+  remove: "{world}({x}, {y}, {z})의 {name}과(와) 그 프레임을 제거할까요?"
+  resume: "초안 이어서 편집"
+  areas: "클릭 영역"
+  vote: "투표 (poll:option)"
+  guestbook: "방명록 쓰기"
+  navigate: "페이지로 이동"
+  target: "대상"
+  x: "왼쪽 (x)"
+  y: "위 (y)"
+  width: "너비(픽셀)"
+  height: "높이(픽셀)"
+  preview-hint: "미리보기는 클릭 가능한 사각형을 노란색 윤곽선으로 보여 줍니다."
+  boards: "게시판"
+  edit: "{name} 편집"
+  search: "게시판 검색"
+  my-rankings: "내 순위"
+  open-rankings: "순위 열기"
+  confirm: "확인"
+  deadline: "투표 마감"
+  server-time: "서버 시간대 기준 종료 시각"
+  switch-board: "{current}에 저장하지 않은 변경이 있습니다. {next}을(를) 열려면 저장하거나 버리거나, 편집을 이어 가세요."
+  previous: "이전 페이지"
+  next: "다음 페이지"
+  back: "뒤로"
+
+wait-time: "{time} 후에 다시 시도하세요."
+
+guestbook-shorten: "항목을 60자 이하로 줄이세요."
+
+board-overlap: "이 타일은 {name}의 것입니다."
+
+action-unavailable: "이 동작은 사용할 수 없습니다."
+
+vote-confirm: "{option}에 투표할까요? 선택은 최종입니다."
+
+editor-fixed: "고정 요소"
+
+preview-capacity: "256개의 미리보기 지도가 모두 사용 중입니다."
+
+board-heading: "환영합니다"
+
+board-greeting: "안녕하세요"
+
+photo-missing: "Snapshot 사진 폴더가 없습니다. 먼저 Snapshot에서 사진을 찍고 게시하세요."
+
+photo-empty: "{source}에 맞는 사진이 없습니다. Snapshot에서 알맞은 사진을 추가하세요."
+
+deadline-suspended: "{poll}의 보류된 마감: {time}"
+
+ranking-empty: "아직 점수 없음"
+
+editor-large: "{page}에는 항목이 {count}개 있습니다. 한 번에 최대 {limit}개를 표시합니다."
+
+editor-position: "텍스트 이동"
+
+poll-reopening: "마감을 끄면 {polls}이(가) 다시 열립니다."
+
+include-private: "게시하지 않은 사진 포함"
+
+number-locale-name: "숫자 로케일"
+
+number-locale-help: "de-DE 같은 숫자 플레이스홀더 값의 로케일."
+
+book-global-name: "방명록 간 대기"
+
+book-global-help: "어느 방명록이든 서명 사이의 최소 초. 0이면 이 대기가 꺼집니다."
+
+gif-limit-name: "긴 GIF 재생"
+
+gif-limit-help: "120프레임을 넘으면 truncate는 처음 부분을, sample은 전체 길이를 보여 줍니다."
+
+editor-no-row: "비어 있는 보이는 텍스트 줄이 없습니다. 텍스트를 옮기거나 새 페이지를 시작하세요."
+ranking-choice: "{name} ({plugin})"
+ranking-none: "<gray>이 서버에는 아직 순위를 제공하는 플러그인이 없습니다."
+ranking-unknown: "<red>순위 {source}을(를) 제공하는 플러그인이 없습니다. /boards top으로 전체 목록을 볼 수 있습니다."
+ranking-set: "<green>게시판 {name}이(가) 이제 순위 {source}을(를) 표시합니다."
+photos-choice-gallery: "갤러리"
+photos-choice-newest: "최신"
+html-picker:
+  empty: "저장된 게시판이 없습니다."

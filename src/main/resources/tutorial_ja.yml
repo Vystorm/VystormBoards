@@ -1,0 +1,13 @@
+title: 'Boards'
+permission: vystormboards.admin
+pages:
+  - title: '掲示板を設置する'
+    text: |
+      /boards を開き、新しい掲示板を選び、名前とサイズを入力して、壁を選択を押します。案内に従って壁の左上のブロックを選んでください。
+  - title: 'ページを編集する'
+    text: |
+      /boards edit NAME で既存の掲示板を編集します。ページの追加や並べ替え、テキスト編集、回転設定、クリック領域の設定ができ、保存前にプレビューできます。
+  - title: 'ランキングと投票'
+    text: |
+      /boards top でランキングを表示し、掲示板上で直接投票してもらえます。
+      /boards help で全コマンドを確認できます。

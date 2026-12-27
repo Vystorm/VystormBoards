@@ -1,0 +1,13 @@
+title: 'Boards'
+permission: vystormboards.admin
+pages:
+  - title: '게시판 걸기'
+    text: |
+      /boards를 열고 새 게시판을 선택한 뒤 이름과 크기를 입력하고 벽 선택을 누르세요. 안내에 따라 벽의 왼쪽 위 블록을 선택합니다.
+  - title: '페이지 편집'
+    text: |
+      /boards edit NAME으로 기존 게시판을 편집합니다. 페이지를 추가하거나 순서를 바꾸고, 텍스트 편집, 회전 설정, 클릭 영역 설정을 하고 저장 전에 미리볼 수 있습니다.
+  - title: '순위와 투표'
+    text: |
+      /boards top으로 순위표를 보여 주고 플레이어가 게시판에서 바로 투표하게 하세요.
+      /boards help로 모든 명령어를 볼 수 있습니다.

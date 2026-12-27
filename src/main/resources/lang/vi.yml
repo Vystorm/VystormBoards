@@ -1,0 +1,475 @@
+usage-create: "<gray>/boards create NAME WIDTH HEIGHT – nhìn vào khối tường sẽ là góc trên bên trái."
+usage-create-console: "<gray>/boards create NAME WIDTH HEIGHT WORLD X Y Z north|east|south|west – khối tường ở góc trên bên trái và phía bảng hướng tới."
+usage-remove: "<gray>/boards remove NAME"
+denied: "<red>Bạn không có quyền làm điều này."
+player-only: "<red>Hãy chạy lệnh này trong game."
+reloaded: "<green>Đã tải lại Vystorm Boards ({count} bảng)."
+list-header: "<gold>Bảng ({count}):"
+list-entry: "<gray>- <yellow>{name}</yellow> {size} tại {where}"
+bad-name: "<red>Tên có thể dùng a-z, 0-9, _ và - (tối đa 32)."
+bad-size: "<red>Chiều rộng và chiều cao phải từ 1 đến 16 khung."
+exists: "<red>Đã có bảng tên {name}."
+look-at-wall: "<red>Hãy nhìn vào mặt bên của một khối tường (tối đa 10 khối)."
+no-room: "<red>Không có chỗ tại {x} {y} {z}: cần tường đặc phía sau và khoảng trống phía trước."
+created: "<green>Đã tạo bảng <yellow>{name}</yellow> ({size}). Chỉnh sửa trong boards.yml rồi dùng /boards reload."
+removed: "<green>Đã xóa bảng {name} ({frames} khung)."
+unknown-board: "<red>Không có bảng nào tên {name}."
+failed: "<red>Không thành công; chi tiết có trong nhật ký máy chủ."
+info: "<gold>{name}</gold> <gray>{size} khung ({pixels} px) tại {where} – {elements} thành phần, {pages} trang, {clicks} vùng nhấn, {mode}, bản đồ {maps}"
+info-per-player: "vẽ riêng cho từng người chơi"
+info-shared: "một hình cho mọi người"
+click-cooldown: "<red>Chưa được – thử lại sau {seconds} s."
+# bảng xếp hạng (thành phần "top")
+top-disabled: "<red>Bảng xếp hạng đã tắt (leaderboards.enabled trong config.yml)."
+top-list-header: "<gold>Bảng xếp hạng trên các bảng của bạn ({count}):</gold> <gray>nhấn một cái để xem các hạng đầu"
+top-list-entry: "<gray>- <yellow>{name}</yellow> <dark_gray>{source}</dark_gray> – {players} người chơi"
+top-unknown: "<red>Nguồn xếp hạng {source} không xác định. Dùng stat:NAME, placeholder:%...%, objective:NAME, minigames:COURSE hoặc NAMESPACE:KEY cho bảng xếp hạng của plugin Vystorm khác."
+top-header: "<gold>{name}</gold> <dark_gray>({source}, {players} người chơi)"
+top-entry: "<gray>#{rank} <white>{name}</white> <yellow>{value}"
+top-empty: "<gray>Chưa có giá trị – chúng được thu thập khi người chơi online."
+top-reset-ask: "<yellow>Xóa tất cả giá trị đã lưu của {source}?"
+top-reset: "<green>Đã đặt lại bảng xếp hạng {source}; nó sẽ được điền lại từ người chơi online và thống kê đã lưu."
+top-reset-objective: "<red>Bảng xếp hạng bảng điểm lấy trực tiếp từ bảng điểm; hãy đặt lại objective ở đó."
+top-reset-minigames: "<red>Thời gian đường đua lấy từ Vystorm Minigames; hãy đặt lại ở đó."
+top-reset-ranking: "<red>Bảng xếp hạng này thuộc plugin khác; Boards không giữ giá trị nào của nó."
+top-registered-header: "<gold>Bảng xếp hạng từ các plugin Vystorm khác ({count}):</gold> <gray>nhấn một cái để xem các hạng đầu"
+top-registered-entry: "<gray>- <yellow>{name}</yellow> <dark_gray>{source}</dark_gray> – {plugin}"
+rankings-header: "<gold>Bảng xếp hạng của {player}:"
+rankings-none: "<gray>Chưa có trong bảng xếp hạng nào."
+rankings-line: "<gray>- {name}: <yellow>#{rank}</yellow> ({value})"
+menu-rankings: "<gold>Bảng xếp hạng của {player}"
+menu-rankings-line: "<gray>{name}: <yellow>#{rank}</yellow> <dark_gray>({value})"
+menu-rankings-click: "<dark_gray>Nhấn: hiện trong chat"
+# bình chọn (vùng nhấn có "vote")
+vote-cast: "<green>Bạn đã bình chọn cho <yellow>{option}</yellow>."
+vote-changed: "<green>Phiếu của bạn giờ chuyển sang <yellow>{option}</yellow>."
+vote-same: "<gray>Bạn đã bình chọn cho <yellow>{option}</yellow> rồi."
+vote-locked: "<red>Bạn đã bình chọn cho {option}; không thể đổi phiếu."
+vote-closed: "<red>Cuộc bình chọn này đã đóng."
+poll-disabled: "<red>Bình chọn đã tắt (polls.enabled trong config.yml)."
+poll-bad-id: "<red>ID bình chọn có thể dùng a-z, 0-9, _ và - (tối đa 32)."
+poll-unknown: "<red>Không có bình chọn nào tên {poll} (không có phiếu và không có nút trên bảng)."
+poll-list-header: "<gold>Bình chọn ({count}):</gold> <gray>nhấn một cái để xem kết quả"
+poll-list-empty: "<gray>Chưa có bình chọn nào. Hãy thêm vùng nhấn với vote: \"poll:option\" vào một bảng."
+poll-list-entry: "<gray>- <yellow>{poll}</yellow> – {votes} phiếu, {state}"
+poll-header: "<gold>Bình chọn {poll}</gold> <gray>– {votes} phiếu, {state}"
+poll-option: "<gray>{bar} <white>{option}</white> <yellow>{count}</yellow> ({percent} %)"
+poll-state-open: "đang mở"
+poll-state-closed: "đã đóng"
+poll-closed: "<green>Đã đóng bình chọn {poll} – các nút trên bảng không nhận phiếu nữa."
+poll-opened: "<green>Bình chọn {poll} đã mở lại."
+poll-reset-ask: "<yellow>Xóa tất cả {votes} phiếu của bình chọn {poll}?"
+poll-reset: "<green>Đã đặt lại bình chọn {poll} (đã xóa {votes} phiếu)."
+button-confirm: "<red>[Xác nhận đặt lại]"
+button-close: "<yellow>[Đóng bình chọn]"
+button-open: "<green>[Mở bình chọn]"
+button-reset: "<red>[Đặt lại phiếu]"
+button-refresh: "<gray>[Làm mới]"
+render-status: "<gray>Các bảng được vẽ dưới dạng <gold>{mode}</gold> (render-mode: {configured}). <dark_gray>{reason}"
+render-stats: "<gray>Tường gói tin <white>{walls}</white>, người xem <white>{viewers}</white>, khung chỉ phía máy khách <white>{frames}</white>; đã gửi <white>{spawns}</white> lần tạo khung và <white>{maps}</white> lần cập nhật bản đồ ({pixels} pixel, khoảng {kib} KiB trước khi nén), <white>{clicks}</white> lần nhấn; ID đang dùng {mapids} bản đồ / {entityids} khung; tick Core trung bình {avg} µs, tối đa {max} µs."
+
+# /boards qua Vystorm Core: mô tả, trợ giúp và gợi ý Tab theo từng người chơi. "aliases" trong commands.boards là các
+# lệnh gốc bổ sung (toàn máy chủ, quản trị viên chọn ngôn ngữ: cấu hình Core commands.localized-aliases); "name" và
+# "aliases" của lệnh con được chấp nhận ở mọi ngôn ngữ, tiếng Anh luôn dùng được.
+# Số ngày trước đồng hồ đếm ngược của bảng ({countdown:2026-12-24T18:00}), vd. "3n 04:12:09".
+countdown-days: "{days}n"
+
+poll-deadline: "<gray>Hạn chót bình chọn {poll}: {time}"
+poll-deadline-none: "<gray>Bình chọn {poll} không có hạn chót."
+poll-deadline-invalid: "<red>Dùng ngày/giờ trong tương lai như 2026-12-24T18:00 (giờ máy chủ), hoặc clear."
+
+commands:
+  boards:
+    description: "Bảng quảng cáo: tạo, liệt kê và xóa bảng, bảng xếp hạng và bình chọn"
+    aliases: []
+    sub:
+      confirm:
+        name: confirm
+        aliases: []
+        description: "Xác nhận"
+      edit:
+        name: edit
+        aliases: []
+        description: "Trình chỉnh sửa trang bảng"
+        args:
+          name: NAME
+      create:
+        name: create
+        aliases: []
+        description: "Treo một bảng mới lên tường bạn đang nhìn (góc trên bên trái); từ console kèm thế giới, vị trí và hướng"
+        args:
+          name: NAME
+          width: WIDTH
+          height: HEIGHT
+          world: WORLD
+          x: X
+          "y": "Y"
+          z: Z
+          facing: "north|east|south|west"
+      info:
+        name: info
+        aliases: []
+        description: "Kích thước, vị trí, thành phần, trang và vùng nhấn của một bảng"
+        args:
+          name: NAME
+      list:
+        name: list
+        aliases: []
+        description: "Tất cả bảng kèm kích thước và vị trí"
+      deadline:
+        name: deadline
+        aliases: []
+        description: "Hiện hoặc đặt hạn chót bình chọn theo giờ máy chủ; clear sẽ xóa"
+        args:
+          id: ID
+          time: "TIME|set|clear"
+      poll:
+        name: poll
+        aliases: []
+        description: "Tất cả bình chọn, hoặc kết quả của một bình chọn; đóng, mở hoặc đặt lại"
+        args:
+          id: ID
+          action: "đóng|mở|đặt_lại"
+          confirm: confirm
+      guestbook:
+        name: guestbook
+        aliases: []
+        description: "Mục sổ lưu bút: liệt kê, xóa một mục hoặc xóa hết"
+        args:
+          id: ID
+          action: "remove|clear"
+          number: ID
+      photos:
+        name: photos
+        aliases: []
+        description: "Biến một bảng thành trình chiếu ảnh Snapshot"
+        args:
+          name: NAME
+          source: SOURCE
+      import:
+        name: "import"
+        aliases: []
+        description: "Đặt văn bản của một hologram DecentHolograms hoặc FancyHolograms lên bảng"
+        args:
+          name: NAME
+          source: SOURCE
+          hologram: HOLOGRAM
+      ranking:
+        name: ranking
+        aliases: []
+        description: "Hiển thị bất kỳ bảng xếp hạng nào của plugin của bạn trên bảng"
+        args:
+          name: NAME
+          source: SOURCE
+      reload:
+        name: reload
+        aliases: []
+        description: "Tải lại tệp cấu hình, bảng và ngôn ngữ"
+      remove:
+        name: remove
+        aliases: []
+        description: "Xóa một bảng và các khung vật phẩm của nó"
+        args:
+          name: NAME
+      render:
+        name: render
+        aliases: []
+        description: "Chế độ kết xuất đang dùng và bộ đếm gói tin"
+      top:
+        name: top
+        aliases: []
+        description: "Bảng xếp hạng đang dùng, các hạng đầu của một nguồn, hoặc đặt lại giá trị đã lưu của nó"
+        args:
+          source: SOURCE
+          action: reset
+          confirm: confirm
+    values:
+      close: "đóng"
+      open: "mở"
+      reset: "đặt_lại"
+      confirm: "xác_nhận"
+navigation-invalid: "<red>Nút trang này có đích không hợp lệ hoặc bảng không có trang."
+navigation-auto: "<green>Đã tiếp tục tự động xoay trang."
+navigation-page: "<gray>Trang {page}/{pages}."
+feature-off: "<red>Tính năng này đã bị tắt trên máy chủ này."
+
+# Bản phát hành tính năng miễn phí: trình chỉnh sửa
+editor:
+  title: "Trình chỉnh sửa trang bảng"
+  usage: "Dùng /boards edit NAME để chỉnh sửa một bảng."
+  page: "Trang {page}"
+  elements: "{count} thành phần"
+  add-page: "Thêm trang trống"
+  interval: "Xoay mỗi {seconds}s"
+  interval-prompt: "Số giây mỗi trang (1–3600)"
+  save: "Xem lại và áp dụng"
+  discard: "Bỏ bản nháp"
+  element-hint: "Nhấn: sửa văn bản. Shift-nhấn: xóa thành phần. Nhấn phải để di chuyển văn bản."
+  back: "Quay lại các trang"
+  add-text: "Thêm văn bản"
+  text-prompt: "Văn bản (tối đa 240 ký tự)"
+  duplicate: "Nhân đôi trang"
+  earlier: "Đưa trang lên trước"
+  later: "Đưa trang ra sau"
+  remove-page: "Xóa trang"
+  preview: "Xem trước trên bản đồ riêng"
+  preview-item: "Xem trước bản nháp bảng"
+  preview-ready: "<green>Hãy cầm bản đồ xem trước. Chỉ mình bạn thấy trong hai phút. /boards edit đưa bạn về bản nháp."
+  confirm: "Áp dụng bản nháp này lên bảng đang hoạt động? Các chỉnh sửa khác trong boards.yml sẽ ngăn việc lưu."
+  save-saved: "<green>Đã lưu bảng."
+  save-conflict: "<red>boards.yml đã thay đổi. Hãy mở lại trình chỉnh sửa; không có gì bị ghi đè."
+  save-failed: "<red>Không thể lưu. Bản nháp của bạn vẫn đang mở."
+  invalid: "<red>Giá trị không hợp lệ hoặc đã đạt giới hạn trình chỉnh sửa: 32 trang, 45 thành phần mỗi trang."
+  inventory-full: "<red>Hãy dọn một ô túi đồ cho bản đồ xem trước."
+  unavailable: "<red>Trình chỉnh sửa hoặc bản xem trước không khả dụng. Kiểm tra bảng và nhật ký máy chủ."
+guestbook:
+  title: "Sổ lưu bút"
+  question: "Để lại một tin nhắn ngắn (tối đa 60 ký tự)."
+  written: "<green>✍ Cảm ơn – lời nhắn của bạn đã lên bảng."
+  empty: "<red>Hãy viết vài chữ trước."
+  cooldown: "<red>Bạn có thể viết lại sau {seconds} s."
+  disabled: "<gray>Sổ lưu bút đã bị tắt trên máy chủ này."
+  none: "<gray>Chưa có sổ lưu bút nào có mục."
+  list-entry: "<gray>- <yellow>{book}</yellow> – {count} mục"
+  empty-book: "<gray>Sổ lưu bút {book} trống."
+  header: "<gold>Sổ lưu bút {book} ({count}, mới nhất trước):"
+  line: "<gray>{number}. <white>{player}</white>: {text}"
+  remove-button: "<red>[xóa]"
+  removed: "<green>Đã xóa mục {number} khỏi {book}."
+  no-entry: "<red>{book} không có mục {number}."
+  cleared: "<green>Đã xóa sạch {book} ({count} mục)."
+photos-set: "<green>Bảng {name} giờ hiển thị ảnh Snapshot ({source})."
+photos-usage: "<gray>/boards photos NAME [gallery | newest | player:NAME]"
+import-usage: "<gray>/boards import BOARD decentholograms|fancyholograms HOLOGRAM"
+import-missing: "<red>Không tìm thấy hologram {hologram} trong plugins/{source}."
+import-empty: "<red>Hologram {hologram} không có dòng văn bản ({skipped} dòng vật phẩm, đầu hoặc thực thể không được nhập)."
+import-done: "<green>Bảng {name} giờ hiển thị {lines} dòng trên {pages} trang. Các dòng bị bỏ qua (vật phẩm, đầu, thực thể): {skipped}."
+
+panel:
+  pages: "Trang"
+  edit-page: "Sửa trang"
+  empty: "Không có thành phần nào trên trang này."
+  element: "Thành phần {number}"
+  type: "Loại"
+  type-text: "Văn bản"
+  type-image: "Hình ảnh"
+  type-rect: "Hình chữ nhật"
+  type-head: "Đầu người chơi"
+  type-progress: "Thanh tiến trình"
+  type-bar: "Thanh tiến trình"
+  type-top: "Xếp hạng"
+  type-leaderboard: "Xếp hạng"
+  type-other: "Thành phần khác"
+  remove-element: "Xóa thành phần"
+  remove-element-confirm: "Xóa thành phần này khỏi bản nháp?"
+  remove-page-confirm: "Xóa trang này và các thành phần của nó khỏi bản nháp?"
+  discard-confirm: "Bỏ mọi thay đổi chưa lưu?"
+  move-up: "Lên"
+  move-down: "Xuống"
+  duplicate: "Nhân đôi"
+  interval: "Số giây mỗi trang"
+  text: "Văn bản"
+  preview: "Xem trước"
+  tab-edit: "Sửa"
+  tab-areas: "Vùng"
+  tab-fixed: "Cố định"
+feature-needs: "<red>Việc này cần “{name}” ({switch}), đang bị tắt trên máy chủ này."
+switches:
+  html-picker: "/boards dạng màn hình HTML với bản xem trước các bảng (Core 0.90.0); tắt: danh sách nút"
+  boards: "Toàn bộ plugin: các bảng được vẽ và phản ứng với cú nhấn"
+  frame-protection: "Cố định và bảo vệ các khung đã lưu. Khi tắt, khung có thể bị gỡ cho đến khi tường được khôi phục."
+  images: "Thành phần hình ảnh và trình chiếu ảnh Snapshot"
+  animations: "GIF động được phát (tắt: chỉ khung đầu)"
+  text: "Thành phần văn bản"
+  rectangles: "Hình chữ nhật có màu"
+  heads: "Khuôn mặt người chơi trong thành phần đầu và bảng xếp hạng"
+  progress: "Thanh tiến trình"
+  placeholders: "Placeholder tích hợp như tên người chơi và số người online"
+  countdowns: "Đếm ngược trong văn bản bảng"
+  placeholderapi: "Placeholder PlaceholderAPI trong văn bản bảng"
+  per-player: "Bảng có dữ liệu người xem được vẽ riêng cho từng người chơi"
+  pages: "Các bảng xoay qua các trang của chúng"
+  clicks: "Vùng nhấn: lệnh, tin nhắn, phiếu bầu, sổ lưu bút, nút trang"
+  packets: "Bảng gói tin chỉ phía máy khách (tắt: khung vật phẩm thật)"
+  rankings: "Bảng xếp hạng trên bảng và /boards top"
+  rankings-menu: "Mục xếp hạng trong menu người chơi của Core"
+  offline-stats: "Đọc thống kê đã lưu của người chơi offline cho bảng xếp hạng"
+  polls: "Bình chọn: phiếu trên bảng và /boards poll"
+  vote-change: "Người chơi có thể chuyển phiếu của mình"
+  poll-deadlines: "Bình chọn tự đóng khi đến hạn"
+  guestbooks: "Sổ lưu bút: người chơi để lại một dòng trên bảng"
+  photos: "Trình chiếu ảnh Snapshot và /boards photos"
+  clock: "Đồng hồ trong game trong văn bản bảng"
+  navigation: "Điều hướng trang cá nhân bằng nút"
+  editor: "Trình chỉnh sửa trang với bản xem trước riêng tư"
+  render-info: "Chẩn đoán kết xuất bằng /boards render"
+  tutorial: "Hướng dẫn trong menu chính"
+  glow: "Bảng mới dùng khung phát sáng"
+placeholder:
+  votes: "Số phiếu của một bình chọn, hoặc của một lựa chọn"
+  votes_percent: "Tỷ lệ phần trăm của một lựa chọn"
+  vote: "Lựa chọn người chơi đã bầu, hoặc -"
+  poll_open: "true hoặc false: bình chọn đang nhận phiếu"
+  guestbook_count: "Số mục trong một sổ lưu bút"
+  guestbook_name: "Người viết mục sổ lưu bút mới nhất thứ n"
+  guestbook_text: "Văn bản của mục sổ lưu bút mới nhất thứ n"
+  rank: "Thứ hạng của người chơi trong bảng xếp hạng"
+  rank_value: "Giá trị của người chơi trong bảng xếp hạng"
+  top_name: "Tên ở một hạng của bảng xếp hạng"
+  top_value: "Giá trị ở một hạng của bảng xếp hạng"
+  board_count: "Số bảng đã tải"
+switch-names:
+  html-picker: "Bộ chọn bảng HTML"
+  boards: "Bảng"
+  frame-protection: "Bảo vệ khung"
+  images: "Hình ảnh"
+  animations: "GIF động"
+  text: "Văn bản"
+  rectangles: "Hình chữ nhật"
+  heads: "Đầu người chơi"
+  progress: "Thanh tiến trình"
+  placeholders: "Placeholder tích hợp"
+  countdowns: "Đếm ngược"
+  placeholderapi: "PlaceholderAPI"
+  per-player: "Bảng theo từng người chơi"
+  pages: "Trang xoay vòng"
+  clicks: "Vùng nhấn"
+  packets: "Chế độ gói tin"
+  rankings: "Bảng xếp hạng"
+  rankings-menu: "Bảng xếp hạng trong menu người chơi"
+  offline-stats: "Thống kê offline cho bảng xếp hạng"
+  polls: "Bình chọn"
+  vote-change: "Chuyển phiếu"
+  poll-deadlines: "Hạn chót bình chọn"
+  guestbooks: "Sổ lưu bút"
+  photos: "Trình chiếu ảnh"
+  clock: "Đồng hồ trong game"
+  navigation: "Điều hướng trang cá nhân"
+  editor: "Trình chỉnh sửa trang"
+  render-info: "Chẩn đoán kết xuất"
+  tutorial: "Hướng dẫn"
+  glow: "Khung phát sáng cho bảng mới"
+config-broken: "<red>{file} chưa được tải lại: lỗi YAML tại {problem}. Tệp được giữ nguyên; cài đặt đang hoạt động gần nhất vẫn được dùng."
+new-board:
+  title: "Bảng mới"
+  subtitle: "Tên và kích thước, sau đó là tường"
+  name: "Tên (a-z, 0-9, _ và -)"
+  width: "Chiều rộng theo khung"
+  height: "Chiều cao theo khung"
+  pick: "Chọn tường"
+  pick-hint: "Chọn tường, rồi nhấn trái vào khối tường cho góc trên bên trái. Đường viền cho biết kích thước bảng."
+  look-hint: "Chọn tường sẽ đóng menu này. Nhìn vào khối tường cho góc trên bên trái và nhấn [Tạo tại đây] trong chat."
+  edit-hint: "Để sửa một bảng có sẵn: /boards edit NAME"
+  pick-title: "Tường cho bảng {name} ({size})"
+  pick-subtitle: "Nhấn trái vào khối tường cho góc trên bên trái"
+  look-line: "<gray>Nhìn vào khối tường cho góc trên bên trái của bảng {size}, rồi nhấn"
+  create-here: "<green>[Tạo tại đây]"
+  name-none: "chưa đặt"
+  chest-name: "Tên: {name}"
+  chest-type: "Nhấn: nhập tên"
+  chest-width: "Rộng: {width}"
+  chest-height: "Cao: {height}"
+  chest-change: "Nhấn trái: +1 · Nhấn phải: -1"
+  denied: "<red>Bạn không được tạo bảng."
+  apply: "Áp dụng"
+  edit-board: "Sửa một bảng"
+
+area-flag:
+  click-boards: "Tương tác với bảng"
+  click-boards-desc: "Từ chối cờ này sẽ vô hiệu hóa nút bảng, bình chọn và sổ lưu bút trên ô được nhấn."
+  board-frame-protection: "Bảo vệ khung bảng"
+  board-frame-protection-desc: "Từ chối cờ này khiến Boards không hủy các thao tác dùng, phá hoặc làm vỡ khung bảng ở đây."
+  create-boards: "Tạo bảng"
+  create-boards-desc: "Từ chối cờ này ngăn đặt bảng mới có khối tường trên bên trái ở đây."
+
+qol:
+  import: "Thay nội dung của {name} bằng hologram {hologram} từ {source}?"
+  ranking: "Chọn bảng xếp hạng"
+  confirm-console: "Chạy /boards confirm trong vòng 60 giây."
+  expired: "Yêu cầu này đã hết hạn. Hãy xem lại."
+  clear-book: "Xóa sạch {book} với {count} mục?"
+  set-deadline: "Đặt hạn chót ({time}, giờ máy chủ)"
+  clear-deadline: "Xóa hạn chót"
+  photos: "Chọn nguồn ảnh"
+  player: "Tên người chơi"
+  replace: "Thay {elements} thành phần cơ bản và {pages} trang trên {name} bằng {source}?"
+  remove: "Xóa {name} và các khung của nó tại {world} ({x}, {y}, {z})?"
+  resume: "Tiếp tục bản nháp"
+  areas: "Vùng nhấn"
+  vote: "Bình chọn (poll:option)"
+  guestbook: "Ký sổ lưu bút"
+  navigate: "Chuyển đến trang"
+  target: "Đích"
+  x: "Trái (x)"
+  y: "Trên (y)"
+  width: "Chiều rộng theo pixel"
+  height: "Chiều cao theo pixel"
+  preview-hint: "Bản xem trước viền các hình chữ nhật có thể nhấn bằng màu vàng."
+  boards: "Bảng"
+  edit: "Sửa {name}"
+  search: "Tìm bảng"
+  my-rankings: "Xếp hạng của tôi"
+  open-rankings: "Mở bảng xếp hạng"
+  confirm: "Xác nhận"
+  deadline: "Hạn chót bình chọn"
+  server-time: "Giờ đóng theo múi giờ máy chủ"
+  switch-board: "Bạn có thay đổi chưa lưu trên {current}. Hãy lưu hoặc bỏ để mở {next}, hoặc tiếp tục chỉnh sửa."
+  previous: "Trang trước"
+  next: "Trang sau"
+  back: "Quay lại"
+
+wait-time: "Thử lại sau {time}."
+
+guestbook-shorten: "Hãy rút ngắn mục của bạn xuống 60 ký tự."
+
+board-overlap: "Ô này thuộc về {name}."
+
+action-unavailable: "Thao tác này không khả dụng."
+
+vote-confirm: "Bình chọn cho {option}? Lựa chọn của bạn là cuối cùng."
+
+editor-fixed: "Thành phần cố định"
+
+preview-capacity: "Cả 256 bản đồ xem trước đang được dùng."
+
+board-heading: "Chào mừng"
+
+board-greeting: "Xin chào"
+
+photo-missing: "Thiếu thư mục ảnh Snapshot. Hãy chụp và đăng một ảnh trong Snapshot trước."
+
+photo-empty: "Không có ảnh nào khớp {source}. Hãy thêm ảnh phù hợp trong Snapshot."
+
+deadline-suspended: "Hạn chót bị tạm hoãn cho {poll}: {time}"
+
+ranking-empty: "Chưa có điểm"
+
+editor-large: "{page} có {count} mục. Hiển thị tối đa {limit} mục một lúc."
+
+editor-position: "Di chuyển văn bản"
+
+poll-reopening: "Tắt hạn chót sẽ mở lại {polls}."
+
+include-private: "Gồm cả ảnh chưa đăng"
+
+number-locale-name: "Ngôn ngữ số"
+
+number-locale-help: "Ngôn ngữ của giá trị placeholder dạng số, như de-DE."
+
+book-global-name: "Chờ giữa các sổ lưu bút"
+
+book-global-help: "Số giây tối thiểu giữa các chữ ký ở bất kỳ sổ nào. Số 0 tắt thời gian chờ này."
+
+gif-limit-name: "Phát GIF dài"
+
+gif-limit-help: "Quá 120 khung, truncate hiển thị phần đầu còn sample trải toàn bộ thời lượng."
+
+editor-no-row: "Không còn dòng văn bản hiển thị trống. Hãy di chuyển văn bản hoặc bắt đầu trang mới."
+ranking-choice: "{name} ({plugin})"
+ranking-none: "<gray>Chưa có plugin nào trên máy chủ này cung cấp bảng xếp hạng."
+ranking-unknown: "<red>Không có plugin nào cung cấp bảng xếp hạng {source}. /boards top liệt kê tất cả."
+ranking-set: "<green>Bảng {name} giờ hiển thị bảng xếp hạng {source}."
+photos-choice-gallery: "phòng trưng bày"
+photos-choice-newest: "mới nhất"
+html-picker:
+  empty: "Chưa có bảng nào được lưu."

@@ -1,0 +1,475 @@
+usage-create: "<gray>/boards create NAME WIDTH HEIGHT – 左上の角にしたい壁ブロックを見てください。"
+usage-create-console: "<gray>/boards create NAME WIDTH HEIGHT WORLD X Y Z north|east|south|west – 左上の角の壁ブロックと掲示板が向く側。"
+usage-remove: "<gray>/boards remove NAME"
+denied: "<red>権限がありません。"
+player-only: "<red>ゲーム内で実行してください。"
+reloaded: "<green>Vystorm Boards を再読み込みしました（掲示板 {count} 枚）。"
+list-header: "<gold>掲示板 ({count}):"
+list-entry: "<gray>- <yellow>{name}</yellow> {size} {where}"
+bad-name: "<red>名前には a-z、0-9、_、- が使えます（最大32文字）。"
+bad-size: "<red>幅と高さは1〜16フレームにしてください。"
+exists: "<red>{name} という掲示板は既にあります。"
+look-at-wall: "<red>壁ブロックの側面を見てください（10ブロック以内）。"
+no-room: "<red>{x} {y} {z} に置けません: 裏に硬い壁、前に空きスペースが必要です。"
+created: "<green>掲示板 <yellow>{name}</yellow> ({size}) を作成しました。boards.yml で編集し、/boards reload してください。"
+removed: "<green>掲示板 {name} を削除しました（{frames} フレーム）。"
+unknown-board: "<red>{name} という掲示板はありません。"
+failed: "<red>うまくいきませんでした。詳細はサーバーログを確認してください。"
+info: "<gold>{name}</gold> <gray>{size} フレーム ({pixels} px) {where} – 要素 {elements}、ページ {pages}、クリック領域 {clicks}、{mode}、地図 {maps}"
+info-per-player: "プレイヤーごとに描画"
+info-shared: "全員に同じ1枚の画像"
+click-cooldown: "<red>まだです – {seconds} 秒後にもう一度どうぞ。"
+# ランキング（"top" 要素）
+top-disabled: "<red>ランキングはオフです（config.yml の leaderboards.enabled）。"
+top-list-header: "<gold>あなたの掲示板のランキング ({count}):</gold> <gray>クリックで上位を表示"
+top-list-entry: "<gray>- <yellow>{name}</yellow> <dark_gray>{source}</dark_gray> – {players} 人"
+top-unknown: "<red>不明なランキングソース {source}。他のVystormプラグインのランキングには stat:NAME、placeholder:%...%、objective:NAME、minigames:COURSE、NAMESPACE:KEY を使ってください。"
+top-header: "<gold>{name}</gold> <dark_gray>({source}、{players} 人)"
+top-entry: "<gray>#{rank} <white>{name}</white> <yellow>{value}"
+top-empty: "<gray>まだ値がありません – プレイヤーがオンラインの間に収集されます。"
+top-reset-ask: "<yellow>{source} の保存済みの値をすべて消去しますか？"
+top-reset: "<green>ランキング {source} をリセットしました。オンラインのプレイヤーと保存済み統計から再び埋まります。"
+top-reset-objective: "<red>スコアボードのランキングはスコアボードから直接取得します。そちらでオブジェクティブをリセットしてください。"
+top-reset-minigames: "<red>コースタイムはVystorm Minigamesから取得します。そちらでリセットしてください。"
+top-reset-ranking: "<red>このランキングは別のプラグインのものです。Boardsは値を保持しません。"
+top-registered-header: "<gold>他のVystormプラグインのランキング ({count}):</gold> <gray>クリックで上位を表示"
+top-registered-entry: "<gray>- <yellow>{name}</yellow> <dark_gray>{source}</dark_gray> – {plugin}"
+rankings-header: "<gold>{player} のランキング:"
+rankings-none: "<gray>まだどのランキングにも載っていません。"
+rankings-line: "<gray>- {name}: <yellow>#{rank}</yellow> ({value})"
+menu-rankings: "<gold>{player} のランキング"
+menu-rankings-line: "<gray>{name}: <yellow>#{rank}</yellow> <dark_gray>({value})"
+menu-rankings-click: "<dark_gray>クリック: チャットに表示"
+# 投票（"vote" のあるクリック領域）
+vote-cast: "<green><yellow>{option}</yellow> に投票しました。"
+vote-changed: "<green>投票先を <yellow>{option}</yellow> に変更しました。"
+vote-same: "<gray>既に <yellow>{option}</yellow> に投票済みです。"
+vote-locked: "<red>既に {option} に投票済みです。投票は変更できません。"
+vote-closed: "<red>この投票は終了しています。"
+poll-disabled: "<red>投票はオフです（config.yml の polls.enabled）。"
+poll-bad-id: "<red>投票IDには a-z、0-9、_、- が使えます（最大32文字）。"
+poll-unknown: "<red>{poll} という投票はありません（票も掲示板ボタンもありません）。"
+poll-list-header: "<gold>投票 ({count}):</gold> <gray>クリックで結果を表示"
+poll-list-empty: "<gray>投票はまだありません。掲示板に vote: \"poll:option\" のクリック領域を追加してください。"
+poll-list-entry: "<gray>- <yellow>{poll}</yellow> – {votes} 票、{state}"
+poll-header: "<gold>投票 {poll}</gold> <gray>– {votes} 票、{state}"
+poll-option: "<gray>{bar} <white>{option}</white> <yellow>{count}</yellow> ({percent} %)"
+poll-state-open: "受付中"
+poll-state-closed: "終了"
+poll-closed: "<green>投票 {poll} を終了しました – 掲示板のボタンはもう投票を受け付けません。"
+poll-opened: "<green>投票 {poll} を再開しました。"
+poll-reset-ask: "<yellow>投票 {poll} の {votes} 票をすべて削除しますか？"
+poll-reset: "<green>投票 {poll} をリセットしました（{votes} 票を削除）。"
+button-confirm: "<red>[リセットを確定]"
+button-close: "<yellow>[投票を終了]"
+button-open: "<green>[投票を再開]"
+button-reset: "<red>[票をリセット]"
+button-refresh: "<gray>[更新]"
+render-status: "<gray>掲示板は <gold>{mode}</gold> で描画されています (render-mode: {configured})。<dark_gray>{reason}"
+render-stats: "<gray>パケット壁 <white>{walls}</white>、閲覧者 <white>{viewers}</white>、クライアント専用フレーム <white>{frames}</white>。送信: フレーム生成 <white>{spawns}</white> 件、地図更新 <white>{maps}</white> 件（{pixels} ピクセル、圧縮前で約 {kib} KiB）、クリック <white>{clicks}</white> 回。使用ID: 地図 {mapids} / フレーム {entityids}。Coreティック 平均 {avg} µs、最大 {max} µs。"
+
+# /boards は Vystorm Core 経由: 説明、ヘルプ、タブ補完はプレイヤーごと。commands.boards の "aliases" は追加の
+# ルートコマンド（サーバー全体。管理者が言語を選択: Core設定 commands.localized-aliases）。サブコマンドの "name" と
+# "aliases" はどの言語でも受け付けられ、英語は常に使えます。
+# 掲示板カウントダウンの日数 ({countdown:2026-12-24T18:00})。例: "3日 04:12:09"。
+countdown-days: "{days}日"
+
+poll-deadline: "<gray>投票 {poll} の締切: {time}"
+poll-deadline-none: "<gray>投票 {poll} に締切はありません。"
+poll-deadline-invalid: "<red>2026-12-24T18:00（サーバー時間）のような未来の日時、または clear を指定してください。"
+
+commands:
+  boards:
+    description: "看板: 掲示板、ランキング、投票の作成・一覧・削除"
+    aliases: []
+    sub:
+      confirm:
+        name: confirm
+        aliases: []
+        description: "確認"
+      edit:
+        name: edit
+        aliases: []
+        description: "掲示板ページエディタ"
+        args:
+          name: NAME
+      create:
+        name: create
+        aliases: []
+        description: "見ている壁に新しい掲示板を設置（左上の角）。コンソールからはワールド、座標、向きを指定"
+        args:
+          name: NAME
+          width: WIDTH
+          height: HEIGHT
+          world: WORLD
+          x: X
+          "y": "Y"
+          z: Z
+          facing: "north|east|south|west"
+      info:
+        name: info
+        aliases: []
+        description: "掲示板のサイズ、座標、要素、ページ、クリック領域"
+        args:
+          name: NAME
+      list:
+        name: list
+        aliases: []
+        description: "サイズと座標つきの全掲示板"
+      deadline:
+        name: deadline
+        aliases: []
+        description: "サーバー時間で投票の締切を表示・設定。clear で削除"
+        args:
+          id: ID
+          time: "TIME|set|clear"
+      poll:
+        name: poll
+        aliases: []
+        description: "全投票、または1つの投票の結果。終了・再開・リセット"
+        args:
+          id: ID
+          action: "閉じる|開く|リセット"
+          confirm: confirm
+      guestbook:
+        name: guestbook
+        aliases: []
+        description: "ゲストブックの記入: 一覧、1件削除、全削除"
+        args:
+          id: ID
+          action: "remove|clear"
+          number: ID
+      photos:
+        name: photos
+        aliases: []
+        description: "掲示板をSnapshot写真のスライドショーにする"
+        args:
+          name: NAME
+          source: SOURCE
+      import:
+        name: "import"
+        aliases: []
+        description: "DecentHolograms や FancyHolograms のホログラムのテキストを掲示板に表示"
+        args:
+          name: NAME
+          source: SOURCE
+          hologram: HOLOGRAM
+      ranking:
+        name: ranking
+        aliases: []
+        description: "プラグインの任意のランキングを掲示板に表示"
+        args:
+          name: NAME
+          source: SOURCE
+      reload:
+        name: reload
+        aliases: []
+        description: "設定、掲示板、言語ファイルを再読み込み"
+      remove:
+        name: remove
+        aliases: []
+        description: "掲示板とその額縁を削除"
+        args:
+          name: NAME
+      render:
+        name: render
+        aliases: []
+        description: "使用中の描画モードとパケットカウンタ"
+      top:
+        name: top
+        aliases: []
+        description: "使用中のランキング、1つのソースの上位、または保存済みの値のリセット"
+        args:
+          source: SOURCE
+          action: reset
+          confirm: confirm
+    values:
+      close: "閉じる"
+      open: "開く"
+      reset: "リセット"
+      confirm: "確認"
+navigation-invalid: "<red>このページボタンの行き先が無効か、掲示板にページがありません。"
+navigation-auto: "<green>ページの自動切り替えを再開しました。"
+navigation-page: "<gray>{page} / {pages} ページ。"
+feature-off: "<red>この機能はこのサーバーでオフです。"
+
+# 無料機能リリース: エディタ
+editor:
+  title: "掲示板ページエディタ"
+  usage: "/boards edit NAME で掲示板を編集します。"
+  page: "ページ {page}"
+  elements: "要素 {count} 個"
+  add-page: "空のページを追加"
+  interval: "{seconds}秒ごとに切り替え"
+  interval-prompt: "ページごとの秒数 (1–3600)"
+  save: "確認して適用"
+  discard: "下書きを破棄"
+  element-hint: "クリック: テキスト編集。Shiftクリック: 要素削除。右クリック: テキスト移動。"
+  back: "ページ一覧に戻る"
+  add-text: "テキストを追加"
+  text-prompt: "テキスト（240文字まで）"
+  duplicate: "ページを複製"
+  earlier: "ページを前へ"
+  later: "ページを後ろへ"
+  remove-page: "ページを削除"
+  preview: "個人用の地図でプレビュー"
+  preview-item: "掲示板の下書きプレビュー"
+  preview-ready: "<green>プレビュー地図を持ってください。2分間あなただけに見えます。/boards edit で下書きに戻ります。"
+  confirm: "この下書きを実際の掲示板に適用しますか？ boards.yml を他で編集していると保存できません。"
+  save-saved: "<green>掲示板を保存しました。"
+  save-conflict: "<red>boards.yml が変更されました。エディタを開き直してください。何も上書きされていません。"
+  save-failed: "<red>保存できませんでした。下書きは開いたままです。"
+  invalid: "<red>無効な値、またはエディタの上限に達しました: 32ページ、1ページ45要素。"
+  inventory-full: "<red>プレビュー地図のためにインベントリを1枠空けてください。"
+  unavailable: "<red>エディタまたはプレビューが使えません。掲示板とサーバーログを確認してください。"
+guestbook:
+  title: "ゲストブック"
+  question: "短いメッセージを残してください（60文字まで）。"
+  written: "<green>✍ ありがとう – 記入が掲示板に載りました。"
+  empty: "<red>先に何か書いてください。"
+  cooldown: "<red>{seconds} 秒後にまた書けます。"
+  disabled: "<gray>このサーバーではゲストブックがオフです。"
+  none: "<gray>記入のあるゲストブックはまだありません。"
+  list-entry: "<gray>- <yellow>{book}</yellow> – {count} 件"
+  empty-book: "<gray>ゲストブック {book} は空です。"
+  header: "<gold>ゲストブック {book} ({count} 件、新しい順):"
+  line: "<gray>{number}. <white>{player}</white>: {text}"
+  remove-button: "<red>[削除]"
+  removed: "<green>{book} の記入 {number} を削除しました。"
+  no-entry: "<red>{book} に記入 {number} はありません。"
+  cleared: "<green>{book} を空にしました（{count} 件）。"
+photos-set: "<green>掲示板 {name} にSnapshotの写真を表示しています（{source}）。"
+photos-usage: "<gray>/boards photos NAME [gallery | newest | player:NAME]"
+import-usage: "<gray>/boards import BOARD decentholograms|fancyholograms HOLOGRAM"
+import-missing: "<red>plugins/{source} にホログラム {hologram} が見つかりません。"
+import-empty: "<red>ホログラム {hologram} にテキスト行がありません（アイテム・頭・エンティティの行 {skipped} 件はインポートされません）。"
+import-done: "<green>掲示板 {name} が {pages} ページに {lines} 行を表示しています。スキップした行（アイテム、頭、エンティティ）: {skipped}。"
+
+panel:
+  pages: "ページ"
+  edit-page: "ページを編集"
+  empty: "このページに要素がありません。"
+  element: "要素 {number}"
+  type: "種類"
+  type-text: "テキスト"
+  type-image: "画像"
+  type-rect: "長方形"
+  type-head: "プレイヤーの頭"
+  type-progress: "進行バー"
+  type-bar: "進行バー"
+  type-top: "ランキング"
+  type-leaderboard: "ランキング"
+  type-other: "その他の要素"
+  remove-element: "要素を削除"
+  remove-element-confirm: "この要素を下書きから削除しますか？"
+  remove-page-confirm: "このページと要素を下書きから削除しますか？"
+  discard-confirm: "保存していない変更をすべて破棄しますか？"
+  move-up: "上へ"
+  move-down: "下へ"
+  duplicate: "複製"
+  interval: "ページごとの秒数"
+  text: "テキスト"
+  preview: "プレビュー"
+  tab-edit: "編集"
+  tab-areas: "領域"
+  tab-fixed: "固定"
+feature-needs: "<red>これには、このサーバーでオフの「{name}」（{switch}）が必要です。"
+switches:
+  html-picker: "掲示板プレビュー付きのHTML画面の /boards (Core 0.90.0)。オフ: ボタン一覧"
+  boards: "プラグイン全体: 掲示板の描画とクリック反応"
+  frame-protection: "保存済みフレームを固定して保護。オフの間は壁が復元されるまでフレームを取り外せます。"
+  images: "画像要素とSnapshot写真のスライドショー"
+  animations: "アニメGIFを再生（オフ: 最初のフレームのみ）"
+  text: "テキスト要素"
+  rectangles: "色付きの長方形"
+  heads: "頭要素とランキングのプレイヤーの顔"
+  progress: "進行バー"
+  placeholders: "プレイヤー名やオンライン人数などの組み込みプレースホルダー"
+  countdowns: "掲示板テキストのカウントダウン"
+  placeholderapi: "掲示板テキストのPlaceholderAPIプレースホルダー"
+  per-player: "閲覧者データを持つ掲示板はプレイヤーごとに描画"
+  pages: "掲示板がページを順に切り替え"
+  clicks: "クリック領域: コマンド、メッセージ、投票、ゲストブック、ページボタン"
+  packets: "クライアント専用のパケット掲示板（オフ: 本物の額縁）"
+  rankings: "掲示板上のランキングと /boards top"
+  rankings-menu: "Coreプレイヤーメニューのランキング項目"
+  offline-stats: "ランキング用にオフラインプレイヤーの保存済み統計を読む"
+  polls: "投票: 掲示板上の票と /boards poll"
+  vote-change: "プレイヤーが投票先を変更できる"
+  poll-deadlines: "投票は締切で自動的に終了"
+  guestbooks: "ゲストブック: プレイヤーが掲示板に1行残す"
+  photos: "Snapshot写真のスライドショーと /boards photos"
+  clock: "掲示板テキストにゲーム内時計"
+  navigation: "ボタンによる個人のページ移動"
+  editor: "プライベートプレビュー付きページエディタ"
+  render-info: "/boards render による描画診断"
+  tutorial: "メインメニューのチュートリアル"
+  glow: "新しい掲示板は発光フレームを使う"
+placeholder:
+  votes: "投票または1つの選択肢の票数"
+  votes_percent: "1つの選択肢の割合（%）"
+  vote: "プレイヤーが投票した選択肢、なければ -"
+  poll_open: "true または false: 投票を受け付け中"
+  guestbook_count: "ゲストブックの記入数"
+  guestbook_name: "n番目に新しいゲストブック記入の書き手"
+  guestbook_text: "n番目に新しいゲストブック記入のテキスト"
+  rank: "ランキングでのプレイヤーの順位"
+  rank_value: "ランキングでのプレイヤーの値"
+  top_name: "ランキングの順位の名前"
+  top_value: "ランキングの順位の値"
+  board_count: "読み込み済みの掲示板"
+switch-names:
+  html-picker: "HTML掲示板セレクター"
+  boards: "掲示板"
+  frame-protection: "フレーム保護"
+  images: "画像"
+  animations: "アニメGIF"
+  text: "テキスト"
+  rectangles: "長方形"
+  heads: "プレイヤーの頭"
+  progress: "進行バー"
+  placeholders: "組み込みプレースホルダー"
+  countdowns: "カウントダウン"
+  placeholderapi: "PlaceholderAPI"
+  per-player: "プレイヤー別掲示板"
+  pages: "ページの切り替え"
+  clicks: "クリック領域"
+  packets: "パケットモード"
+  rankings: "ランキング"
+  rankings-menu: "プレイヤーメニューのランキング"
+  offline-stats: "ランキング用オフライン統計"
+  polls: "投票"
+  vote-change: "投票先の変更"
+  poll-deadlines: "投票の締切"
+  guestbooks: "ゲストブック"
+  photos: "写真スライドショー"
+  clock: "ゲーム内時計"
+  navigation: "個人のページ移動"
+  editor: "ページエディタ"
+  render-info: "描画診断"
+  tutorial: "チュートリアル"
+  glow: "新しい掲示板の発光フレーム"
+config-broken: "<red>{file} を再読み込みできませんでした: {problem} でYAMLエラー。ファイルは変更されず、直前の正常な設定が使われます。"
+new-board:
+  title: "新しい掲示板"
+  subtitle: "名前とサイズ、次に壁"
+  name: "名前 (a-z, 0-9, _ と -)"
+  width: "幅（フレーム数）"
+  height: "高さ（フレーム数）"
+  pick: "壁を選択"
+  pick-hint: "壁を選択したら、左上の角にする壁ブロックを左クリックします。枠線が掲示板のサイズを示します。"
+  look-hint: "壁を選択するとこのメニューが閉じます。左上の角の壁ブロックを見て、チャットの [ここに作成] をクリックしてください。"
+  edit-hint: "既存の掲示板を編集: /boards edit NAME"
+  pick-title: "掲示板 {name} ({size}) の壁"
+  pick-subtitle: "左上の角にする壁ブロックを左クリック"
+  look-line: "<gray>{size} の掲示板の左上の角にする壁ブロックを見て、クリックしてください"
+  create-here: "<green>[ここに作成]"
+  name-none: "未設定"
+  chest-name: "名前: {name}"
+  chest-type: "クリック: 名前を入力"
+  chest-width: "幅: {width}"
+  chest-height: "高さ: {height}"
+  chest-change: "左クリック: +1 · 右クリック: -1"
+  denied: "<red>掲示板を作成する権限がありません。"
+  apply: "適用"
+  edit-board: "掲示板を編集"
+
+area-flag:
+  click-boards: "掲示板の操作"
+  click-boards-desc: "このフラグを拒否すると、クリックしたタイルの掲示板ボタン、投票、ゲストブックが無効になります。"
+  board-frame-protection: "掲示板フレームの保護"
+  board-frame-protection-desc: "このフラグを拒否すると、ここで掲示板フレームの使用・破損・破壊をBoardsが止めなくなります。"
+  create-boards: "掲示板の作成"
+  create-boards-desc: "このフラグを拒否すると、ここを左上の壁ブロックとする新しい掲示板を設置できません。"
+
+qol:
+  import: "{name} の内容を {source} のホログラム {hologram} で置き換えますか？"
+  ranking: "ランキングを選択"
+  confirm-console: "60秒以内に /boards confirm を実行してください。"
+  expired: "このリクエストは期限切れです。もう一度確認してください。"
+  clear-book: "{book}（{count} 件）を空にしますか？"
+  set-deadline: "締切を設定 ({time}、サーバー時間)"
+  clear-deadline: "締切を解除"
+  photos: "写真のソースを選択"
+  player: "プレイヤー名"
+  replace: "{name} の基本要素 {elements} 個とページ {pages} 枚を {source} で置き換えますか？"
+  remove: "{world} ({x}, {y}, {z}) の {name} とそのフレームを削除しますか？"
+  resume: "下書きを再開"
+  areas: "クリック領域"
+  vote: "投票 (poll:option)"
+  guestbook: "ゲストブックに記入"
+  navigate: "ページへ移動"
+  target: "対象"
+  x: "左 (x)"
+  y: "上 (y)"
+  width: "幅（ピクセル）"
+  height: "高さ（ピクセル）"
+  preview-hint: "プレビューではクリック可能な長方形を黄色の枠で示します。"
+  boards: "掲示板"
+  edit: "{name} を編集"
+  search: "掲示板を検索"
+  my-rankings: "自分のランキング"
+  open-rankings: "ランキングを開く"
+  confirm: "確認"
+  deadline: "投票の締切"
+  server-time: "サーバーのタイムゾーンでの終了時刻"
+  switch-board: "{current} に未保存の変更があります。{next} を開くには保存または破棄するか、編集を再開してください。"
+  previous: "前のページ"
+  next: "次のページ"
+  back: "戻る"
+
+wait-time: "{time} 後にもう一度どうぞ。"
+
+guestbook-shorten: "記入を60文字以内に短くしてください。"
+
+board-overlap: "このタイルは {name} のものです。"
+
+action-unavailable: "この操作は使えません。"
+
+vote-confirm: "{option} に投票しますか？ 選択は確定です。"
+
+editor-fixed: "固定要素"
+
+preview-capacity: "256枚のプレビュー地図がすべて使用中です。"
+
+board-heading: "ようこそ"
+
+board-greeting: "こんにちは"
+
+photo-missing: "Snapshotの写真フォルダがありません。先にSnapshotで写真を撮って公開してください。"
+
+photo-empty: "{source} に合う写真がありません。Snapshotで該当する写真を追加してください。"
+
+deadline-suspended: "{poll} の締切を保留中: {time}"
+
+ranking-empty: "スコアはまだありません"
+
+editor-large: "{page} には {count} 件あります。一度に最大 {limit} 件表示します。"
+
+editor-position: "テキストを移動"
+
+poll-reopening: "締切を無効にすると {polls} が再開されます。"
+
+include-private: "未公開の写真を含める"
+
+number-locale-name: "数値のロケール"
+
+number-locale-help: "de-DE のような、数値プレースホルダーのロケール。"
+
+book-global-name: "ゲストブック間の待機"
+
+book-global-help: "いずれかのブックでの記入間の最小秒数。0でこの待機を無効にします。"
+
+gif-limit-name: "長いGIFの再生"
+
+gif-limit-help: "120フレームを超える場合、truncate は先頭を、sample は全体の長さを表示します。"
+
+editor-no-row: "空いている表示可能なテキスト行がありません。テキストを移動するか新しいページを作ってください。"
+ranking-choice: "{name} ({plugin})"
+ranking-none: "<gray>このサーバーにはまだランキングを提供するプラグインがありません。"
+ranking-unknown: "<red>ランキング {source} を提供するプラグインはありません。/boards top で一覧を確認できます。"
+ranking-set: "<green>掲示板 {name} がランキング {source} を表示しています。"
+photos-choice-gallery: "ギャラリー"
+photos-choice-newest: "新着"
+html-picker:
+  empty: "保存された掲示板がありません。"

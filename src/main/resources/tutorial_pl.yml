@@ -1,0 +1,13 @@
+title: 'Boards'
+permission: vystormboards.admin
+pages:
+  - title: 'Powieś tablicę'
+    text: |
+      Otwórz /boards, wybierz Nowa tablica, wpisz nazwę i wymiary, a potem wybierz Wybierz ścianę. Postępuj zgodnie z komunikatem, aby wskazać lewy górny blok ściany.
+  - title: 'Edycja stron'
+    text: |
+      Użyj /boards edit NAME, aby edytować istniejącą tablicę. Dodawaj lub zmieniaj kolejność stron, edytuj tekst, ustawiaj obrót, konfiguruj obszary kliknięć i obejrzyj podgląd przed zapisem.
+  - title: 'Rankingi i ankiety'
+    text: |
+      Pokazuj rankingi przez /boards top i pozwól graczom głosować w ankietach bezpośrednio na tablicy.
+      Wpisz /boards help, aby zobaczyć wszystkie komendy.

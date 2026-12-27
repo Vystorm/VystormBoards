@@ -18,7 +18,7 @@ class PickerHtmlLangTest {
         List<String> keys = new ArrayList<>();
         while (m.find()) keys.add(m.group(1));
         assertTrue(keys.size() >= 7, keys.toString());
-        for (String lang : List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn")) {
+        for (String lang : List.of("en", "de", "fr", "es", "nl", "pl", "id", "ja", "ko", "tr", "vi", "el", "it", "pt_br", "ru", "zh_cn")) {
             YamlConfiguration yaml = YamlConfiguration.loadConfiguration(Path.of("src/main/resources/lang/" + lang + ".yml").toFile());
             for (String key : keys) assertNotNull(yaml.getString(key), lang + " lacks " + key);
         }

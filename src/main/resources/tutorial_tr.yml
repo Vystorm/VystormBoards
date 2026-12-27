@@ -1,0 +1,13 @@
+title: 'Boards'
+permission: vystormboards.admin
+pages:
+  - title: 'Pano as'
+    text: |
+      /boards komutunu aç, Yeni pano seçeneğini seç, adı ve boyutları gir, sonra Duvar seç düğmesine bas. İstemi izleyerek duvarın sol üst bloğunu seç.
+  - title: 'Sayfaları düzenle'
+    text: |
+      Var olan bir panoyu düzenlemek için /boards edit NAME kullan. Sayfa ekle veya sırasını değiştir, metni düzenle, dönüşü ayarla, tıklama alanlarını yapılandır ve kaydetmeden önce önizle.
+  - title: 'Sıralamalar ve anketler'
+    text: |
+      /boards top ile lider tablolarını göster ve oyuncuların anketlerde doğrudan panoda oy vermesini sağla.
+      Tüm komutları görmek için /boards help yaz.

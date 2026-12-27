@@ -1,0 +1,475 @@
+usage-create: "<gray>/boards create NAME WIDTH HEIGHT – sol üst köşe olacak duvar bloğuna bak."
+usage-create-console: "<gray>/boards create NAME WIDTH HEIGHT WORLD X Y Z north|east|south|west – sol üst köşenin duvar bloğu ve panonun baktığı taraf."
+usage-remove: "<gray>/boards remove NAME"
+denied: "<red>Bunun için iznin yok."
+player-only: "<red>Bunu oyun içinde çalıştır."
+reloaded: "<green>Vystorm Boards yeniden yüklendi ({count} pano)."
+list-header: "<gold>Panolar ({count}):"
+list-entry: "<gray>- <yellow>{name}</yellow> {size} konum {where}"
+bad-name: "<red>Adlar a-z, 0-9, _ ve - içerebilir (en fazla 32)."
+bad-size: "<red>Genişlik ve yükseklik 1 ile 16 çerçeve arasında olmalı."
+exists: "<red>{name} adında bir pano zaten var."
+look-at-wall: "<red>Bir duvar bloğunun yan yüzüne bak (en fazla 10 blok uzakta)."
+no-room: "<red>{x} {y} {z} konumunda yer yok: arkada sağlam bir duvar, önde boş alan gerekli."
+created: "<green><yellow>{name}</yellow> panosu ({size}) oluşturuldu. boards.yml içinde düzenle, sonra /boards reload kullan."
+removed: "<green>{name} panosu kaldırıldı ({frames} çerçeve)."
+unknown-board: "<red>{name} adında bir pano yok."
+failed: "<red>Bu olmadı; ayrıntılar sunucu günlüğünde."
+info: "<gold>{name}</gold> <gray>{size} çerçeve ({pixels} px) konum {where} – {elements} öğe, {pages} sayfa, {clicks} tıklama alanı, {mode}, haritalar {maps}"
+info-per-player: "oyuncu başına çizilir"
+info-shared: "herkes için tek resim"
+click-cooldown: "<red>Henüz değil – {seconds} sn sonra tekrar dene."
+# sıralamalar ("top" öğeleri)
+top-disabled: "<red>Sıralamalar kapalı (config.yml içinde leaderboards.enabled)."
+top-list-header: "<gold>Panolarındaki sıralamalar ({count}):</gold> <gray>ilk sıraları görmek için birine tıkla"
+top-list-entry: "<gray>- <yellow>{name}</yellow> <dark_gray>{source}</dark_gray> – {players} oyuncu"
+top-unknown: "<red>Bilinmeyen sıralama kaynağı {source}. Başka bir Vystorm eklentisinin sıralaması için stat:NAME, placeholder:%...%, objective:NAME, minigames:COURSE veya NAMESPACE:KEY kullan."
+top-header: "<gold>{name}</gold> <dark_gray>({source}, {players} oyuncu)"
+top-entry: "<gray>#{rank} <white>{name}</white> <yellow>{value}"
+top-empty: "<gray>Henüz değer yok – oyuncular çevrimiçiyken toplanırlar."
+top-reset-ask: "<yellow>{source} için saklanan tüm değerler unutulsun mu?"
+top-reset: "<green>{source} sıralaması sıfırlandı; çevrimiçi oyunculardan ve kayıtlı istatistiklerden yeniden dolar."
+top-reset-objective: "<red>Skor tablosu sıralamaları canlı olarak skor tablosundan gelir; hedefi orada sıfırla."
+top-reset-minigames: "<red>Parkur süreleri Vystorm Minigames'ten gelir; onları orada sıfırla."
+top-reset-ranking: "<red>Bu sıralama başka bir eklentiye ait; Boards değerlerini saklamaz."
+top-registered-header: "<gold>Diğer Vystorm eklentilerinin sıralamaları ({count}):</gold> <gray>ilk sıraları görmek için birine tıkla"
+top-registered-entry: "<gray>- <yellow>{name}</yellow> <dark_gray>{source}</dark_gray> – {plugin}"
+rankings-header: "<gold>{player} oyuncusunun sıralamaları:"
+rankings-none: "<gray>Henüz hiçbir sıralamada yok."
+rankings-line: "<gray>- {name}: <yellow>#{rank}</yellow> ({value})"
+menu-rankings: "<gold>{player} oyuncusunun sıralamaları"
+menu-rankings-line: "<gray>{name}: <yellow>#{rank}</yellow> <dark_gray>({value})"
+menu-rankings-click: "<dark_gray>Tık: sohbette göster"
+# anketler ("vote" içeren tıklama alanları)
+vote-cast: "<green><yellow>{option}</yellow> seçeneğine oy verdin."
+vote-changed: "<green>Oyun artık <yellow>{option}</yellow> seçeneğine gidiyor."
+vote-same: "<gray>Zaten <yellow>{option}</yellow> seçeneğine oy verdin."
+vote-locked: "<red>Zaten {option} seçeneğine oy verdin; oylar değiştirilemez."
+vote-closed: "<red>Bu anket kapalı."
+poll-disabled: "<red>Anketler kapalı (config.yml içinde polls.enabled)."
+poll-bad-id: "<red>Anket kimlikleri a-z, 0-9, _ ve - içerebilir (en fazla 32)."
+poll-unknown: "<red>{poll} adında bir anket yok (oy ve pano düğmesi yok)."
+poll-list-header: "<gold>Anketler ({count}):</gold> <gray>sonuçlar için birine tıkla"
+poll-list-empty: "<gray>Henüz anket yok. Bir panoya vote: \"poll:option\" içeren bir tıklama alanı ekle."
+poll-list-entry: "<gray>- <yellow>{poll}</yellow> – {votes} oy, {state}"
+poll-header: "<gold>{poll} anketi</gold> <gray>– {votes} oy, {state}"
+poll-option: "<gray>{bar} <white>{option}</white> <yellow>{count}</yellow> (%{percent})"
+poll-state-open: "açık"
+poll-state-closed: "kapalı"
+poll-closed: "<green>{poll} anketi kapatıldı – pano düğmeleri artık oy almıyor."
+poll-opened: "<green>{poll} anketi yeniden açıldı."
+poll-reset-ask: "<yellow>{poll} anketinin tüm {votes} oyu silinsin mi?"
+poll-reset: "<green>{poll} anketi sıfırlandı ({votes} oy kaldırıldı)."
+button-confirm: "<red>[Sıfırlamayı onayla]"
+button-close: "<yellow>[Anketi kapat]"
+button-open: "<green>[Anketi aç]"
+button-reset: "<red>[Oyları sıfırla]"
+button-refresh: "<gray>[Yenile]"
+render-status: "<gray>Panolar <gold>{mode}</gold> olarak çiziliyor (render-mode: {configured}). <dark_gray>{reason}"
+render-stats: "<gray>Paket duvarları <white>{walls}</white>, izleyiciler <white>{viewers}</white>, yalnızca istemci çerçeveleri <white>{frames}</white>; gönderilen <white>{spawns}</white> çerçeve oluşturma ve <white>{maps}</white> harita güncellemesi ({pixels} piksel, sıkıştırmadan önce yaklaşık {kib} KiB), <white>{clicks}</white> tıklama; kullanılan kimlikler {mapids} harita / {entityids} çerçeve; Core tik ort. {avg} µs, en çok {max} µs."
+
+# /boards, Vystorm Core üzerinden: açıklama, yardım ve Tab tamamlama oyuncu başına. commands.boards altındaki "aliases" ek
+# kök komutlardır (sunucu genelinde, yönetici hangi dillerin kullanılacağını seçer: Core yapılandırması commands.localized-aliases); alt komutun "name" ve
+# "aliases" değerleri her dilde kabul edilir, İngilizce her zaman çalışır.
+# Pano geri sayımının önündeki günler ({countdown:2026-12-24T18:00}), ör. "3g 04:12:09".
+countdown-days: "{days}g"
+
+poll-deadline: "<gray>{poll} anketinin son tarihi: {time}"
+poll-deadline-none: "<gray>{poll} anketinin son tarihi yok."
+poll-deadline-invalid: "<red>2026-12-24T18:00 (sunucu saati) gibi gelecekte bir tarih/saat ya da clear kullan."
+
+commands:
+  boards:
+    description: "İlan panoları: panolar, sıralamalar ve anketler oluştur, listele ve kaldır"
+    aliases: []
+    sub:
+      confirm:
+        name: confirm
+        aliases: []
+        description: "Onayla"
+      edit:
+        name: edit
+        aliases: []
+        description: "Pano sayfa düzenleyicisi"
+        args:
+          name: NAME
+      create:
+        name: create
+        aliases: []
+        description: "Baktığın duvara yeni bir pano as (sol üst köşe); konsoldan dünya, konum ve yönle"
+        args:
+          name: NAME
+          width: WIDTH
+          height: HEIGHT
+          world: WORLD
+          x: X
+          "y": "Y"
+          z: Z
+          facing: "north|east|south|west"
+      info:
+        name: info
+        aliases: []
+        description: "Bir panonun boyutu, konumu, öğeleri, sayfaları ve tıklama alanları"
+        args:
+          name: NAME
+      list:
+        name: list
+        aliases: []
+        description: "Boyut ve konumlarıyla tüm panolar"
+      deadline:
+        name: deadline
+        aliases: []
+        description: "Sunucu saatiyle bir anket son tarihini göster veya ayarla; clear kaldırır"
+        args:
+          id: ID
+          time: "TIME|set|clear"
+      poll:
+        name: poll
+        aliases: []
+        description: "Tüm anketler ya da bir anketin sonuçları; kapat, aç veya sıfırla"
+        args:
+          id: ID
+          action: "kapat|aç|sıfırla"
+          confirm: confirm
+      guestbook:
+        name: guestbook
+        aliases: []
+        description: "Ziyaretçi defteri kayıtları: listele, birini kaldır veya temizle"
+        args:
+          id: ID
+          action: "remove|clear"
+          number: ID
+      photos:
+        name: photos
+        aliases: []
+        description: "Bir panoyu Snapshot fotoğraflarından slayt gösterisine çevir"
+        args:
+          name: NAME
+          source: SOURCE
+      import:
+        name: "import"
+        aliases: []
+        description: "DecentHolograms veya FancyHolograms hologramının metnini bir panoya koy"
+        args:
+          name: NAME
+          source: SOURCE
+          hologram: HOLOGRAM
+      ranking:
+        name: ranking
+        aliases: []
+        description: "Eklentilerinin herhangi bir sıralamasını panoda göster"
+        args:
+          name: NAME
+          source: SOURCE
+      reload:
+        name: reload
+        aliases: []
+        description: "Yapılandırma, pano ve dil dosyalarını yeniden yükle"
+      remove:
+        name: remove
+        aliases: []
+        description: "Bir panoyu ve eşya çerçevelerini kaldır"
+        args:
+          name: NAME
+      render:
+        name: render
+        aliases: []
+        description: "Kullanılan render modu ve paket sayaçları"
+      top:
+        name: top
+        aliases: []
+        description: "Kullanılan sıralamalar, bir kaynağın ilk sıraları veya saklanan değerlerini sıfırla"
+        args:
+          source: SOURCE
+          action: reset
+          confirm: confirm
+    values:
+      close: "kapat"
+      open: "aç"
+      reset: "sıfırla"
+      confirm: "onayla"
+navigation-invalid: "<red>Bu sayfa düğmesinin hedefi geçersiz ya da panonun sayfası yok."
+navigation-auto: "<green>Otomatik sayfa dönüşü yeniden başladı."
+navigation-page: "<gray>Sayfa {page} / {pages}."
+feature-off: "<red>Bu özellik bu sunucuda kapalı."
+
+# Ücretsiz özellik sürümü: düzenleyici
+editor:
+  title: "Pano sayfa düzenleyicisi"
+  usage: "Bir panoyu düzenlemek için /boards edit NAME kullan."
+  page: "Sayfa {page}"
+  elements: "{count} öğe"
+  add-page: "Boş sayfa ekle"
+  interval: "Her {seconds} sn'de döndür"
+  interval-prompt: "Sayfa başına saniye (1–3600)"
+  save: "Gözden geçir ve uygula"
+  discard: "Taslağı at"
+  element-hint: "Tık: metni düzenle. Shift + tık: öğeyi kaldır. Metni taşımak için sağ tık."
+  back: "Sayfalara dön"
+  add-text: "Metin ekle"
+  text-prompt: "Metin (en fazla 240 karakter)"
+  duplicate: "Sayfayı çoğalt"
+  earlier: "Sayfayı öne al"
+  later: "Sayfayı arkaya al"
+  remove-page: "Sayfayı kaldır"
+  preview: "Özel haritada önizle"
+  preview-item: "Pano taslağı önizlemesi"
+  preview-ready: "<green>Önizleme haritasını tut. İki dakika boyunca yalnızca sana görünür. /boards edit seni taslağına döndürür."
+  confirm: "Bu taslak canlı panoya uygulansın mı? boards.yml üzerindeki başka düzenlemeler kaydetmeyi engeller."
+  save-saved: "<green>Pano kaydedildi."
+  save-conflict: "<red>boards.yml değişti. Düzenleyiciyi yeniden aç; hiçbir şeyin üzerine yazılmadı."
+  save-failed: "<red>Kaydedilemedi. Taslağın hâlâ açık."
+  invalid: "<red>Geçersiz değer ya da düzenleyici sınırına ulaşıldı: 32 sayfa, sayfa başına 45 öğe."
+  inventory-full: "<red>Önizleme haritası için bir envanter yuvası boşalt."
+  unavailable: "<red>Düzenleyici veya önizleme kullanılamıyor. Panoyu ve sunucu günlüğünü kontrol et."
+guestbook:
+  title: "Ziyaretçi defteri"
+  question: "Kısa bir mesaj bırak (en fazla 60 karakter)."
+  written: "<green>✍ Teşekkürler – kaydın panoda."
+  empty: "<red>Önce birkaç kelime yaz."
+  cooldown: "<red>{seconds} sn sonra tekrar yazabilirsin."
+  disabled: "<gray>Ziyaretçi defterleri bu sunucuda kapalı."
+  none: "<gray>Henüz kaydı olan bir ziyaretçi defteri yok."
+  list-entry: "<gray>- <yellow>{book}</yellow> – {count} kayıt"
+  empty-book: "<gray>{book} ziyaretçi defteri boş."
+  header: "<gold>{book} ziyaretçi defteri ({count}, en yeniler önce):"
+  line: "<gray>{number}. <white>{player}</white>: {text}"
+  remove-button: "<red>[kaldır]"
+  removed: "<green>{number}. kayıt {book} defterinden kaldırıldı."
+  no-entry: "<red>{book} defterinde {number}. kayıt yok."
+  cleared: "<green>{book} temizlendi ({count} kayıt)."
+photos-set: "<green>{name} panosu artık Snapshot fotoğraflarını gösteriyor ({source})."
+photos-usage: "<gray>/boards photos NAME [gallery | newest | player:NAME]"
+import-usage: "<gray>/boards import BOARD decentholograms|fancyholograms HOLOGRAM"
+import-missing: "<red>plugins/{source} içinde {hologram} hologramı bulunamadı."
+import-empty: "<red>{hologram} hologramında metin satırı yok ({skipped} eşya, kafa veya varlık satırı içe aktarılmaz)."
+import-done: "<green>{name} panosu artık {pages} sayfada {lines} satır gösteriyor. Atlanan satırlar (eşyalar, kafalar, varlıklar): {skipped}."
+
+panel:
+  pages: "Sayfalar"
+  edit-page: "Sayfayı düzenle"
+  empty: "Bu sayfada öğe yok."
+  element: "Öğe {number}"
+  type: "Tür"
+  type-text: "Metin"
+  type-image: "Resim"
+  type-rect: "Dikdörtgen"
+  type-head: "Oyuncu kafası"
+  type-progress: "İlerleme çubuğu"
+  type-bar: "İlerleme çubuğu"
+  type-top: "Sıralama"
+  type-leaderboard: "Sıralama"
+  type-other: "Diğer öğe"
+  remove-element: "Öğeyi kaldır"
+  remove-element-confirm: "Bu öğe taslaktan kaldırılsın mı?"
+  remove-page-confirm: "Bu sayfa ve öğeleri taslaktan kaldırılsın mı?"
+  discard-confirm: "Kaydedilmemiş tüm değişiklikler atılsın mı?"
+  move-up: "Yukarı taşı"
+  move-down: "Aşağı taşı"
+  duplicate: "Çoğalt"
+  interval: "Sayfa başına saniye"
+  text: "Metin"
+  preview: "Önizleme"
+  tab-edit: "Düzenle"
+  tab-areas: "Alanlar"
+  tab-fixed: "Sabit"
+feature-needs: "<red>Bunun için bu sunucuda kapalı olan “{name}” ({switch}) gerekiyor."
+switches:
+  html-picker: "Pano önizlemeli HTML ekranı olarak /boards (Core 0.90.0); kapalı: düğme listesi"
+  boards: "Eklentinin tamamı: panolar çizilir ve tıklamalara tepki verir"
+  frame-protection: "Kayıtlı çerçeveleri sabitle ve koru. Kapalıyken duvar geri yüklenene kadar çerçeveler çıkarılabilir."
+  images: "Resim öğeleri ve Snapshot fotoğraf slayt gösterileri"
+  animations: "Animasyonlu GIF'ler oynar (kapalı: yalnızca ilk kare)"
+  text: "Metin öğeleri"
+  rectangles: "Renkli dikdörtgenler"
+  heads: "Kafa öğelerinde ve sıralamalarda oyuncu yüzleri"
+  progress: "İlerleme çubukları"
+  placeholders: "Oyuncu adı ve çevrimiçi sayısı gibi yerleşik yer tutucular"
+  countdowns: "Pano metinlerinde geri sayımlar"
+  placeholderapi: "Pano metinlerinde PlaceholderAPI yer tutucuları"
+  per-player: "İzleyici verisi olan panolar oyuncu başına çizilir"
+  pages: "Panolar sayfaları arasında döner"
+  clicks: "Tıklama alanları: komutlar, mesajlar, oylar, ziyaretçi defterleri, sayfa düğmeleri"
+  packets: "Yalnızca istemci paket panoları (kapalı: gerçek eşya çerçeveleri)"
+  rankings: "Panolarda sıralamalar ve /boards top"
+  rankings-menu: "Core oyuncu menüsünde sıralama girişi"
+  offline-stats: "Sıralamalar için çevrimdışı oyuncuların kayıtlı istatistiklerini oku"
+  polls: "Anketler: panolarda oylar ve /boards poll"
+  vote-change: "Oyuncular oylarını değiştirebilir"
+  poll-deadlines: "Anketler son tarihte kendiliğinden kapanır"
+  guestbooks: "Ziyaretçi defterleri: oyuncular panoya bir satır bırakır"
+  photos: "Snapshot fotoğraf slayt gösterileri ve /boards photos"
+  clock: "Pano metinlerinde oyun içi saat"
+  navigation: "Düğmelerle kişisel sayfa gezinmesi"
+  editor: "Özel önizlemeli sayfa düzenleyicisi"
+  render-info: "/boards render ile render tanılaması"
+  tutorial: "Ana menüde eğitim"
+  glow: "Yeni panolar parlayan çerçeve kullanır"
+placeholder:
+  votes: "Bir anketin veya tek bir seçeneğin oyları"
+  votes_percent: "Bir seçeneğin yüzde payı"
+  vote: "Oyuncunun oy verdiği seçenek, yoksa -"
+  poll_open: "true veya false: anket oy alıyor"
+  guestbook_count: "Bir ziyaretçi defterindeki kayıtlar"
+  guestbook_name: "n. en yeni ziyaretçi defteri kaydının yazarı"
+  guestbook_text: "n. en yeni ziyaretçi defteri kaydının metni"
+  rank: "Oyuncunun sıralamadaki yeri"
+  rank_value: "Oyuncunun sıralamadaki değeri"
+  top_name: "Bir sıralama yerindeki ad"
+  top_value: "Bir sıralama yerindeki değer"
+  board_count: "Yüklenen panolar"
+switch-names:
+  html-picker: "HTML pano seçici"
+  boards: "Panolar"
+  frame-protection: "Çerçeve koruması"
+  images: "Resimler"
+  animations: "Animasyonlu GIF'ler"
+  text: "Metin"
+  rectangles: "Dikdörtgenler"
+  heads: "Oyuncu kafaları"
+  progress: "İlerleme çubukları"
+  placeholders: "Yerleşik yer tutucular"
+  countdowns: "Geri sayımlar"
+  placeholderapi: "PlaceholderAPI"
+  per-player: "Oyuncu başına panolar"
+  pages: "Dönen sayfalar"
+  clicks: "Tıklama alanları"
+  packets: "Paket modu"
+  rankings: "Sıralamalar"
+  rankings-menu: "Oyuncu menüsünde sıralamalar"
+  offline-stats: "Sıralamalar için çevrimdışı istatistikler"
+  polls: "Anketler"
+  vote-change: "Oy taşıma"
+  poll-deadlines: "Anket son tarihleri"
+  guestbooks: "Ziyaretçi defterleri"
+  photos: "Fotoğraf slayt gösterileri"
+  clock: "Oyun içi saat"
+  navigation: "Kişisel sayfa gezinmesi"
+  editor: "Sayfa düzenleyicisi"
+  render-info: "Render tanılaması"
+  tutorial: "Eğitim"
+  glow: "Yeni panolar için parlayan çerçeveler"
+config-broken: "<red>{file} yeniden yüklenmedi: {problem} konumunda YAML hatası. Dosya değiştirilmeden bırakıldı; son çalışan ayarlar kullanımda kalıyor."
+new-board:
+  title: "Yeni pano"
+  subtitle: "Ad ve boyut, sonra duvar"
+  name: "Ad (a-z, 0-9, _ ve -)"
+  width: "Çerçeve cinsinden genişlik"
+  height: "Çerçeve cinsinden yükseklik"
+  pick: "Duvar seç"
+  pick-hint: "Duvarı seç, sonra sol üst köşe için duvar bloğuna sol tıkla. Taslak çizgisi panonun boyutunu gösterir."
+  look-hint: "Duvar seç bu menüyü kapatır. Sol üst köşe için duvar bloğuna bak ve sohbetteki [Burada oluştur] seçeneğine tıkla."
+  edit-hint: "Var olan bir panoyu düzenlemek için: /boards edit NAME"
+  pick-title: "{name} panosu ({size}) için duvar"
+  pick-subtitle: "Sol üst köşe için duvar bloğuna sol tıkla"
+  look-line: "<gray>{size} panonun sol üst köşesi için duvar bloğuna bak, sonra tıkla"
+  create-here: "<green>[Burada oluştur]"
+  name-none: "ayarlanmadı"
+  chest-name: "Ad: {name}"
+  chest-type: "Tık: adı yaz"
+  chest-width: "Genişlik: {width}"
+  chest-height: "Yükseklik: {height}"
+  chest-change: "Sol tık: +1 · Sağ tık: -1"
+  denied: "<red>Pano oluşturma iznin yok."
+  apply: "Uygula"
+  edit-board: "Bir panoyu düzenle"
+
+area-flag:
+  click-boards: "Pano etkileşimleri"
+  click-boards-desc: "Bu bayrağı reddetmek, tıklanan karodaki pano düğmelerini, anketleri ve ziyaretçi defterlerini devre dışı bırakır."
+  board-frame-protection: "Pano çerçevesi koruması"
+  board-frame-protection-desc: "Bu bayrağı reddetmek, Boards'ın burada pano çerçevelerini kullanma, zarar verme veya kırma girişimlerini iptal etmesini durdurur."
+  create-boards: "Pano oluşturma"
+  create-boards-desc: "Bu bayrağı reddetmek, sol üst duvar bloğu burada olan yeni panoların yerleştirilmesini engeller."
+
+qol:
+  import: "{name} içeriği, {source} kaynağındaki {hologram} hologramıyla değiştirilsin mi?"
+  ranking: "Bir sıralama seç"
+  confirm-console: "60 saniye içinde /boards confirm çalıştır."
+  expired: "Bu isteğin süresi doldu. Tekrar gözden geçir."
+  clear-book: "{book}, {count} kayıtla temizlensin mi?"
+  set-deadline: "Son tarihi ayarla ({time}, sunucu saati)"
+  clear-deadline: "Son tarihi temizle"
+  photos: "Bir fotoğraf kaynağı seç"
+  player: "Oyuncu adı"
+  replace: "{name} üzerindeki {elements} temel öğe ve {pages} sayfa, {source} ile değiştirilsin mi?"
+  remove: "{name} ve çerçeveleri {world} ({x}, {y}, {z}) konumundan kaldırılsın mı?"
+  resume: "Taslağa devam et"
+  areas: "Tıklama alanları"
+  vote: "Oy (poll:option)"
+  guestbook: "Ziyaretçi defterini imzala"
+  navigate: "Sayfaya git"
+  target: "Hedef"
+  x: "Sol (x)"
+  y: "Üst (y)"
+  width: "Piksel cinsinden genişlik"
+  height: "Piksel cinsinden yükseklik"
+  preview-hint: "Önizleme tıklanabilir dikdörtgenleri sarı çizgiyle gösterir."
+  boards: "Panolar"
+  edit: "{name} düzenle"
+  search: "Panolarda ara"
+  my-rankings: "Sıralamalarım"
+  open-rankings: "Sıralamaları aç"
+  confirm: "Onayla"
+  deadline: "Anket son tarihi"
+  server-time: "Sunucu saat diliminde kapanış zamanı"
+  switch-board: "{current} üzerinde kaydedilmemiş değişiklikler var. {next} panosunu açmak için kaydet ya da at, veya düzenlemeye devam et."
+  previous: "Önceki sayfa"
+  next: "Sonraki sayfa"
+  back: "Geri"
+
+wait-time: "{time} sonra tekrar dene."
+
+guestbook-shorten: "Kaydını 60 karaktere kısalt."
+
+board-overlap: "Bu karo {name} panosuna ait."
+
+action-unavailable: "Bu eylem kullanılamıyor."
+
+vote-confirm: "{option} seçeneğine oy verilsin mi? Seçimin kesindir."
+
+editor-fixed: "Sabit öğeler"
+
+preview-capacity: "256 önizleme haritasının hepsi kullanımda."
+
+board-heading: "Hoş geldin"
+
+board-greeting: "Merhaba"
+
+photo-missing: "Snapshot fotoğraf klasörü eksik. Önce Snapshot'ta bir fotoğraf çek ve yayınla."
+
+photo-empty: "{source} ile eşleşen fotoğraf yok. Snapshot'ta uygun bir fotoğraf ekle."
+
+deadline-suspended: "{poll} için askıya alınan son tarih: {time}"
+
+ranking-empty: "Henüz skor yok"
+
+editor-large: "{page} sayfasında {count} kayıt var. Aynı anda en fazla {limit} gösteriliyor."
+
+editor-position: "Metni taşı"
+
+poll-reopening: "Son tarihleri kapatmak {polls} anketlerini yeniden açar."
+
+include-private: "Yayınlanmamış fotoğrafları dahil et"
+
+number-locale-name: "Sayı yerel ayarı"
+
+number-locale-help: "de-DE gibi sayısal yer tutucu değerlerinin yerel ayarı."
+
+book-global-name: "Ziyaretçi defterleri arası bekleme"
+
+book-global-help: "Herhangi bir defterdeki imzalar arasındaki en az saniye. Sıfır bu beklemeyi kapatır."
+
+gif-limit-name: "Uzun GIF oynatma"
+
+gif-limit-help: "120 kareyi aşınca truncate başlangıcı, sample ise tüm süreyi gösterir."
+
+editor-no-row: "Boş görünür metin satırı yok. Metni taşı veya yeni bir sayfa başlat."
+ranking-choice: "{name} ({plugin})"
+ranking-none: "<gray>Bu sunucudaki hiçbir eklenti henüz sıralama sunmuyor."
+ranking-unknown: "<red>{source} sıralamasını sunan eklenti yok. /boards top hepsini listeler."
+ranking-set: "<green>{name} panosu artık {source} sıralamasını gösteriyor."
+photos-choice-gallery: "galeri"
+photos-choice-newest: "en yeni"
+html-picker:
+  empty: "Kayıtlı pano yok."

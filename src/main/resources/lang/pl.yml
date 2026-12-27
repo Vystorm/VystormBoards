@@ -1,0 +1,475 @@
+usage-create: "<gray>/boards create NAME WIDTH HEIGHT – spójrz na blok ściany, który ma być lewym górnym rogiem."
+usage-create-console: "<gray>/boards create NAME WIDTH HEIGHT WORLD X Y Z north|east|south|west – blok ściany lewego górnego rogu i strona, w którą zwrócona jest tablica."
+usage-remove: "<gray>/boards remove NAME"
+denied: "<red>Nie masz do tego uprawnień."
+player-only: "<red>Użyj tego w grze."
+reloaded: "<green>Vystorm Boards przeładowany (tablic: {count})."
+list-header: "<gold>Tablice ({count}):"
+list-entry: "<gray>- <yellow>{name}</yellow> {size} na {where}"
+bad-name: "<red>Nazwy mogą zawierać a-z, 0-9, _ i - (maks. 32)."
+bad-size: "<red>Szerokość i wysokość muszą wynosić od 1 do 16 ramek."
+exists: "<red>Tablica o nazwie {name} już istnieje."
+look-at-wall: "<red>Spójrz na bok bloku ściany (maks. 10 bloków stąd)."
+no-room: "<red>Brak miejsca na {x} {y} {z}: potrzebna jest lita ściana z tyłu i wolna przestrzeń z przodu."
+created: "<green>Utworzono tablicę <yellow>{name}</yellow> ({size}). Edytuj ją w boards.yml, a potem użyj /boards reload."
+removed: "<green>Usunięto tablicę {name} (ramek: {frames})."
+unknown-board: "<red>Brak tablicy o nazwie {name}."
+failed: "<red>To się nie udało; szczegóły są w logu serwera."
+info: "<gold>{name}</gold> <gray>{size} ramek ({pixels} px) na {where} – elementów: {elements}, stron: {pages}, obszarów kliknięć: {clicks}, {mode}, mapy {maps}"
+info-per-player: "rysowana osobno dla każdego gracza"
+info-shared: "jeden obraz dla wszystkich"
+click-cooldown: "<red>Jeszcze nie – spróbuj ponownie za {seconds} s."
+# rankingi (elementy "top")
+top-disabled: "<red>Rankingi są wyłączone (leaderboards.enabled w config.yml)."
+top-list-header: "<gold>Rankingi na twoich tablicach ({count}):</gold> <gray>kliknij jeden, aby zobaczyć pierwsze miejsca"
+top-list-entry: "<gray>- <yellow>{name}</yellow> <dark_gray>{source}</dark_gray> – graczy: {players}"
+top-unknown: "<red>Nieznane źródło rankingu {source}. Użyj stat:NAME, placeholder:%...%, objective:NAME, minigames:COURSE lub NAMESPACE:KEY dla rankingu innej wtyczki Vystorm."
+top-header: "<gold>{name}</gold> <dark_gray>({source}, graczy: {players})"
+top-entry: "<gray>#{rank} <white>{name}</white> <yellow>{value}"
+top-empty: "<gray>Brak wartości – są zbierane, gdy gracze są online."
+top-reset-ask: "<yellow>Zapomnieć wszystkie zapisane wartości {source}?"
+top-reset: "<green>Ranking {source} zresetowany; wypełni się ponownie z graczy online i zapisanych statystyk."
+top-reset-objective: "<red>Rankingi tablic wyników pochodzą na żywo z tablicy wyników; zresetuj tam cel."
+top-reset-minigames: "<red>Czasy tras pochodzą z Vystorm Minigames; zresetuj je tam."
+top-reset-ranking: "<red>Ten ranking należy do innej wtyczki; Boards nie przechowuje jego wartości."
+top-registered-header: "<gold>Rankingi z innych wtyczek Vystorm ({count}):</gold> <gray>kliknij jeden, aby zobaczyć pierwsze miejsca"
+top-registered-entry: "<gray>- <yellow>{name}</yellow> <dark_gray>{source}</dark_gray> – {plugin}"
+rankings-header: "<gold>Rankingi gracza {player}:"
+rankings-none: "<gray>Jeszcze w żadnym rankingu."
+rankings-line: "<gray>- {name}: <yellow>#{rank}</yellow> ({value})"
+menu-rankings: "<gold>Rankingi gracza {player}"
+menu-rankings-line: "<gray>{name}: <yellow>#{rank}</yellow> <dark_gray>({value})"
+menu-rankings-click: "<dark_gray>Kliknij: pokaż na czacie"
+# ankiety (obszary kliknięć z "vote")
+vote-cast: "<green>Zagłosowano na <yellow>{option}</yellow>."
+vote-changed: "<green>Twój głos trafia teraz na <yellow>{option}</yellow>."
+vote-same: "<gray>Już zagłosowano na <yellow>{option}</yellow>."
+vote-locked: "<red>Już zagłosowałeś na {option}; głosów nie można zmieniać."
+vote-closed: "<red>Ta ankieta jest zamknięta."
+poll-disabled: "<red>Ankiety są wyłączone (polls.enabled w config.yml)."
+poll-bad-id: "<red>ID ankiet mogą zawierać a-z, 0-9, _ i - (maks. 32)."
+poll-unknown: "<red>Brak ankiety o nazwie {poll} (brak głosów i przycisku na tablicy)."
+poll-list-header: "<gold>Ankiety ({count}):</gold> <gray>kliknij jedną, aby zobaczyć wyniki"
+poll-list-empty: "<gray>Brak ankiet. Dodaj do tablicy obszar kliknięcia z vote: \"poll:option\"."
+poll-list-entry: "<gray>- <yellow>{poll}</yellow> – głosów: {votes}, {state}"
+poll-header: "<gold>Ankieta {poll}</gold> <gray>– głosów: {votes}, {state}"
+poll-option: "<gray>{bar} <white>{option}</white> <yellow>{count}</yellow> ({percent} %)"
+poll-state-open: "otwarta"
+poll-state-closed: "zamknięta"
+poll-closed: "<green>Ankieta {poll} zamknięta – przyciski na tablicy nie przyjmują już głosów."
+poll-opened: "<green>Ankieta {poll} jest znów otwarta."
+poll-reset-ask: "<yellow>Usunąć wszystkie głosy ({votes}) ankiety {poll}?"
+poll-reset: "<green>Ankieta {poll} zresetowana (usunięto głosów: {votes})."
+button-confirm: "<red>[Potwierdź reset]"
+button-close: "<yellow>[Zamknij ankietę]"
+button-open: "<green>[Otwórz ankietę]"
+button-reset: "<red>[Resetuj głosy]"
+button-refresh: "<gray>[Odśwież]"
+render-status: "<gray>Tablice są rysowane jako <gold>{mode}</gold> (render-mode: {configured}). <dark_gray>{reason}"
+render-stats: "<gray>Ściany pakietowe <white>{walls}</white>, widzów <white>{viewers}</white>, ramek tylko po stronie klienta <white>{frames}</white>; wysłano <white>{spawns}</white> pojawień ramek i <white>{maps}</white> aktualizacji map ({pixels} pikseli, ok. {kib} KiB przed kompresją), kliknięć: <white>{clicks}</white>; używane ID: {mapids} map / {entityids} ramek; tick Core śr. {avg} µs, maks. {max} µs."
+
+# /boards przez Vystorm Core: opis, pomoc i uzupełnianie Tab dla każdego gracza. "aliases" w commands.boards to dodatkowe
+# komendy główne (dla całego serwera, admin wybiera języki: konfiguracja Core commands.localized-aliases); "name" i
+# "aliases" podkomendy są akceptowane w każdym języku, angielski zawsze działa.
+# Dni przed odliczaniem na tablicy ({countdown:2026-12-24T18:00}), np. "3d 04:12:09".
+countdown-days: "{days}d"
+
+poll-deadline: "<gray>Termin ankiety {poll}: {time}"
+poll-deadline-none: "<gray>Ankieta {poll} nie ma terminu."
+poll-deadline-invalid: "<red>Użyj przyszłej daty i godziny, np. 2026-12-24T18:00 (czas serwera), albo clear."
+
+commands:
+  boards:
+    description: "Tablice ogłoszeniowe: twórz, wypisuj i usuwaj tablice, rankingi i ankiety"
+    aliases: []
+    sub:
+      confirm:
+        name: confirm
+        aliases: []
+        description: "Potwierdź"
+      edit:
+        name: edit
+        aliases: []
+        description: "Edytor stron tablicy"
+        args:
+          name: NAME
+      create:
+        name: create
+        aliases: []
+        description: "Powieś nową tablicę na ścianie, na którą patrzysz (lewy górny róg); z konsoli ze światem, pozycją i kierunkiem"
+        args:
+          name: NAME
+          width: WIDTH
+          height: HEIGHT
+          world: WORLD
+          x: X
+          "y": "Y"
+          z: Z
+          facing: "north|east|south|west"
+      info:
+        name: info
+        aliases: []
+        description: "Rozmiar, pozycja, elementy, strony i obszary kliknięć tablicy"
+        args:
+          name: NAME
+      list:
+        name: list
+        aliases: []
+        description: "Wszystkie tablice z rozmiarem i pozycją"
+      deadline:
+        name: deadline
+        aliases: []
+        description: "Pokaż lub ustaw termin ankiety w czasie serwera; clear go usuwa"
+        args:
+          id: ID
+          time: "TIME|set|clear"
+      poll:
+        name: poll
+        aliases: []
+        description: "Wszystkie ankiety lub wyniki jednej ankiety; zamknij, otwórz lub zresetuj ją"
+        args:
+          id: ID
+          action: "zamknij|otwórz|resetuj"
+          confirm: confirm
+      guestbook:
+        name: guestbook
+        aliases: []
+        description: "Wpisy księgi gości: wypisz, usuń jeden lub wyczyść"
+        args:
+          id: ID
+          action: "remove|clear"
+          number: ID
+      photos:
+        name: photos
+        aliases: []
+        description: "Zamień tablicę w pokaz slajdów ze zdjęć Snapshot"
+        args:
+          name: NAME
+          source: SOURCE
+      import:
+        name: "import"
+        aliases: []
+        description: "Umieść na tablicy tekst hologramu z DecentHolograms lub FancyHolograms"
+        args:
+          name: NAME
+          source: SOURCE
+          hologram: HOLOGRAM
+      ranking:
+        name: ranking
+        aliases: []
+        description: "Pokaż na tablicy dowolny ranking swoich wtyczek"
+        args:
+          name: NAME
+          source: SOURCE
+      reload:
+        name: reload
+        aliases: []
+        description: "Przeładuj pliki konfiguracji, tablic i języków"
+      remove:
+        name: remove
+        aliases: []
+        description: "Usuń tablicę i jej ramki na przedmioty"
+        args:
+          name: NAME
+      render:
+        name: render
+        aliases: []
+        description: "Używany tryb renderowania i liczniki pakietów"
+      top:
+        name: top
+        aliases: []
+        description: "Używane rankingi, pierwsze miejsca jednego źródła lub reset jego zapisanych wartości"
+        args:
+          source: SOURCE
+          action: reset
+          confirm: confirm
+    values:
+      close: "zamknij"
+      open: "otwórz"
+      reset: "resetuj"
+      confirm: "potwierdź"
+navigation-invalid: "<red>Ten przycisk strony ma nieprawidłowy cel lub tablica nie ma stron."
+navigation-auto: "<green>Automatyczna rotacja stron wznowiona."
+navigation-page: "<gray>Strona {page} z {pages}."
+feature-off: "<red>Ta funkcja jest wyłączona na tym serwerze."
+
+# Darmowa wersja z funkcją: edytor
+editor:
+  title: "Edytor stron tablicy"
+  usage: "Użyj /boards edit NAME, aby edytować tablicę."
+  page: "Strona {page}"
+  elements: "Elementów: {count}"
+  add-page: "Dodaj pustą stronę"
+  interval: "Obracaj co {seconds}s"
+  interval-prompt: "Sekundy na stronę (1–3600)"
+  save: "Sprawdź i zastosuj"
+  discard: "Odrzuć wersję roboczą"
+  element-hint: "Kliknij: edytuj tekst. Shift + klik: usuń element. PPM, aby przesunąć tekst."
+  back: "Wróć do stron"
+  add-text: "Dodaj tekst"
+  text-prompt: "Tekst (do 240 znaków)"
+  duplicate: "Duplikuj stronę"
+  earlier: "Przesuń stronę wcześniej"
+  later: "Przesuń stronę później"
+  remove-page: "Usuń stronę"
+  preview: "Podgląd na prywatnej mapie"
+  preview-item: "Podgląd wersji roboczej tablicy"
+  preview-ready: "<green>Trzymaj mapę podglądu. Widoczna tylko dla ciebie przez dwie minuty. /boards edit wraca do twojej wersji roboczej."
+  confirm: "Zastosować tę wersję roboczą na tablicy na żywo? Inne zmiany w boards.yml uniemożliwią zapis."
+  save-saved: "<green>Tablica zapisana."
+  save-conflict: "<red>boards.yml się zmienił. Otwórz edytor ponownie; nic nie nadpisano."
+  save-failed: "<red>Nie udało się zapisać. Twoja wersja robocza jest wciąż otwarta."
+  invalid: "<red>Nieprawidłowa wartość lub osiągnięto limit edytora: 32 strony, 45 elementów na stronę."
+  inventory-full: "<red>Zwolnij jedno miejsce w ekwipunku na mapę podglądu."
+  unavailable: "<red>Edytor lub podgląd niedostępny. Sprawdź tablicę i log serwera."
+guestbook:
+  title: "Księga gości"
+  question: "Zostaw krótką wiadomość (do 60 znaków)."
+  written: "<green>✍ Dzięki – twój wpis jest na tablicy."
+  empty: "<red>Najpierw napisz kilka słów."
+  cooldown: "<red>Możesz napisać ponownie za {seconds} s."
+  disabled: "<gray>Księgi gości są wyłączone na tym serwerze."
+  none: "<gray>Żadna księga gości nie ma jeszcze wpisów."
+  list-entry: "<gray>- <yellow>{book}</yellow> – wpisów: {count}"
+  empty-book: "<gray>Księga gości {book} jest pusta."
+  header: "<gold>Księga gości {book} ({count}, od najnowszych):"
+  line: "<gray>{number}. <white>{player}</white>: {text}"
+  remove-button: "<red>[usuń]"
+  removed: "<green>Wpis {number} usunięty z {book}."
+  no-entry: "<red>{book} nie ma wpisu {number}."
+  cleared: "<green>{book} wyczyszczona (wpisów: {count})."
+photos-set: "<green>Tablica {name} pokazuje teraz zdjęcia Snapshot ({source})."
+photos-usage: "<gray>/boards photos NAME [gallery | newest | player:NAME]"
+import-usage: "<gray>/boards import BOARD decentholograms|fancyholograms HOLOGRAM"
+import-missing: "<red>Nie znaleziono hologramu {hologram} w plugins/{source}."
+import-empty: "<red>Hologram {hologram} nie ma linii tekstu ({skipped} linii przedmiotów, głów lub istot nie jest importowanych)."
+import-done: "<green>Tablica {name} pokazuje teraz linii: {lines} na stronach: {pages}. Pominięte linie (przedmioty, głowy, istoty): {skipped}."
+
+panel:
+  pages: "Strony"
+  edit-page: "Edytuj stronę"
+  empty: "Brak elementów na tej stronie."
+  element: "Element {number}"
+  type: "Typ"
+  type-text: "Tekst"
+  type-image: "Obraz"
+  type-rect: "Prostokąt"
+  type-head: "Głowa gracza"
+  type-progress: "Pasek postępu"
+  type-bar: "Pasek postępu"
+  type-top: "Ranking"
+  type-leaderboard: "Ranking"
+  type-other: "Inny element"
+  remove-element: "Usuń element"
+  remove-element-confirm: "Usunąć ten element z wersji roboczej?"
+  remove-page-confirm: "Usunąć tę stronę i jej elementy z wersji roboczej?"
+  discard-confirm: "Odrzucić wszystkie niezapisane zmiany?"
+  move-up: "W górę"
+  move-down: "W dół"
+  duplicate: "Duplikuj"
+  interval: "Sekundy na stronę"
+  text: "Tekst"
+  preview: "Podgląd"
+  tab-edit: "Edycja"
+  tab-areas: "Obszary"
+  tab-fixed: "Stałe"
+feature-needs: "<red>To wymaga „{name}” ({switch}), co jest wyłączone na tym serwerze."
+switches:
+  html-picker: "/boards jako ekran HTML z podglądami tablic (Core 0.90.0); wyłączone: lista przycisków"
+  boards: "Cała wtyczka: tablice są rysowane i reagują na kliknięcia"
+  frame-protection: "Napraw i chroń zapisane ramki. Wyłączone: ramki można usunąć, dopóki ściana nie zostanie przywrócona."
+  images: "Elementy obrazów i pokazy slajdów ze zdjęć Snapshot"
+  animations: "Animowane GIF-y są odtwarzane (wyłączone: tylko pierwsza klatka)"
+  text: "Elementy tekstowe"
+  rectangles: "Kolorowe prostokąty"
+  heads: "Twarze graczy w elementach głów i rankingach"
+  progress: "Paski postępu"
+  placeholders: "Wbudowane placeholdery, np. nick gracza i liczba online"
+  countdowns: "Odliczania w tekstach tablic"
+  placeholderapi: "Placeholdery PlaceholderAPI w tekstach tablic"
+  per-player: "Tablice z danymi widza są rysowane osobno dla każdego gracza"
+  pages: "Tablice obracają się przez swoje strony"
+  clicks: "Obszary kliknięć: komendy, wiadomości, głosy, księgi gości, przyciski stron"
+  packets: "Tablice pakietowe tylko po stronie klienta (wyłączone: prawdziwe ramki na przedmioty)"
+  rankings: "Rankingi na tablicach i /boards top"
+  rankings-menu: "Pozycja rankingów w menu gracza Core"
+  offline-stats: "Czytaj zapisane statystyki graczy offline do rankingów"
+  polls: "Ankiety: głosy na tablicach i /boards poll"
+  vote-change: "Gracze mogą zmienić swój głos"
+  poll-deadlines: "Ankiety zamykają się same w terminie"
+  guestbooks: "Księgi gości: gracze zostawiają linijkę na tablicy"
+  photos: "Pokazy slajdów ze zdjęć Snapshot i /boards photos"
+  clock: "Zegar gry w tekstach tablic"
+  navigation: "Osobista nawigacja po stronach przyciskami"
+  editor: "Edytor stron z prywatnym podglądem"
+  render-info: "Diagnostyka renderowania przez /boards render"
+  tutorial: "Samouczek w menu głównym"
+  glow: "Nowe tablice używają świecących ramek"
+placeholder:
+  votes: "Głosy ankiety lub jednej opcji"
+  votes_percent: "Udział jednej opcji w procentach"
+  vote: "Opcja, na którą gracz zagłosował, lub -"
+  poll_open: "true lub false: ankieta przyjmuje głosy"
+  guestbook_count: "Wpisy w księdze gości"
+  guestbook_name: "Autor n-tego najnowszego wpisu w księdze gości"
+  guestbook_text: "Tekst n-tego najnowszego wpisu w księdze gości"
+  rank: "Miejsce gracza w rankingu"
+  rank_value: "Wartość gracza w rankingu"
+  top_name: "Nazwa na miejscu rankingu"
+  top_value: "Wartość na miejscu rankingu"
+  board_count: "Wczytane tablice"
+switch-names:
+  html-picker: "Wybór tablic w HTML"
+  boards: "Tablice"
+  frame-protection: "Ochrona ramek"
+  images: "Obrazy"
+  animations: "Animowane GIF-y"
+  text: "Tekst"
+  rectangles: "Prostokąty"
+  heads: "Głowy graczy"
+  progress: "Paski postępu"
+  placeholders: "Wbudowane placeholdery"
+  countdowns: "Odliczania"
+  placeholderapi: "PlaceholderAPI"
+  per-player: "Tablice dla każdego gracza"
+  pages: "Obracane strony"
+  clicks: "Obszary kliknięć"
+  packets: "Tryb pakietowy"
+  rankings: "Rankingi"
+  rankings-menu: "Rankingi w menu gracza"
+  offline-stats: "Statystyki offline dla rankingów"
+  polls: "Ankiety"
+  vote-change: "Zmiana głosu"
+  poll-deadlines: "Terminy ankiet"
+  guestbooks: "Księgi gości"
+  photos: "Pokazy slajdów zdjęć"
+  clock: "Zegar gry"
+  navigation: "Osobista nawigacja po stronach"
+  editor: "Edytor stron"
+  render-info: "Diagnostyka renderowania"
+  tutorial: "Samouczek"
+  glow: "Świecące ramki dla nowych tablic"
+config-broken: "<red>{file} nie został przeładowany: błąd YAML w {problem}. Plik pozostawiono bez zmian; ostatnie działające ustawienia pozostają w użyciu."
+new-board:
+  title: "Nowa tablica"
+  subtitle: "Nazwa i rozmiar, potem ściana"
+  name: "Nazwa (a-z, 0-9, _ i -)"
+  width: "Szerokość w ramkach"
+  height: "Wysokość w ramkach"
+  pick: "Wybierz ścianę"
+  pick-hint: "Wybierz ścianę, a potem kliknij LPM blok ściany dla lewego górnego rogu. Obrys pokazuje rozmiar tablicy."
+  look-hint: "Wybierz ścianę zamyka to menu. Spójrz na blok ściany dla lewego górnego rogu i kliknij [Utwórz tutaj] na czacie."
+  edit-hint: "Aby edytować istniejącą tablicę: /boards edit NAME"
+  pick-title: "Ściana dla tablicy {name} ({size})"
+  pick-subtitle: "Kliknij LPM blok ściany dla lewego górnego rogu"
+  look-line: "<gray>Spójrz na blok ściany dla lewego górnego rogu tablicy {size}, a potem kliknij"
+  create-here: "<green>[Utwórz tutaj]"
+  name-none: "nie ustawiono"
+  chest-name: "Nazwa: {name}"
+  chest-type: "Kliknij: wpisz nazwę"
+  chest-width: "Szerokość: {width}"
+  chest-height: "Wysokość: {height}"
+  chest-change: "LPM: +1 · PPM: -1"
+  denied: "<red>Nie możesz tworzyć tablic."
+  apply: "Zastosuj"
+  edit-board: "Edytuj tablicę"
+
+area-flag:
+  click-boards: "Interakcje z tablicami"
+  click-boards-desc: "Odmowa tej flagi wyłącza przyciski tablic, ankiety i księgi gości na klikniętym kafelku."
+  board-frame-protection: "Ochrona ramek tablic"
+  board-frame-protection-desc: "Odmowa tej flagi sprawia, że Boards nie anuluje tu prób użycia, uszkodzenia ani zniszczenia ramek tablic."
+  create-boards: "Tworzenie tablic"
+  create-boards-desc: "Odmowa tej flagi uniemożliwia stawianie tu nowych tablic z ich lewym górnym blokiem ściany."
+
+qol:
+  import: "Zastąpić zawartość {name} hologramem {hologram} z {source}?"
+  ranking: "Wybierz ranking"
+  confirm-console: "Użyj /boards confirm w ciągu 60 sekund."
+  expired: "To żądanie wygasło. Sprawdź je jeszcze raz."
+  clear-book: "Wyczyścić {book} z wpisami: {count}?"
+  set-deadline: "Ustaw termin ({time}, czas serwera)"
+  clear-deadline: "Wyczyść termin"
+  photos: "Wybierz źródło zdjęć"
+  player: "Nick gracza"
+  replace: "Zastąpić {elements} elementów podstawowych i {pages} stron na {name} źródłem {source}?"
+  remove: "Usunąć {name} i jej ramki w świecie {world} ({x}, {y}, {z})?"
+  resume: "Wznów wersję roboczą"
+  areas: "Obszary kliknięć"
+  vote: "Głosuj (poll:option)"
+  guestbook: "Podpisz księgę gości"
+  navigate: "Przejdź do strony"
+  target: "Cel"
+  x: "Od lewej (x)"
+  y: "Od góry (y)"
+  width: "Szerokość w pikselach"
+  height: "Wysokość w pikselach"
+  preview-hint: "Podgląd obrysowuje klikalne prostokąty na żółto."
+  boards: "Tablice"
+  edit: "Edytuj {name}"
+  search: "Szukaj tablic"
+  my-rankings: "Moje rankingi"
+  open-rankings: "Otwórz rankingi"
+  confirm: "Potwierdź"
+  deadline: "Termin ankiety"
+  server-time: "Czas zamknięcia w strefie czasowej serwera"
+  switch-board: "Masz niezapisane zmiany na {current}. Zapisz je lub odrzuć, aby otworzyć {next}, albo wznów edycję."
+  previous: "Poprzednia strona"
+  next: "Następna strona"
+  back: "Wstecz"
+
+wait-time: "Spróbuj ponownie za {time}."
+
+guestbook-shorten: "Skróć wpis do 60 znaków."
+
+board-overlap: "Ten kafelek należy do {name}."
+
+action-unavailable: "Ta akcja jest niedostępna."
+
+vote-confirm: "Zagłosować na {option}? Twój wybór jest ostateczny."
+
+editor-fixed: "Elementy stałe"
+
+preview-capacity: "Wszystkie 256 map podglądu jest w użyciu."
+
+board-heading: "Witaj"
+
+board-greeting: "Cześć"
+
+photo-missing: "Brak folderu ze zdjęciami Snapshot. Najpierw zrób i opublikuj zdjęcie w Snapshot."
+
+photo-empty: "Żadne zdjęcia nie pasują do {source}. Dodaj pasujące zdjęcie w Snapshot."
+
+deadline-suspended: "Zawieszony termin ankiety {poll}: {time}"
+
+ranking-empty: "Brak wyników"
+
+editor-large: "{page} ma wpisów: {count}. Pokazuję naraz maksymalnie {limit}."
+
+editor-position: "Przesuń tekst"
+
+poll-reopening: "Wyłączenie terminów ponownie otworzyłoby: {polls}."
+
+include-private: "Uwzględnij nieopublikowane zdjęcia"
+
+number-locale-name: "Ustawienia regionalne liczb"
+
+number-locale-help: "Ustawienia regionalne wartości liczbowych placeholderów, np. de-DE."
+
+book-global-name: "Odstęp między księgami gości"
+
+book-global-help: "Minimalna liczba sekund między podpisami w dowolnej księdze. Zero wyłącza to oczekiwanie."
+
+gif-limit-name: "Odtwarzanie długich GIF-ów"
+
+gif-limit-help: "Powyżej 120 klatek truncate pokazuje początek, a sample całą długość."
+
+editor-no-row: "Brak wolnego widocznego wiersza tekstu. Przesuń tekst lub zacznij nową stronę."
+ranking-choice: "{name} ({plugin})"
+ranking-none: "<gray>Żadna wtyczka na tym serwerze nie oferuje jeszcze rankingu."
+ranking-unknown: "<red>Żadna wtyczka nie oferuje rankingu {source}. /boards top wypisuje je wszystkie."
+ranking-set: "<green>Tablica {name} pokazuje teraz ranking {source}."
+photos-choice-gallery: "galeria"
+photos-choice-newest: "najnowsze"
+html-picker:
+  empty: "Brak zapisanych tablic."

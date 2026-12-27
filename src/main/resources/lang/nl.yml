@@ -1,0 +1,475 @@
+usage-create: "<gray>/boards create NAME WIDTH HEIGHT – kijk naar het wandblok dat de linkerbovenhoek moet worden."
+usage-create-console: "<gray>/boards create NAME WIDTH HEIGHT WORLD X Y Z north|east|south|west – wandblok van de linkerbovenhoek en de kant waar het bord op uitkijkt."
+usage-remove: "<gray>/boards remove NAME"
+denied: "<red>Je hebt hier geen toestemming voor."
+player-only: "<red>Voer dit in het spel uit."
+reloaded: "<green>Vystorm Boards herladen ({count} borden)."
+list-header: "<gold>Borden ({count}):"
+list-entry: "<gray>- <yellow>{name}</yellow> {size} op {where}"
+bad-name: "<red>Namen mogen a-z, 0-9, _ en - bevatten (max. 32)."
+bad-size: "<red>Breedte en hoogte moeten 1 tot 16 frames zijn."
+exists: "<red>Er bestaat al een bord met de naam {name}."
+look-at-wall: "<red>Kijk naar de zijkant van een wandblok (max. 10 blokken ver)."
+no-room: "<red>Geen ruimte op {x} {y} {z}: er is een massieve muur erachter en vrije ruimte ervoor nodig."
+created: "<green>Bord <yellow>{name}</yellow> ({size}) gemaakt. Bewerk het in boards.yml en gebruik daarna /boards reload."
+removed: "<green>Bord {name} verwijderd ({frames} frames)."
+unknown-board: "<red>Geen bord met de naam {name}."
+failed: "<red>Dat werkte niet; details staan in het serverlogboek."
+info: "<gold>{name}</gold> <gray>{size} frames ({pixels} px) op {where} – {elements} elementen, {pages} pagina's, {clicks} klikgebieden, {mode}, kaarten {maps}"
+info-per-player: "per speler getekend"
+info-shared: "één afbeelding voor iedereen"
+click-cooldown: "<red>Nog niet – probeer het over {seconds} s opnieuw."
+# ranglijsten ("top"-elementen)
+top-disabled: "<red>Ranglijsten zijn uitgeschakeld (leaderboards.enabled in config.yml)."
+top-list-header: "<gold>Ranglijsten op je borden ({count}):</gold> <gray>klik er een aan om de eerste plaatsen te zien"
+top-list-entry: "<gray>- <yellow>{name}</yellow> <dark_gray>{source}</dark_gray> – {players} spelers"
+top-unknown: "<red>Onbekende ranglijstbron {source}. Gebruik stat:NAME, placeholder:%...%, objective:NAME, minigames:COURSE of NAMESPACE:KEY voor een ranglijst van een andere Vystorm-plugin."
+top-header: "<gold>{name}</gold> <dark_gray>({source}, {players} spelers)"
+top-entry: "<gray>#{rank} <white>{name}</white> <yellow>{value}"
+top-empty: "<gray>Nog geen waarden – ze worden verzameld terwijl spelers online zijn."
+top-reset-ask: "<yellow>Alle opgeslagen waarden van {source} vergeten?"
+top-reset: "<green>Ranglijst {source} gereset; hij vult zich opnieuw met online spelers en opgeslagen statistieken."
+top-reset-objective: "<red>Scoreboard-ranglijsten komen live van het scoreboard; reset daar het doel."
+top-reset-minigames: "<red>Parcourstijden komen van Vystorm Minigames; reset ze daar."
+top-reset-ranking: "<red>Deze ranglijst hoort bij een andere plugin; Boards bewaart er geen waarden van."
+top-registered-header: "<gold>Ranglijsten van andere Vystorm-plugins ({count}):</gold> <gray>klik er een aan om de eerste plaatsen te zien"
+top-registered-entry: "<gray>- <yellow>{name}</yellow> <dark_gray>{source}</dark_gray> – {plugin}"
+rankings-header: "<gold>Ranglijsten van {player}:"
+rankings-none: "<gray>Nog op geen enkele ranglijst."
+rankings-line: "<gray>- {name}: <yellow>#{rank}</yellow> ({value})"
+menu-rankings: "<gold>Ranglijsten van {player}"
+menu-rankings-line: "<gray>{name}: <yellow>#{rank}</yellow> <dark_gray>({value})"
+menu-rankings-click: "<dark_gray>Klik: tonen in de chat"
+# peilingen (klikgebieden met "vote")
+vote-cast: "<green>Je hebt gestemd op <yellow>{option}</yellow>."
+vote-changed: "<green>Je stem gaat nu naar <yellow>{option}</yellow>."
+vote-same: "<gray>Je hebt al op <yellow>{option}</yellow> gestemd."
+vote-locked: "<red>Je hebt al op {option} gestemd; stemmen kunnen niet worden gewijzigd."
+vote-closed: "<red>Deze peiling is gesloten."
+poll-disabled: "<red>Peilingen zijn uitgeschakeld (polls.enabled in config.yml)."
+poll-bad-id: "<red>Peiling-ID's mogen a-z, 0-9, _ en - bevatten (max. 32)."
+poll-unknown: "<red>Geen peiling met de naam {poll} (geen stemmen en geen bordknop)."
+poll-list-header: "<gold>Peilingen ({count}):</gold> <gray>klik er een aan voor de resultaten"
+poll-list-empty: "<gray>Nog geen peilingen. Voeg een klikgebied met vote: \"poll:option\" toe aan een bord."
+poll-list-entry: "<gray>- <yellow>{poll}</yellow> – {votes} stemmen, {state}"
+poll-header: "<gold>Peiling {poll}</gold> <gray>– {votes} stemmen, {state}"
+poll-option: "<gray>{bar} <white>{option}</white> <yellow>{count}</yellow> ({percent} %)"
+poll-state-open: "open"
+poll-state-closed: "gesloten"
+poll-closed: "<green>Peiling {poll} gesloten – de bordknoppen nemen geen stemmen meer aan."
+poll-opened: "<green>Peiling {poll} is weer open."
+poll-reset-ask: "<yellow>Alle {votes} stemmen van peiling {poll} verwijderen?"
+poll-reset: "<green>Peiling {poll} gereset ({votes} stemmen verwijderd)."
+button-confirm: "<red>[Reset bevestigen]"
+button-close: "<yellow>[Peiling sluiten]"
+button-open: "<green>[Peiling openen]"
+button-reset: "<red>[Stemmen resetten]"
+button-refresh: "<gray>[Vernieuwen]"
+render-status: "<gray>Borden worden getekend als <gold>{mode}</gold> (render-mode: {configured}). <dark_gray>{reason}"
+render-stats: "<gray>Pakketmuren <white>{walls}</white>, kijkers <white>{viewers}</white>, alleen-client-frames <white>{frames}</white>; verstuurd: <white>{spawns}</white> frame-spawns en <white>{maps}</white> kaartupdates ({pixels} pixels, ongeveer {kib} KiB vóór compressie), <white>{clicks}</white> klikken; ID's in gebruik: {mapids} kaarten / {entityids} frames; Core-tick gem. {avg} µs, max. {max} µs."
+
+# /boards via Vystorm Core: beschrijving, hulp en tabaanvulling per speler. "aliases" onder commands.boards zijn extra
+# hoofdcommando's (serverbreed, de beheerder kiest welke talen: Core-config commands.localized-aliases); "name" en
+# "aliases" van een subcommando worden in elke taal geaccepteerd, Engels werkt altijd.
+# Dagen voor een bordaftelling ({countdown:2026-12-24T18:00}), bijv. "3d 04:12:09".
+countdown-days: "{days}d"
+
+poll-deadline: "<gray>Deadline van peiling {poll}: {time}"
+poll-deadline-none: "<gray>Peiling {poll} heeft geen deadline."
+poll-deadline-invalid: "<red>Gebruik een toekomstige datum/tijd zoals 2026-12-24T18:00 (servertijd), of clear."
+
+commands:
+  boards:
+    description: "Reclameborden: borden, ranglijsten en peilingen maken, tonen en verwijderen"
+    aliases: []
+    sub:
+      confirm:
+        name: confirm
+        aliases: []
+        description: "Bevestigen"
+      edit:
+        name: edit
+        aliases: []
+        description: "Bordpagina-editor"
+        args:
+          name: NAME
+      create:
+        name: create
+        aliases: []
+        description: "Hang een nieuw bord op de muur waar je naar kijkt (linkerbovenhoek); vanuit de console met wereld, positie en richting"
+        args:
+          name: NAME
+          width: WIDTH
+          height: HEIGHT
+          world: WORLD
+          x: X
+          "y": "Y"
+          z: Z
+          facing: "north|east|south|west"
+      info:
+        name: info
+        aliases: []
+        description: "Grootte, positie, elementen, pagina's en klikgebieden van een bord"
+        args:
+          name: NAME
+      list:
+        name: list
+        aliases: []
+        description: "Alle borden met grootte en positie"
+      deadline:
+        name: deadline
+        aliases: []
+        description: "Toon of stel een peilingdeadline in servertijd in; clear verwijdert hem"
+        args:
+          id: ID
+          time: "TIME|set|clear"
+      poll:
+        name: poll
+        aliases: []
+        description: "Alle peilingen, of de resultaten van één peiling; sluit, open of reset hem"
+        args:
+          id: ID
+          action: "sluiten|openen|resetten"
+          confirm: confirm
+      guestbook:
+        name: guestbook
+        aliases: []
+        description: "Gastenboekvermeldingen: tonen, een verwijderen of alles wissen"
+        args:
+          id: ID
+          action: "remove|clear"
+          number: ID
+      photos:
+        name: photos
+        aliases: []
+        description: "Maak van een bord een diashow van Snapshot-foto's"
+        args:
+          name: NAME
+          source: SOURCE
+      import:
+        name: "import"
+        aliases: []
+        description: "Zet de tekst van een DecentHolograms- of FancyHolograms-hologram op een bord"
+        args:
+          name: NAME
+          source: SOURCE
+          hologram: HOLOGRAM
+      ranking:
+        name: ranking
+        aliases: []
+        description: "Toon elke ranglijst van je plugins op een bord"
+        args:
+          name: NAME
+          source: SOURCE
+      reload:
+        name: reload
+        aliases: []
+        description: "Config-, bord- en taalbestanden herladen"
+      remove:
+        name: remove
+        aliases: []
+        description: "Verwijder een bord en zijn voorwerplijsten"
+        args:
+          name: NAME
+      render:
+        name: render
+        aliases: []
+        description: "Gebruikte rendermodus en pakkettellers"
+      top:
+        name: top
+        aliases: []
+        description: "Gebruikte ranglijsten, de eerste plaatsen van één bron, of reset de opgeslagen waarden ervan"
+        args:
+          source: SOURCE
+          action: reset
+          confirm: confirm
+    values:
+      close: "sluiten"
+      open: "openen"
+      reset: "resetten"
+      confirm: "bevestigen"
+navigation-invalid: "<red>Deze paginaknop heeft een ongeldig doel of het bord heeft geen pagina's."
+navigation-auto: "<green>Automatische paginarotatie hervat."
+navigation-page: "<gray>Pagina {page} van {pages}."
+feature-off: "<red>Deze functie is op deze server uitgeschakeld."
+
+# Gratis functie-uitgave: editor
+editor:
+  title: "Bordpagina-editor"
+  usage: "Gebruik /boards edit NAME om een bord te bewerken."
+  page: "Pagina {page}"
+  elements: "{count} elementen"
+  add-page: "Lege pagina toevoegen"
+  interval: "Elke {seconds}s roteren"
+  interval-prompt: "Seconden per pagina (1–3600)"
+  save: "Controleren en toepassen"
+  discard: "Concept verwerpen"
+  element-hint: "Klik: tekst bewerken. Shift-klik: element verwijderen. Rechtsklik om tekst te verplaatsen."
+  back: "Terug naar pagina's"
+  add-text: "Tekst toevoegen"
+  text-prompt: "Tekst (maximaal 240 tekens)"
+  duplicate: "Pagina dupliceren"
+  earlier: "Pagina eerder zetten"
+  later: "Pagina later zetten"
+  remove-page: "Pagina verwijderen"
+  preview: "Voorbeeld op een privékaart"
+  preview-item: "Voorbeeld van bordconcept"
+  preview-ready: "<green>Houd de voorbeeldkaart vast. Twee minuten alleen voor jou zichtbaar. /boards edit brengt je terug naar je concept."
+  confirm: "Dit concept op het live bord toepassen? Andere wijzigingen in boards.yml verhinderen het opslaan."
+  save-saved: "<green>Bord opgeslagen."
+  save-conflict: "<red>boards.yml is gewijzigd. Open de editor opnieuw; er is niets overschreven."
+  save-failed: "<red>Opslaan mislukt. Je concept staat nog open."
+  invalid: "<red>Ongeldige waarde of editorlimiet bereikt: 32 pagina's, 45 elementen per pagina."
+  inventory-full: "<red>Maak één inventarisvak vrij voor de voorbeeldkaart."
+  unavailable: "<red>Editor of voorbeeld niet beschikbaar. Controleer het bord en het serverlogboek."
+guestbook:
+  title: "Gastenboek"
+  question: "Laat een kort bericht achter (maximaal 60 tekens)."
+  written: "<green>✍ Bedankt – je bericht staat op het bord."
+  empty: "<red>Schrijf eerst een paar woorden."
+  cooldown: "<red>Je kunt over {seconds} s weer schrijven."
+  disabled: "<gray>Gastenboeken zijn op deze server uitgeschakeld."
+  none: "<gray>Nog geen gastenboek heeft berichten."
+  list-entry: "<gray>- <yellow>{book}</yellow> – {count} berichten"
+  empty-book: "<gray>Het gastenboek {book} is leeg."
+  header: "<gold>Gastenboek {book} ({count}, nieuwste eerst):"
+  line: "<gray>{number}. <white>{player}</white>: {text}"
+  remove-button: "<red>[verwijderen]"
+  removed: "<green>Bericht {number} uit {book} verwijderd."
+  no-entry: "<red>{book} heeft geen bericht {number}."
+  cleared: "<green>{book} geleegd ({count} berichten)."
+photos-set: "<green>Bord {name} toont nu Snapshot-foto's ({source})."
+photos-usage: "<gray>/boards photos NAME [gallery | newest | player:NAME]"
+import-usage: "<gray>/boards import BOARD decentholograms|fancyholograms HOLOGRAM"
+import-missing: "<red>Geen hologram {hologram} gevonden in plugins/{source}."
+import-empty: "<red>Hologram {hologram} heeft geen tekstregels ({skipped} voorwerp-, kop- of entiteitsregels worden niet geïmporteerd)."
+import-done: "<green>Bord {name} toont nu {lines} regels op {pages} pagina('s). Overgeslagen regels (voorwerpen, koppen, entiteiten): {skipped}."
+
+panel:
+  pages: "Pagina's"
+  edit-page: "Pagina bewerken"
+  empty: "Geen elementen op deze pagina."
+  element: "Element {number}"
+  type: "Type"
+  type-text: "Tekst"
+  type-image: "Afbeelding"
+  type-rect: "Rechthoek"
+  type-head: "Spelershoofd"
+  type-progress: "Voortgangsbalk"
+  type-bar: "Voortgangsbalk"
+  type-top: "Ranglijst"
+  type-leaderboard: "Ranglijst"
+  type-other: "Ander element"
+  remove-element: "Element verwijderen"
+  remove-element-confirm: "Dit element uit het concept verwijderen?"
+  remove-page-confirm: "Deze pagina en haar elementen uit het concept verwijderen?"
+  discard-confirm: "Alle niet-opgeslagen wijzigingen verwerpen?"
+  move-up: "Omhoog"
+  move-down: "Omlaag"
+  duplicate: "Dupliceren"
+  interval: "Seconden per pagina"
+  text: "Tekst"
+  preview: "Voorbeeld"
+  tab-edit: "Bewerken"
+  tab-areas: "Gebieden"
+  tab-fixed: "Vast"
+feature-needs: "<red>Hiervoor is “{name}” ({switch}) nodig, dat op deze server is uitgeschakeld."
+switches:
+  html-picker: "/boards als HTML-scherm met bordvoorbeelden (Core 0.90.0); uit: de knoppenlijst"
+  boards: "De hele plugin: borden worden getekend en reageren op klikken"
+  frame-protection: "Opgeslagen frames vastzetten en beschermen. Uit: frames kunnen worden verwijderd tot de muur is hersteld."
+  images: "Afbeeldingselementen en Snapshot-fotodiashows"
+  animations: "Geanimeerde GIF's worden afgespeeld (uit: alleen het eerste beeld)"
+  text: "Tekstelementen"
+  rectangles: "Gekleurde rechthoeken"
+  heads: "Spelersgezichten in kopelementen en ranglijsten"
+  progress: "Voortgangsbalken"
+  placeholders: "Ingebouwde placeholders zoals spelersnaam en aantal online"
+  countdowns: "Aftellingen in bordteksten"
+  placeholderapi: "PlaceholderAPI-placeholders in bordteksten"
+  per-player: "Borden met kijkersgegevens worden per speler getekend"
+  pages: "Borden wisselen door hun pagina's"
+  clicks: "Klikgebieden: commando's, berichten, stemmen, gastenboeken, paginaknoppen"
+  packets: "Borden alleen voor de client via pakketten (uit: echte voorwerplijsten)"
+  rankings: "Ranglijsten op borden en /boards top"
+  rankings-menu: "Ranglijstingang in het Core-spelersmenu"
+  offline-stats: "Opgeslagen statistieken van offline spelers lezen voor ranglijsten"
+  polls: "Peilingen: stemmen op borden en /boards poll"
+  vote-change: "Spelers mogen hun stem verplaatsen"
+  poll-deadlines: "Peilingen sluiten zichzelf op hun deadline"
+  guestbooks: "Gastenboeken: spelers laten een regel achter op een bord"
+  photos: "Snapshot-fotodiashows en /boards photos"
+  clock: "Klok van het spel in bordteksten"
+  navigation: "Persoonlijke paginanavigatie met knoppen"
+  editor: "Pagina-editor met privévoorbeeld"
+  render-info: "Renderdiagnose met /boards render"
+  tutorial: "Tutorial in het hoofdmenu"
+  glow: "Nieuwe borden gebruiken gloeiende frames"
+placeholder:
+  votes: "Stemmen van een peiling, of van één optie"
+  votes_percent: "Aandeel van één optie in procenten"
+  vote: "Optie waarop de speler heeft gestemd, of -"
+  poll_open: "true of false: de peiling neemt stemmen aan"
+  guestbook_count: "Berichten in een gastenboek"
+  guestbook_name: "Schrijver van het n-de nieuwste gastenboekbericht"
+  guestbook_text: "Tekst van het n-de nieuwste gastenboekbericht"
+  rank: "De plaats van de speler in een ranglijst"
+  rank_value: "De waarde van de speler in een ranglijst"
+  top_name: "Naam op een plaats van een ranglijst"
+  top_value: "Waarde op een plaats van een ranglijst"
+  board_count: "Geladen borden"
+switch-names:
+  html-picker: "HTML-bordkiezer"
+  boards: "Borden"
+  frame-protection: "Frame-bescherming"
+  images: "Afbeeldingen"
+  animations: "Geanimeerde GIF's"
+  text: "Tekst"
+  rectangles: "Rechthoeken"
+  heads: "Spelerskoppen"
+  progress: "Voortgangsbalken"
+  placeholders: "Ingebouwde placeholders"
+  countdowns: "Aftellingen"
+  placeholderapi: "PlaceholderAPI"
+  per-player: "Borden per speler"
+  pages: "Roterende pagina's"
+  clicks: "Klikgebieden"
+  packets: "Pakketmodus"
+  rankings: "Ranglijsten"
+  rankings-menu: "Ranglijsten in het spelersmenu"
+  offline-stats: "Offlinestatistieken voor ranglijsten"
+  polls: "Peilingen"
+  vote-change: "Stem verplaatsen"
+  poll-deadlines: "Peilingdeadlines"
+  guestbooks: "Gastenboeken"
+  photos: "Fotodiashows"
+  clock: "Klok van het spel"
+  navigation: "Persoonlijke paginanavigatie"
+  editor: "Pagina-editor"
+  render-info: "Renderdiagnose"
+  tutorial: "Tutorial"
+  glow: "Gloeiende frames voor nieuwe borden"
+config-broken: "<red>{file} is niet herladen: YAML-fout bij {problem}. Het bestand is ongewijzigd gelaten; de laatste werkende instellingen blijven in gebruik."
+new-board:
+  title: "Nieuw bord"
+  subtitle: "Naam en grootte, daarna de muur"
+  name: "Naam (a-z, 0-9, _ en -)"
+  width: "Breedte in frames"
+  height: "Hoogte in frames"
+  pick: "Muur kiezen"
+  pick-hint: "Kies de muur en klik daarna met links op het wandblok voor de linkerbovenhoek. De omtrek toont de grootte van het bord."
+  look-hint: "Muur kiezen sluit dit menu. Kijk naar het wandblok voor de linkerbovenhoek en klik in de chat op [Hier maken]."
+  edit-hint: "Een bestaand bord bewerken: /boards edit NAME"
+  pick-title: "Muur voor bord {name} ({size})"
+  pick-subtitle: "Klik met links op het wandblok voor de linkerbovenhoek"
+  look-line: "<gray>Kijk naar het wandblok voor de linkerbovenhoek van het bord van {size} en klik dan"
+  create-here: "<green>[Hier maken]"
+  name-none: "niet ingesteld"
+  chest-name: "Naam: {name}"
+  chest-type: "Klik: typ de naam"
+  chest-width: "Breedte: {width}"
+  chest-height: "Hoogte: {height}"
+  chest-change: "Linksklik: +1 · Rechtsklik: -1"
+  denied: "<red>Je mag geen borden maken."
+  apply: "Toepassen"
+  edit-board: "Een bord bewerken"
+
+area-flag:
+  click-boards: "Bordinteracties"
+  click-boards-desc: "Als je deze vlag weigert, werken bordknoppen, peilingen en gastenboeken op de aangeklikte tegel niet."
+  board-frame-protection: "Bordframebescherming"
+  board-frame-protection-desc: "Als je deze vlag weigert, annuleert Boards hier geen pogingen om bordframes te gebruiken, te beschadigen of te breken."
+  create-boards: "Borden maken"
+  create-boards-desc: "Als je deze vlag weigert, kunnen hier geen nieuwe borden worden geplaatst met hun linkerbovenste wandblok."
+
+qol:
+  import: "De inhoud van {name} vervangen door hologram {hologram} uit {source}?"
+  ranking: "Kies een ranglijst"
+  confirm-console: "Voer /boards confirm uit binnen 60 seconden."
+  expired: "Dit verzoek is verlopen. Bekijk het opnieuw."
+  clear-book: "{book} met {count} berichten leegmaken?"
+  set-deadline: "Deadline instellen ({time}, servertijd)"
+  clear-deadline: "Deadline wissen"
+  photos: "Kies een fotobron"
+  player: "Spelersnaam"
+  replace: "{elements} basiselementen en {pages} pagina's op {name} vervangen door {source}?"
+  remove: "{name} en zijn frames op {world} ({x}, {y}, {z}) verwijderen?"
+  resume: "Concept hervatten"
+  areas: "Klikgebieden"
+  vote: "Stemmen (poll:option)"
+  guestbook: "Gastenboek tekenen"
+  navigate: "Naar pagina navigeren"
+  target: "Doel"
+  x: "Links (x)"
+  y: "Boven (y)"
+  width: "Breedte in pixels"
+  height: "Hoogte in pixels"
+  preview-hint: "Het voorbeeld toont de klikbare rechthoeken met gele omtrek."
+  boards: "Borden"
+  edit: "{name} bewerken"
+  search: "Borden zoeken"
+  my-rankings: "Mijn ranglijsten"
+  open-rankings: "Ranglijsten openen"
+  confirm: "Bevestigen"
+  deadline: "Peilingdeadline"
+  server-time: "Sluitingstijd in de tijdzone van de server"
+  switch-board: "Je hebt niet-opgeslagen wijzigingen op {current}. Sla ze op of verwerp ze om {next} te openen, of hervat het bewerken."
+  previous: "Vorige pagina"
+  next: "Volgende pagina"
+  back: "Terug"
+
+wait-time: "Probeer het over {time} opnieuw."
+
+guestbook-shorten: "Kort je bericht in tot 60 tekens."
+
+board-overlap: "Deze tegel hoort bij {name}."
+
+action-unavailable: "Deze actie is niet beschikbaar."
+
+vote-confirm: "Stemmen op {option}? Je keuze is definitief."
+
+editor-fixed: "Vaste elementen"
+
+preview-capacity: "Alle 256 voorbeeldkaarten zijn in gebruik."
+
+board-heading: "Welkom"
+
+board-greeting: "Hallo"
+
+photo-missing: "Snapshot-fotomap ontbreekt. Maak en publiceer eerst een foto in Snapshot."
+
+photo-empty: "Geen foto's passen bij {source}. Voeg een passende foto toe in Snapshot."
+
+deadline-suspended: "Opgeschorte deadline voor {poll}: {time}"
+
+ranking-empty: "Nog geen scores"
+
+editor-large: "{page} heeft {count} items. Er worden er maximaal {limit} tegelijk getoond."
+
+editor-position: "Tekst verplaatsen"
+
+poll-reopening: "Het uitschakelen van deadlines zou {polls} heropenen."
+
+include-private: "Niet-gepubliceerde foto's meenemen"
+
+number-locale-name: "Getalnotatie"
+
+number-locale-help: "Taalinstelling voor numerieke placeholderwaarden, zoals de-DE."
+
+book-global-name: "Wachten over gastenboeken heen"
+
+book-global-help: "Minimum aantal seconden tussen handtekeningen in een willekeurig boek. Nul schakelt deze wachttijd uit."
+
+gif-limit-name: "Lange GIF-weergave"
+
+gif-limit-help: "Boven 120 frames toont truncate het begin en sample de volledige duur."
+
+editor-no-row: "Geen zichtbare tekstregel vrij. Verplaats tekst of begin een nieuwe pagina."
+ranking-choice: "{name} ({plugin})"
+ranking-none: "<gray>Geen plugin op deze server biedt nog een ranglijst aan."
+ranking-unknown: "<red>Geen plugin biedt de ranglijst {source} aan. /boards top toont ze allemaal."
+ranking-set: "<green>Bord {name} toont nu de ranglijst {source}."
+photos-choice-gallery: "galerij"
+photos-choice-newest: "nieuwste"
+html-picker:
+  empty: "Geen opgeslagen borden."

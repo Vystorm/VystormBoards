@@ -8,7 +8,15 @@
     "it": "Alcune scelte rapide per Vystorm Boards. Il resto resta predefinito.",
     "pt_br": "Algumas escolhas rápidas para Vystorm Boards. O resto fica no padrão.",
     "ru": "Несколько быстрых решений для Vystorm Boards. Остальное останется по умолчанию.",
-    "zh_cn": "Vystorm Boards 的几个快速选项，其余保持默认。"
+    "zh_cn": "Vystorm Boards 的几个快速选项，其余保持默认。",
+    "nl": "Een paar snelle keuzes voor Vystorm Boards. Al het andere blijft op de standaardwaarden.",
+    "pl": "Kilka szybkich wyborów dla Vystorm Boards. Wszystko inne zostaje przy domyślnych ustawieniach.",
+    "id": "Beberapa pilihan cepat untuk Vystorm Boards. Semua lainnya tetap memakai bawaan.",
+    "ja": "Vystorm Boards のいくつかの簡単な選択です。それ以外は初期設定のままです。",
+    "ko": "Vystorm Boards의 몇 가지 간단한 선택입니다. 나머지는 기본값 그대로입니다.",
+    "tr": "Vystorm Boards için birkaç hızlı seçim. Geri kalan her şey varsayılan ayarlarda kalır.",
+    "vi": "Vài lựa chọn nhanh cho Vystorm Boards. Mọi thứ khác giữ nguyên mặc định.",
+    "el": "Μερικές γρήγορες επιλογές για το Vystorm Boards. Όλα τα υπόλοιπα μένουν στις προεπιλογές."
   },
   "questions": [
     {
@@ -21,7 +29,15 @@
         "it": "Attivare le classifiche?",
         "pt_br": "Ativar rankings?",
         "ru": "Включить таблицы лидеров?",
-        "zh_cn": "启用排行榜？"
+        "zh_cn": "启用排行榜？",
+        "nl": "Ranglijsten inschakelen?",
+        "pl": "Włączyć rankingi?",
+        "id": "Aktifkan papan peringkat?",
+        "ja": "ランキングを有効にする？",
+        "ko": "순위표를 켤까요?",
+        "tr": "Lider tabloları etkinleştirilsin mi?",
+        "vi": "Bật bảng xếp hạng?",
+        "el": "Να ενεργοποιηθούν οι πίνακες κατάταξης;"
       },
       "type": "choice",
       "recommended": "on",
@@ -36,7 +52,15 @@
             "it": "Attivo",
             "pt_br": "Ligado",
             "ru": "Вкл.",
-            "zh_cn": "开启"
+            "zh_cn": "开启",
+            "nl": "Aan",
+            "pl": "Włączone",
+            "id": "Aktif",
+            "ja": "オン",
+            "ko": "켜짐",
+            "tr": "Açık",
+            "vi": "Bật",
+            "el": "Ενεργό"
           },
           "set": {
             "config.yml:leaderboards.enabled": true
@@ -52,7 +76,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wyłączone",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "꺼짐",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:leaderboards.enabled": false
@@ -70,7 +102,15 @@
         "it": "Attivare i sondaggi?",
         "pt_br": "Ativar enquetes?",
         "ru": "Включить опросы?",
-        "zh_cn": "启用投票？"
+        "zh_cn": "启用投票？",
+        "nl": "Peilingen inschakelen?",
+        "pl": "Włączyć ankiety?",
+        "id": "Aktifkan jajak pendapat?",
+        "ja": "投票を有効にする？",
+        "ko": "투표를 켤까요?",
+        "tr": "Anketler etkinleştirilsin mi?",
+        "vi": "Bật bình chọn?",
+        "el": "Να ενεργοποιηθούν οι ψηφοφορίες;"
       },
       "type": "choice",
       "recommended": "on",
@@ -85,7 +125,15 @@
             "it": "Attivo",
             "pt_br": "Ligado",
             "ru": "Вкл.",
-            "zh_cn": "开启"
+            "zh_cn": "开启",
+            "nl": "Aan",
+            "pl": "Włączone",
+            "id": "Aktif",
+            "ja": "オン",
+            "ko": "켜짐",
+            "tr": "Açık",
+            "vi": "Bật",
+            "el": "Ενεργό"
           },
           "set": {
             "config.yml:polls.enabled": true
@@ -101,7 +149,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wyłączone",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "꺼짐",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:polls.enabled": false
@@ -119,7 +175,15 @@
         "it": "I giocatori possono cambiare voto?",
         "pt_br": "Jogadores podem mudar o voto?",
         "ru": "Можно ли менять голос?",
-        "zh_cn": "玩家可以更改投票吗？"
+        "zh_cn": "玩家可以更改投票吗？",
+        "nl": "Mogen spelers hun stem wijzigen?",
+        "pl": "Czy gracze mogą zmieniać swój głos?",
+        "id": "Bolehkah pemain mengubah suaranya?",
+        "ja": "プレイヤーは投票を変更できる？",
+        "ko": "플레이어가 투표를 바꿀 수 있게 할까요?",
+        "tr": "Oyuncular oylarını değiştirebilsin mi?",
+        "vi": "Người chơi có được đổi phiếu bầu không?",
+        "el": "Μπορούν οι παίκτες να αλλάζουν την ψήφο τους;"
       },
       "type": "choice",
       "recommended": "on",
@@ -134,7 +198,15 @@
             "it": "Attivo",
             "pt_br": "Ligado",
             "ru": "Вкл.",
-            "zh_cn": "开启"
+            "zh_cn": "开启",
+            "nl": "Aan",
+            "pl": "Włączone",
+            "id": "Aktif",
+            "ja": "オン",
+            "ko": "켜짐",
+            "tr": "Açık",
+            "vi": "Bật",
+            "el": "Ενεργό"
           },
           "set": {
             "config.yml:polls.allow-change": true
@@ -150,7 +222,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wyłączone",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "꺼짐",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:polls.allow-change": false
@@ -168,7 +248,15 @@
         "it": "Consentire i pannelli libro degli ospiti con brevi messaggi dei giocatori?",
         "pt_br": "Permitir painéis de livro de visitas com mensagens curtas dos jogadores?",
         "ru": "Разрешить табло гостевой книги с короткими сообщениями игроков?",
-        "zh_cn": "允许玩家在留言簿看板上留下简短留言？"
+        "zh_cn": "允许玩家在留言簿看板上留下简短留言？",
+        "nl": "Gastenboekborden toestaan waar spelers korte berichten achterlaten?",
+        "pl": "Zezwolić na tablice księgi gości, na których gracze zostawiają krótkie wiadomości?",
+        "id": "Izinkan papan buku tamu tempat pemain meninggalkan pesan singkat?",
+        "ja": "プレイヤーが短いメッセージを残せるゲストブック掲示板を許可する？",
+        "ko": "플레이어가 짧은 메시지를 남기는 방명록 게시판을 허용할까요?",
+        "tr": "Oyuncuların kısa mesaj bıraktığı ziyaretçi defteri panolarına izin verilsin mi?",
+        "vi": "Cho phép bảng sổ lưu bút nơi người chơi để lại tin nhắn ngắn?",
+        "el": "Να επιτρέπονται πίνακες βιβλίου επισκεπτών όπου οι παίκτες αφήνουν σύντομα μηνύματα;"
       },
       "type": "choice",
       "recommended": "on",
@@ -183,7 +271,15 @@
             "it": "Attivo",
             "pt_br": "Ligado",
             "ru": "Вкл.",
-            "zh_cn": "开启"
+            "zh_cn": "开启",
+            "nl": "Aan",
+            "pl": "Włączone",
+            "id": "Aktif",
+            "ja": "オン",
+            "ko": "켜짐",
+            "tr": "Açık",
+            "vi": "Bật",
+            "el": "Ενεργό"
           },
           "set": {
             "config.yml:guestbooks.enabled": true
@@ -199,7 +295,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wyłączone",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "꺼짐",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:guestbooks.enabled": false

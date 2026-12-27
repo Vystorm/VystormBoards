@@ -1,0 +1,475 @@
+usage-create: "<gray>/boards create NAME WIDTH HEIGHT – κοίτα το μπλοκ τοίχου που θα είναι η πάνω αριστερή γωνία."
+usage-create-console: "<gray>/boards create NAME WIDTH HEIGHT WORLD X Y Z north|east|south|west – μπλοκ τοίχου της πάνω αριστερής γωνίας και η πλευρά που κοιτάζει ο πίνακας."
+usage-remove: "<gray>/boards remove NAME"
+denied: "<red>Δεν έχεις άδεια για αυτό."
+player-only: "<red>Εκτέλεσε το μέσα στο παιχνίδι."
+reloaded: "<green>Το Vystorm Boards επαναφορτώθηκε ({count} πίνακες)."
+list-header: "<gold>Πίνακες ({count}):"
+list-entry: "<gray>- <yellow>{name}</yellow> {size} στο {where}"
+bad-name: "<red>Τα ονόματα μπορούν να έχουν a-z, 0-9, _ και - (το πολύ 32)."
+bad-size: "<red>Το πλάτος και το ύψος πρέπει να είναι 1 έως 16 πλαίσια."
+exists: "<red>Υπάρχει ήδη πίνακας με όνομα {name}."
+look-at-wall: "<red>Κοίτα την πλευρά ενός μπλοκ τοίχου (το πολύ 10 μπλοκ μακριά)."
+no-room: "<red>Δεν υπάρχει χώρος στο {x} {y} {z}: χρειάζεται συμπαγής τοίχος πίσω και ελεύθερος χώρος μπροστά."
+created: "<green>Ο πίνακας <yellow>{name}</yellow> ({size}) δημιουργήθηκε. Επεξεργάσου τον στο boards.yml και μετά /boards reload."
+removed: "<green>Ο πίνακας {name} αφαιρέθηκε ({frames} πλαίσια)."
+unknown-board: "<red>Δεν υπάρχει πίνακας με όνομα {name}."
+failed: "<red>Δεν πέτυχε· οι λεπτομέρειες είναι στο αρχείο καταγραφής του διακομιστή."
+info: "<gold>{name}</gold> <gray>{size} πλαίσια ({pixels} px) στο {where} – {elements} στοιχεία, {pages} σελίδες, {clicks} περιοχές κλικ, {mode}, χάρτες {maps}"
+info-per-player: "σχεδιάζεται ανά παίκτη"
+info-shared: "μία εικόνα για όλους"
+click-cooldown: "<red>Όχι ακόμη – δοκίμασε ξανά σε {seconds} δ."
+# κατατάξεις (στοιχεία "top")
+top-disabled: "<red>Οι κατατάξεις είναι απενεργοποιημένες (leaderboards.enabled στο config.yml)."
+top-list-header: "<gold>Κατατάξεις στους πίνακές σου ({count}):</gold> <gray>κάνε κλικ σε μία για να δεις τις πρώτες θέσεις"
+top-list-entry: "<gray>- <yellow>{name}</yellow> <dark_gray>{source}</dark_gray> – {players} παίκτες"
+top-unknown: "<red>Άγνωστη πηγή κατάταξης {source}. Χρησιμοποίησε stat:NAME, placeholder:%...%, objective:NAME, minigames:COURSE ή NAMESPACE:KEY για κατάταξη άλλου plugin Vystorm."
+top-header: "<gold>{name}</gold> <dark_gray>({source}, {players} παίκτες)"
+top-entry: "<gray>#{rank} <white>{name}</white> <yellow>{value}"
+top-empty: "<gray>Δεν υπάρχουν ακόμη τιμές – συλλέγονται όσο οι παίκτες είναι συνδεδεμένοι."
+top-reset-ask: "<yellow>Διαγραφή όλων των αποθηκευμένων τιμών του {source};"
+top-reset: "<green>Η κατάταξη {source} μηδενίστηκε· γεμίζει ξανά από τους συνδεδεμένους παίκτες και τα αποθηκευμένα στατιστικά."
+top-reset-objective: "<red>Οι κατατάξεις του scoreboard προέρχονται ζωντανά από το scoreboard· μηδένισε εκεί τον στόχο."
+top-reset-minigames: "<red>Οι χρόνοι διαδρομών προέρχονται από το Vystorm Minigames· μηδένισέ τους εκεί."
+top-reset-ranking: "<red>Αυτή η κατάταξη ανήκει σε άλλο plugin· το Boards δεν κρατά τιμές της."
+top-registered-header: "<gold>Κατατάξεις από άλλα plugins Vystorm ({count}):</gold> <gray>κάνε κλικ σε μία για να δεις τις πρώτες θέσεις"
+top-registered-entry: "<gray>- <yellow>{name}</yellow> <dark_gray>{source}</dark_gray> – {plugin}"
+rankings-header: "<gold>Κατατάξεις του {player}:"
+rankings-none: "<gray>Δεν είναι ακόμη σε καμία κατάταξη."
+rankings-line: "<gray>- {name}: <yellow>#{rank}</yellow> ({value})"
+menu-rankings: "<gold>Κατατάξεις του {player}"
+menu-rankings-line: "<gray>{name}: <yellow>#{rank}</yellow> <dark_gray>({value})"
+menu-rankings-click: "<dark_gray>Κλικ: εμφάνιση στη συνομιλία"
+# ψηφοφορίες (περιοχές κλικ με "vote")
+vote-cast: "<green>Ψήφισες <yellow>{option}</yellow>."
+vote-changed: "<green>Η ψήφος σου πηγαίνει πλέον στο <yellow>{option}</yellow>."
+vote-same: "<gray>Έχεις ήδη ψηφίσει <yellow>{option}</yellow>."
+vote-locked: "<red>Έχεις ήδη ψηφίσει {option}· οι ψήφοι δεν αλλάζουν."
+vote-closed: "<red>Αυτή η ψηφοφορία έχει κλείσει."
+poll-disabled: "<red>Οι ψηφοφορίες είναι απενεργοποιημένες (polls.enabled στο config.yml)."
+poll-bad-id: "<red>Τα ID ψηφοφοριών μπορούν να έχουν a-z, 0-9, _ και - (το πολύ 32)."
+poll-unknown: "<red>Δεν υπάρχει ψηφοφορία με όνομα {poll} (ούτε ψήφοι ούτε κουμπί πίνακα)."
+poll-list-header: "<gold>Ψηφοφορίες ({count}):</gold> <gray>κάνε κλικ σε μία για τα αποτελέσματα"
+poll-list-empty: "<gray>Δεν υπάρχουν ακόμη ψηφοφορίες. Πρόσθεσε σε έναν πίνακα μια περιοχή κλικ με vote: \"poll:option\"."
+poll-list-entry: "<gray>- <yellow>{poll}</yellow> – {votes} ψήφοι, {state}"
+poll-header: "<gold>Ψηφοφορία {poll}</gold> <gray>– {votes} ψήφοι, {state}"
+poll-option: "<gray>{bar} <white>{option}</white> <yellow>{count}</yellow> ({percent} %)"
+poll-state-open: "ανοιχτή"
+poll-state-closed: "κλειστή"
+poll-closed: "<green>Η ψηφοφορία {poll} έκλεισε – τα κουμπιά του πίνακα δεν δέχονται πια ψήφους."
+poll-opened: "<green>Η ψηφοφορία {poll} άνοιξε ξανά."
+poll-reset-ask: "<yellow>Διαγραφή και των {votes} ψήφων της ψηφοφορίας {poll};"
+poll-reset: "<green>Η ψηφοφορία {poll} μηδενίστηκε (αφαιρέθηκαν {votes} ψήφοι)."
+button-confirm: "<red>[Επιβεβαίωση μηδενισμού]"
+button-close: "<yellow>[Κλείσιμο ψηφοφορίας]"
+button-open: "<green>[Άνοιγμα ψηφοφορίας]"
+button-reset: "<red>[Μηδενισμός ψήφων]"
+button-refresh: "<gray>[Ανανέωση]"
+render-status: "<gray>Οι πίνακες σχεδιάζονται ως <gold>{mode}</gold> (render-mode: {configured}). <dark_gray>{reason}"
+render-stats: "<gray>Τοίχοι πακέτων <white>{walls}</white>, θεατές <white>{viewers}</white>, πλαίσια μόνο client <white>{frames}</white>· στάλθηκαν <white>{spawns}</white> εμφανίσεις πλαισίων και <white>{maps}</white> ενημερώσεις χαρτών ({pixels} pixel, περίπου {kib} KiB πριν τη συμπίεση), <white>{clicks}</white> κλικ· ID σε χρήση {mapids} χάρτες / {entityids} πλαίσια· tick Core μ.ο. {avg} µs, μέγ. {max} µs."
+
+# Το /boards μέσω Vystorm Core: περιγραφή, βοήθεια και συμπλήρωση με Tab ανά παίκτη. Τα "aliases" στο commands.boards είναι πρόσθετες
+# βασικές εντολές (σε όλο τον διακομιστή, ο διαχειριστής επιλέγει τις γλώσσες: ρύθμιση Core commands.localized-aliases)· τα "name" και
+# "aliases" μιας υποεντολής γίνονται δεκτά σε κάθε γλώσσα, τα αγγλικά λειτουργούν πάντα.
+# Ημέρες πριν από την αντίστροφη μέτρηση πίνακα ({countdown:2026-12-24T18:00}), π.χ. "3μ 04:12:09".
+countdown-days: "{days}μ"
+
+poll-deadline: "<gray>Προθεσμία ψηφοφορίας {poll}: {time}"
+poll-deadline-none: "<gray>Η ψηφοφορία {poll} δεν έχει προθεσμία."
+poll-deadline-invalid: "<red>Χρησιμοποίησε μελλοντική ημερομηνία/ώρα όπως 2026-12-24T18:00 (ώρα διακομιστή) ή clear."
+
+commands:
+  boards:
+    description: "Διαφημιστικοί πίνακες: δημιουργία, λίστα και διαγραφή πινάκων, κατατάξεων και ψηφοφοριών"
+    aliases: []
+    sub:
+      confirm:
+        name: confirm
+        aliases: []
+        description: "Επιβεβαίωση"
+      edit:
+        name: edit
+        aliases: []
+        description: "Επεξεργαστής σελίδων πίνακα"
+        args:
+          name: NAME
+      create:
+        name: create
+        aliases: []
+        description: "Κρέμασε έναν νέο πίνακα στον τοίχο που κοιτάς (πάνω αριστερή γωνία)· από την κονσόλα με κόσμο, θέση και προσανατολισμό"
+        args:
+          name: NAME
+          width: WIDTH
+          height: HEIGHT
+          world: WORLD
+          x: X
+          "y": "Y"
+          z: Z
+          facing: "north|east|south|west"
+      info:
+        name: info
+        aliases: []
+        description: "Μέγεθος, θέση, στοιχεία, σελίδες και περιοχές κλικ ενός πίνακα"
+        args:
+          name: NAME
+      list:
+        name: list
+        aliases: []
+        description: "Όλοι οι πίνακες με μέγεθος και θέση"
+      deadline:
+        name: deadline
+        aliases: []
+        description: "Εμφάνιση ή ορισμός προθεσμίας ψηφοφορίας σε ώρα διακομιστή· το clear την αφαιρεί"
+        args:
+          id: ID
+          time: "TIME|set|clear"
+      poll:
+        name: poll
+        aliases: []
+        description: "Όλες οι ψηφοφορίες ή τα αποτελέσματα μίας· κλείσιμο, άνοιγμα ή μηδενισμός"
+        args:
+          id: ID
+          action: "κλείσιμο|άνοιγμα|μηδενισμός"
+          confirm: confirm
+      guestbook:
+        name: guestbook
+        aliases: []
+        description: "Καταχωρίσεις βιβλίου επισκεπτών: λίστα, αφαίρεση μίας ή εκκαθάριση"
+        args:
+          id: ID
+          action: "remove|clear"
+          number: ID
+      photos:
+        name: photos
+        aliases: []
+        description: "Μετατροπή ενός πίνακα σε παρουσίαση φωτογραφιών Snapshot"
+        args:
+          name: NAME
+          source: SOURCE
+      import:
+        name: "import"
+        aliases: []
+        description: "Τοποθέτηση του κειμένου ενός ολογράμματος DecentHolograms ή FancyHolograms σε πίνακα"
+        args:
+          name: NAME
+          source: SOURCE
+          hologram: HOLOGRAM
+      ranking:
+        name: ranking
+        aliases: []
+        description: "Εμφάνιση οποιασδήποτε κατάταξης των plugins σου σε πίνακα"
+        args:
+          name: NAME
+          source: SOURCE
+      reload:
+        name: reload
+        aliases: []
+        description: "Επαναφόρτωση αρχείων ρυθμίσεων, πινάκων και γλώσσας"
+      remove:
+        name: remove
+        aliases: []
+        description: "Αφαίρεση ενός πίνακα και των πλαισίων αντικειμένων του"
+        args:
+          name: NAME
+      render:
+        name: render
+        aliases: []
+        description: "Τρόπος απόδοσης σε χρήση και μετρητές πακέτων"
+      top:
+        name: top
+        aliases: []
+        description: "Κατατάξεις σε χρήση, οι πρώτες θέσεις μιας πηγής ή μηδενισμός των αποθηκευμένων τιμών της"
+        args:
+          source: SOURCE
+          action: reset
+          confirm: confirm
+    values:
+      close: "κλείσιμο"
+      open: "άνοιγμα"
+      reset: "μηδενισμός"
+      confirm: "επιβεβαίωση"
+navigation-invalid: "<red>Αυτό το κουμπί σελίδας έχει μη έγκυρο προορισμό ή ο πίνακας δεν έχει σελίδες."
+navigation-auto: "<green>Η αυτόματη εναλλαγή σελίδων συνεχίστηκε."
+navigation-page: "<gray>Σελίδα {page} από {pages}."
+feature-off: "<red>Αυτή η λειτουργία είναι απενεργοποιημένη σε αυτόν τον διακομιστή."
+
+# Δωρεάν έκδοση λειτουργίας: επεξεργαστής
+editor:
+  title: "Επεξεργαστής σελίδων πίνακα"
+  usage: "Χρησιμοποίησε το /boards edit NAME για να επεξεργαστείς έναν πίνακα."
+  page: "Σελίδα {page}"
+  elements: "{count} στοιχεία"
+  add-page: "Προσθήκη κενής σελίδας"
+  interval: "Εναλλαγή κάθε {seconds}δ"
+  interval-prompt: "Δευτερόλεπτα ανά σελίδα (1–3600)"
+  save: "Έλεγχος και εφαρμογή"
+  discard: "Απόρριψη πρόχειρου"
+  element-hint: "Κλικ: επεξεργασία κειμένου. Shift-κλικ: αφαίρεση στοιχείου. Δεξί κλικ για μετακίνηση κειμένου."
+  back: "Πίσω στις σελίδες"
+  add-text: "Προσθήκη κειμένου"
+  text-prompt: "Κείμενο (έως 240 χαρακτήρες)"
+  duplicate: "Διπλασιασμός σελίδας"
+  earlier: "Μετακίνηση σελίδας νωρίτερα"
+  later: "Μετακίνηση σελίδας αργότερα"
+  remove-page: "Αφαίρεση σελίδας"
+  preview: "Προεπισκόπηση σε ιδιωτικό χάρτη"
+  preview-item: "Προεπισκόπηση πρόχειρου πίνακα"
+  preview-ready: "<green>Κράτα τον χάρτη προεπισκόπησης. Ορατός μόνο σε εσένα για δύο λεπτά. Το /boards edit σε επιστρέφει στο πρόχειρό σου."
+  confirm: "Εφαρμογή αυτού του πρόχειρου στον ενεργό πίνακα; Άλλες επεξεργασίες στο boards.yml θα εμποδίσουν την αποθήκευση."
+  save-saved: "<green>Ο πίνακας αποθηκεύτηκε."
+  save-conflict: "<red>Το boards.yml άλλαξε. Άνοιξε ξανά τον επεξεργαστή· δεν αντικαταστάθηκε τίποτα."
+  save-failed: "<red>Δεν ήταν δυνατή η αποθήκευση. Το πρόχειρό σου παραμένει ανοιχτό."
+  invalid: "<red>Μη έγκυρη τιμή ή συμπληρώθηκε το όριο του επεξεργαστή: 32 σελίδες, 45 στοιχεία ανά σελίδα."
+  inventory-full: "<red>Άδειασε μια θέση στο inventory για τον χάρτη προεπισκόπησης."
+  unavailable: "<red>Ο επεξεργαστής ή η προεπισκόπηση δεν είναι διαθέσιμα. Έλεγξε τον πίνακα και το αρχείο καταγραφής του διακομιστή."
+guestbook:
+  title: "Βιβλίο επισκεπτών"
+  question: "Άφησε ένα σύντομο μήνυμα (έως 60 χαρακτήρες)."
+  written: "<green>✍ Ευχαριστούμε – η καταχώρισή σου είναι στον πίνακα."
+  empty: "<red>Γράψε πρώτα μερικές λέξεις."
+  cooldown: "<red>Μπορείς να γράψεις ξανά σε {seconds} δ."
+  disabled: "<gray>Τα βιβλία επισκεπτών είναι απενεργοποιημένα σε αυτόν τον διακομιστή."
+  none: "<gray>Κανένα βιβλίο επισκεπτών δεν έχει ακόμη καταχωρίσεις."
+  list-entry: "<gray>- <yellow>{book}</yellow> – {count} καταχωρίσεις"
+  empty-book: "<gray>Το βιβλίο επισκεπτών {book} είναι άδειο."
+  header: "<gold>Βιβλίο επισκεπτών {book} ({count}, πρώτα τα νεότερα):"
+  line: "<gray>{number}. <white>{player}</white>: {text}"
+  remove-button: "<red>[διαγραφή]"
+  removed: "<green>Η καταχώριση {number} αφαιρέθηκε από το {book}."
+  no-entry: "<red>Το {book} δεν έχει καταχώριση {number}."
+  cleared: "<green>Το {book} καθαρίστηκε ({count} καταχωρίσεις)."
+photos-set: "<green>Ο πίνακας {name} δείχνει πλέον φωτογραφίες Snapshot ({source})."
+photos-usage: "<gray>/boards photos NAME [gallery | newest | player:NAME]"
+import-usage: "<gray>/boards import BOARD decentholograms|fancyholograms HOLOGRAM"
+import-missing: "<red>Δεν βρέθηκε ολόγραμμα {hologram} στο plugins/{source}."
+import-empty: "<red>Το ολόγραμμα {hologram} δεν έχει γραμμές κειμένου ({skipped} γραμμές αντικειμένων, κεφαλιών ή οντοτήτων δεν εισάγονται)."
+import-done: "<green>Ο πίνακας {name} δείχνει πλέον {lines} γραμμές σε {pages} σελίδες. Γραμμές που παραλείφθηκαν (αντικείμενα, κεφάλια, οντότητες): {skipped}."
+
+panel:
+  pages: "Σελίδες"
+  edit-page: "Επεξεργασία σελίδας"
+  empty: "Δεν υπάρχουν στοιχεία σε αυτή τη σελίδα."
+  element: "Στοιχείο {number}"
+  type: "Τύπος"
+  type-text: "Κείμενο"
+  type-image: "Εικόνα"
+  type-rect: "Ορθογώνιο"
+  type-head: "Κεφάλι παίκτη"
+  type-progress: "Γραμμή προόδου"
+  type-bar: "Γραμμή προόδου"
+  type-top: "Κατάταξη"
+  type-leaderboard: "Κατάταξη"
+  type-other: "Άλλο στοιχείο"
+  remove-element: "Αφαίρεση στοιχείου"
+  remove-element-confirm: "Αφαίρεση αυτού του στοιχείου από το πρόχειρο;"
+  remove-page-confirm: "Αφαίρεση αυτής της σελίδας και των στοιχείων της από το πρόχειρο;"
+  discard-confirm: "Απόρριψη όλων των μη αποθηκευμένων αλλαγών;"
+  move-up: "Μετακίνηση πάνω"
+  move-down: "Μετακίνηση κάτω"
+  duplicate: "Διπλασιασμός"
+  interval: "Δευτερόλεπτα ανά σελίδα"
+  text: "Κείμενο"
+  preview: "Προεπισκόπηση"
+  tab-edit: "Αλλαγή"
+  tab-areas: "Περιοχές"
+  tab-fixed: "Σταθερά"
+feature-needs: "<red>Αυτό απαιτεί το «{name}» ({switch}), που είναι απενεργοποιημένο σε αυτόν τον διακομιστή."
+switches:
+  html-picker: "Το /boards ως οθόνη HTML με προεπισκοπήσεις πινάκων (Core 0.90.0)· ανενεργό: η λίστα κουμπιών"
+  boards: "Ολόκληρο το plugin: οι πίνακες σχεδιάζονται και αντιδρούν σε κλικ"
+  frame-protection: "Στερέωση και προστασία αποθηκευμένων πλαισίων. Όταν είναι ανενεργό, τα πλαίσια μπορούν να αφαιρεθούν μέχρι να αποκατασταθεί ο τοίχος."
+  images: "Στοιχεία εικόνας και παρουσιάσεις φωτογραφιών Snapshot"
+  animations: "Παίζουν κινούμενα GIF (ανενεργό: μόνο το πρώτο καρέ)"
+  text: "Στοιχεία κειμένου"
+  rectangles: "Χρωματιστά ορθογώνια"
+  heads: "Πρόσωπα παικτών σε στοιχεία κεφαλιού και κατατάξεις"
+  progress: "Γραμμές προόδου"
+  placeholders: "Ενσωματωμένα placeholders όπως όνομα παίκτη και αριθμός συνδεδεμένων"
+  countdowns: "Αντίστροφες μετρήσεις στα κείμενα πινάκων"
+  placeholderapi: "Placeholders PlaceholderAPI στα κείμενα πινάκων"
+  per-player: "Οι πίνακες με δεδομένα θεατή σχεδιάζονται ανά παίκτη"
+  pages: "Οι πίνακες εναλλάσσουν τις σελίδες τους"
+  clicks: "Περιοχές κλικ: εντολές, μηνύματα, ψήφοι, βιβλία επισκεπτών, κουμπιά σελίδων"
+  packets: "Πίνακες πακέτων μόνο για client (ανενεργό: πραγματικά πλαίσια αντικειμένων)"
+  rankings: "Κατατάξεις σε πίνακες και /boards top"
+  rankings-menu: "Καταχώριση κατατάξεων στο μενού παίκτη του Core"
+  offline-stats: "Ανάγνωση αποθηκευμένων στατιστικών παικτών εκτός σύνδεσης για κατατάξεις"
+  polls: "Ψηφοφορίες: ψήφοι σε πίνακες και /boards poll"
+  vote-change: "Οι παίκτες μπορούν να αλλάξουν την ψήφο τους"
+  poll-deadlines: "Οι ψηφοφορίες κλείνουν μόνες τους στην προθεσμία τους"
+  guestbooks: "Βιβλία επισκεπτών: οι παίκτες αφήνουν μια γραμμή σε έναν πίνακα"
+  photos: "Παρουσιάσεις φωτογραφιών Snapshot και /boards photos"
+  clock: "Ρολόι παιχνιδιού στα κείμενα πινάκων"
+  navigation: "Προσωπική πλοήγηση σελίδων με κουμπιά"
+  editor: "Επεξεργαστής σελίδων με ιδιωτική προεπισκόπηση"
+  render-info: "Διαγνωστικά απόδοσης με /boards render"
+  tutorial: "Οδηγός στο κύριο μενού"
+  glow: "Οι νέοι πίνακες χρησιμοποιούν λαμπερά πλαίσια"
+placeholder:
+  votes: "Οι ψήφοι μιας ψηφοφορίας ή μιας επιλογής"
+  votes_percent: "Μερίδιο μιας επιλογής σε ποσοστό"
+  vote: "Η επιλογή που ψήφισε ο παίκτης, ή -"
+  poll_open: "true ή false: η ψηφοφορία δέχεται ψήφους"
+  guestbook_count: "Καταχωρίσεις σε ένα βιβλίο επισκεπτών"
+  guestbook_name: "Συντάκτης της ν-οστής νεότερης καταχώρισης βιβλίου επισκεπτών"
+  guestbook_text: "Κείμενο της ν-οστής νεότερης καταχώρισης βιβλίου επισκεπτών"
+  rank: "Η θέση του παίκτη σε μια κατάταξη"
+  rank_value: "Η τιμή του παίκτη σε μια κατάταξη"
+  top_name: "Όνομα σε μια θέση κατάταξης"
+  top_value: "Τιμή σε μια θέση κατάταξης"
+  board_count: "Φορτωμένοι πίνακες"
+switch-names:
+  html-picker: "Επιλογέας πινάκων HTML"
+  boards: "Πίνακες"
+  frame-protection: "Προστασία πλαισίων"
+  images: "Εικόνες"
+  animations: "Κινούμενα GIF"
+  text: "Κείμενο"
+  rectangles: "Ορθογώνια"
+  heads: "Κεφάλια παικτών"
+  progress: "Γραμμές προόδου"
+  placeholders: "Ενσωματωμένα placeholders"
+  countdowns: "Αντίστροφες μετρήσεις"
+  placeholderapi: "PlaceholderAPI"
+  per-player: "Πίνακες ανά παίκτη"
+  pages: "Εναλλασσόμενες σελίδες"
+  clicks: "Περιοχές κλικ"
+  packets: "Λειτουργία πακέτων"
+  rankings: "Κατατάξεις"
+  rankings-menu: "Κατατάξεις στο μενού παίκτη"
+  offline-stats: "Στατιστικά εκτός σύνδεσης για κατατάξεις"
+  polls: "Ψηφοφορίες"
+  vote-change: "Μετακίνηση ψήφου"
+  poll-deadlines: "Προθεσμίες ψηφοφοριών"
+  guestbooks: "Βιβλία επισκεπτών"
+  photos: "Παρουσιάσεις φωτογραφιών"
+  clock: "Ρολόι παιχνιδιού"
+  navigation: "Προσωπική πλοήγηση σελίδων"
+  editor: "Επεξεργαστής σελίδων"
+  render-info: "Διαγνωστικά απόδοσης"
+  tutorial: "Οδηγός"
+  glow: "Λαμπερά πλαίσια για νέους πίνακες"
+config-broken: "<red>Το {file} δεν επαναφορτώθηκε: σφάλμα YAML στο {problem}. Το αρχείο έμεινε αμετάβλητο· οι τελευταίες λειτουργικές ρυθμίσεις παραμένουν σε χρήση."
+new-board:
+  title: "Νέος πίνακας"
+  subtitle: "Όνομα και μέγεθος, μετά ο τοίχος"
+  name: "Όνομα (a-z, 0-9, _ και -)"
+  width: "Πλάτος σε πλαίσια"
+  height: "Ύψος σε πλαίσια"
+  pick: "Επιλογή τοίχου"
+  pick-hint: "Επίλεξε τον τοίχο και μετά κάνε αριστερό κλικ στο μπλοκ τοίχου για την πάνω αριστερή γωνία. Το περίγραμμα δείχνει το μέγεθος του πίνακα."
+  look-hint: "Η επιλογή τοίχου κλείνει αυτό το μενού. Κοίτα το μπλοκ τοίχου για την πάνω αριστερή γωνία και κάνε κλικ στο [Δημιουργία εδώ] στη συνομιλία."
+  edit-hint: "Για επεξεργασία υπάρχοντος πίνακα: /boards edit NAME"
+  pick-title: "Τοίχος για τον πίνακα {name} ({size})"
+  pick-subtitle: "Αριστερό κλικ στο μπλοκ τοίχου για την πάνω αριστερή γωνία"
+  look-line: "<gray>Κοίτα το μπλοκ τοίχου για την πάνω αριστερή γωνία του πίνακα {size} και μετά κάνε κλικ"
+  create-here: "<green>[Δημιουργία εδώ]"
+  name-none: "μη ορισμένο"
+  chest-name: "Όνομα: {name}"
+  chest-type: "Κλικ: πληκτρολόγησε το όνομα"
+  chest-width: "Πλάτος: {width}"
+  chest-height: "Ύψος: {height}"
+  chest-change: "Αριστερό κλικ: +1 · Δεξί κλικ: -1"
+  denied: "<red>Δεν επιτρέπεται να δημιουργείς πίνακες."
+  apply: "Εφαρμογή"
+  edit-board: "Επεξεργασία πίνακα"
+
+area-flag:
+  click-boards: "Αλληλεπιδράσεις πινάκων"
+  click-boards-desc: "Η άρνηση αυτής της σημαίας απενεργοποιεί τα κουμπιά πινάκων, τις ψηφοφορίες και τα βιβλία επισκεπτών στο κλικαρισμένο πλακίδιο."
+  board-frame-protection: "Προστασία πλαισίων πινάκων"
+  board-frame-protection-desc: "Η άρνηση αυτής της σημαίας σταματά το Boards από το να ακυρώνει εδώ προσπάθειες χρήσης, ζημιάς ή σπασίματος πλαισίων πινάκων."
+  create-boards: "Δημιουργία πινάκων"
+  create-boards-desc: "Η άρνηση αυτής της σημαίας εμποδίζει την τοποθέτηση νέων πινάκων με το πάνω αριστερό μπλοκ τοίχου τους εδώ."
+
+qol:
+  import: "Αντικατάσταση του περιεχομένου του {name} με το ολόγραμμα {hologram} από το {source};"
+  ranking: "Επιλογή κατάταξης"
+  confirm-console: "Εκτέλεσε /boards confirm μέσα σε 60 δευτερόλεπτα."
+  expired: "Αυτό το αίτημα έληξε. Έλεγξέ το ξανά."
+  clear-book: "Εκκαθάριση του {book} με {count} καταχωρίσεις;"
+  set-deadline: "Ορισμός προθεσμίας ({time}, ώρα διακομιστή)"
+  clear-deadline: "Εκκαθάριση προθεσμίας"
+  photos: "Επιλογή πηγής φωτογραφιών"
+  player: "Όνομα παίκτη"
+  replace: "Αντικατάσταση {elements} βασικών στοιχείων και {pages} σελίδων στο {name} με το {source};"
+  remove: "Αφαίρεση του {name} και των πλαισίων του στον κόσμο {world} ({x}, {y}, {z});"
+  resume: "Συνέχεια πρόχειρου"
+  areas: "Περιοχές κλικ"
+  vote: "Ψήφος (poll:option)"
+  guestbook: "Υπογραφή βιβλίου επισκεπτών"
+  navigate: "Μετάβαση σε σελίδα"
+  target: "Στόχος"
+  x: "Αριστερά (x)"
+  y: "Πάνω (y)"
+  width: "Πλάτος σε pixel"
+  height: "Ύψος σε pixel"
+  preview-hint: "Η προεπισκόπηση περιγράφει με κίτρινο τα ορθογώνια που μπορούν να πατηθούν."
+  boards: "Πίνακες"
+  edit: "Επεξεργασία {name}"
+  search: "Αναζήτηση πινάκων"
+  my-rankings: "Οι κατατάξεις μου"
+  open-rankings: "Άνοιγμα κατατάξεων"
+  confirm: "Επιβεβαίωση"
+  deadline: "Προθεσμία ψηφοφορίας"
+  server-time: "Ώρα κλεισίματος στη ζώνη ώρας του διακομιστή"
+  switch-board: "Έχεις μη αποθηκευμένες αλλαγές στο {current}. Αποθήκευσέ τες ή απόρριψέ τες για να ανοίξεις το {next}, ή συνέχισε την επεξεργασία."
+  previous: "Προηγούμενη σελίδα"
+  next: "Επόμενη σελίδα"
+  back: "Πίσω"
+
+wait-time: "Δοκίμασε ξανά σε {time}."
+
+guestbook-shorten: "Συντόμευσε την καταχώρισή σου στους 60 χαρακτήρες."
+
+board-overlap: "Αυτό το πλακίδιο ανήκει στο {name}."
+
+action-unavailable: "Αυτή η ενέργεια δεν είναι διαθέσιμη."
+
+vote-confirm: "Ψήφος για {option}; Η επιλογή σου είναι οριστική."
+
+editor-fixed: "Σταθερά στοιχεία"
+
+preview-capacity: "Και οι 256 χάρτες προεπισκόπησης χρησιμοποιούνται."
+
+board-heading: "Καλώς ήρθες"
+
+board-greeting: "Γεια σου"
+
+photo-missing: "Λείπει ο φάκελος φωτογραφιών Snapshot. Τράβηξε και δημοσίευσε πρώτα μια φωτογραφία στο Snapshot."
+
+photo-empty: "Καμία φωτογραφία δεν ταιριάζει με το {source}. Πρόσθεσε μια κατάλληλη φωτογραφία στο Snapshot."
+
+deadline-suspended: "Ανασταλμένη προθεσμία για το {poll}: {time}"
+
+ranking-empty: "Δεν υπάρχουν ακόμη βαθμολογίες"
+
+editor-large: "Το {page} έχει {count} καταχωρίσεις. Εμφανίζονται έως {limit} τη φορά."
+
+editor-position: "Μετακίνηση κειμένου"
+
+poll-reopening: "Η απενεργοποίηση των προθεσμιών θα ξανάνοιγε: {polls}."
+
+include-private: "Συμπερίληψη αδημοσίευτων φωτογραφιών"
+
+number-locale-name: "Τοπική ρύθμιση αριθμών"
+
+number-locale-help: "Τοπική ρύθμιση των αριθμητικών τιμών placeholder, όπως de-DE."
+
+book-global-name: "Αναμονή ανάμεσα στα βιβλία επισκεπτών"
+
+book-global-help: "Ελάχιστα δευτερόλεπτα μεταξύ υπογραφών σε οποιοδήποτε βιβλίο. Το μηδέν απενεργοποιεί αυτή την αναμονή."
+
+gif-limit-name: "Αναπαραγωγή μεγάλων GIF"
+
+gif-limit-help: "Πάνω από 120 καρέ, το truncate δείχνει την αρχή και το sample καλύπτει όλη τη διάρκεια."
+
+editor-no-row: "Δεν υπάρχει ελεύθερη ορατή γραμμή κειμένου. Μετακίνησε κείμενο ή ξεκίνα νέα σελίδα."
+ranking-choice: "{name} ({plugin})"
+ranking-none: "<gray>Κανένα plugin σε αυτόν τον διακομιστή δεν προσφέρει ακόμη κατάταξη."
+ranking-unknown: "<red>Κανένα plugin δεν προσφέρει την κατάταξη {source}. Το /boards top τις εμφανίζει όλες."
+ranking-set: "<green>Ο πίνακας {name} δείχνει πλέον την κατάταξη {source}."
+photos-choice-gallery: "γκαλερί"
+photos-choice-newest: "νεότερα"
+html-picker:
+  empty: "Δεν υπάρχουν αποθηκευμένοι πίνακες."

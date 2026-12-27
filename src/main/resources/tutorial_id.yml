@@ -1,0 +1,13 @@
+title: 'Boards'
+permission: vystormboards.admin
+pages:
+  - title: 'Pasang papan'
+    text: |
+      Buka /boards, pilih Papan baru, masukkan nama dan ukuran, lalu pilih Pilih dinding. Ikuti petunjuk untuk memilih blok dinding kiri atas.
+  - title: 'Edit halaman'
+    text: |
+      Gunakan /boards edit NAME untuk mengedit papan yang ada. Tambah atau susun ulang halaman, edit teks, atur rotasi, konfigurasi area klik, dan lihat pratinjau sebelum menyimpan.
+  - title: 'Peringkat dan jajak pendapat'
+    text: |
+      Tampilkan papan peringkat dengan /boards top dan biarkan pemain memberi suara dalam jajak pendapat langsung di papan.
+      Ketik /boards help untuk melihat semua perintah.

@@ -1,0 +1,475 @@
+usage-create: "<gray>/boards create NAME WIDTH HEIGHT – lihat blok dinding yang akan menjadi sudut kiri atas."
+usage-create-console: "<gray>/boards create NAME WIDTH HEIGHT WORLD X Y Z north|east|south|west – blok dinding sudut kiri atas dan sisi yang dihadapi papan."
+usage-remove: "<gray>/boards remove NAME"
+denied: "<red>Kamu tidak punya izin untuk ini."
+player-only: "<red>Jalankan ini di dalam game."
+reloaded: "<green>Vystorm Boards dimuat ulang ({count} papan)."
+list-header: "<gold>Papan ({count}):"
+list-entry: "<gray>- <yellow>{name}</yellow> {size} di {where}"
+bad-name: "<red>Nama boleh berisi a-z, 0-9, _ dan - (maks. 32)."
+bad-size: "<red>Lebar dan tinggi harus 1 sampai 16 bingkai."
+exists: "<red>Papan bernama {name} sudah ada."
+look-at-wall: "<red>Lihat sisi blok dinding (maks. 10 blok)."
+no-room: "<red>Tidak ada ruang di {x} {y} {z}: butuh dinding padat di belakang dan ruang kosong di depan."
+created: "<green>Papan <yellow>{name}</yellow> ({size}) dibuat. Ubah di boards.yml, lalu /boards reload."
+removed: "<green>Papan {name} dihapus ({frames} bingkai)."
+unknown-board: "<red>Tidak ada papan bernama {name}."
+failed: "<red>Itu tidak berhasil; rinciannya ada di log server."
+info: "<gold>{name}</gold> <gray>{size} bingkai ({pixels} px) di {where} – {elements} elemen, {pages} halaman, {clicks} area klik, {mode}, peta {maps}"
+info-per-player: "digambar per pemain"
+info-shared: "satu gambar untuk semua orang"
+click-cooldown: "<red>Belum – coba lagi dalam {seconds} d."
+# peringkat (elemen "top")
+top-disabled: "<red>Peringkat dimatikan (leaderboards.enabled di config.yml)."
+top-list-header: "<gold>Peringkat di papanmu ({count}):</gold> <gray>klik salah satu untuk melihat peringkat teratas"
+top-list-entry: "<gray>- <yellow>{name}</yellow> <dark_gray>{source}</dark_gray> – {players} pemain"
+top-unknown: "<red>Sumber peringkat {source} tidak dikenal. Gunakan stat:NAME, placeholder:%...%, objective:NAME, minigames:COURSE, atau NAMESPACE:KEY untuk peringkat plugin Vystorm lain."
+top-header: "<gold>{name}</gold> <dark_gray>({source}, {players} pemain)"
+top-entry: "<gray>#{rank} <white>{name}</white> <yellow>{value}"
+top-empty: "<gray>Belum ada nilai – nilai dikumpulkan saat pemain online."
+top-reset-ask: "<yellow>Lupakan semua nilai tersimpan dari {source}?"
+top-reset: "<green>Peringkat {source} direset; terisi lagi dari pemain online dan statistik tersimpan."
+top-reset-objective: "<red>Peringkat scoreboard berasal langsung dari scoreboard; reset objective di sana."
+top-reset-minigames: "<red>Waktu lintasan berasal dari Vystorm Minigames; reset di sana."
+top-reset-ranking: "<red>Peringkat ini milik plugin lain; Boards tidak menyimpan nilainya."
+top-registered-header: "<gold>Peringkat dari plugin Vystorm lain ({count}):</gold> <gray>klik salah satu untuk melihat peringkat teratas"
+top-registered-entry: "<gray>- <yellow>{name}</yellow> <dark_gray>{source}</dark_gray> – {plugin}"
+rankings-header: "<gold>Peringkat {player}:"
+rankings-none: "<gray>Belum masuk peringkat mana pun."
+rankings-line: "<gray>- {name}: <yellow>#{rank}</yellow> ({value})"
+menu-rankings: "<gold>Peringkat {player}"
+menu-rankings-line: "<gray>{name}: <yellow>#{rank}</yellow> <dark_gray>({value})"
+menu-rankings-click: "<dark_gray>Klik: tampilkan di chat"
+# jajak pendapat (area klik dengan "vote")
+vote-cast: "<green>Kamu memilih <yellow>{option}</yellow>."
+vote-changed: "<green>Suaramu sekarang untuk <yellow>{option}</yellow>."
+vote-same: "<gray>Kamu sudah memilih <yellow>{option}</yellow>."
+vote-locked: "<red>Kamu sudah memilih {option}; suara tidak bisa diubah."
+vote-closed: "<red>Jajak pendapat ini sudah ditutup."
+poll-disabled: "<red>Jajak pendapat dimatikan (polls.enabled di config.yml)."
+poll-bad-id: "<red>ID jajak pendapat boleh berisi a-z, 0-9, _ dan - (maks. 32)."
+poll-unknown: "<red>Tidak ada jajak pendapat bernama {poll} (tanpa suara dan tanpa tombol papan)."
+poll-list-header: "<gold>Jajak pendapat ({count}):</gold> <gray>klik salah satu untuk melihat hasil"
+poll-list-empty: "<gray>Belum ada jajak pendapat. Tambahkan area klik dengan vote: \"poll:option\" ke sebuah papan."
+poll-list-entry: "<gray>- <yellow>{poll}</yellow> – {votes} suara, {state}"
+poll-header: "<gold>Jajak pendapat {poll}</gold> <gray>– {votes} suara, {state}"
+poll-option: "<gray>{bar} <white>{option}</white> <yellow>{count}</yellow> ({percent} %)"
+poll-state-open: "terbuka"
+poll-state-closed: "ditutup"
+poll-closed: "<green>Jajak pendapat {poll} ditutup – tombol papan tidak menerima suara lagi."
+poll-opened: "<green>Jajak pendapat {poll} dibuka lagi."
+poll-reset-ask: "<yellow>Hapus semua {votes} suara jajak pendapat {poll}?"
+poll-reset: "<green>Jajak pendapat {poll} direset ({votes} suara dihapus)."
+button-confirm: "<red>[Konfirmasi reset]"
+button-close: "<yellow>[Tutup jajak pendapat]"
+button-open: "<green>[Buka jajak pendapat]"
+button-reset: "<red>[Reset suara]"
+button-refresh: "<gray>[Segarkan]"
+render-status: "<gray>Papan digambar sebagai <gold>{mode}</gold> (render-mode: {configured}). <dark_gray>{reason}"
+render-stats: "<gray>Dinding paket <white>{walls}</white>, penonton <white>{viewers}</white>, bingkai hanya-klien <white>{frames}</white>; terkirim <white>{spawns}</white> spawn bingkai dan <white>{maps}</white> pembaruan peta ({pixels} piksel, sekitar {kib} KiB sebelum kompresi), <white>{clicks}</white> klik; ID terpakai {mapids} peta / {entityids} bingkai; tick Core rata-rata {avg} µs, maks. {max} µs."
+
+# /boards lewat Vystorm Core: deskripsi, bantuan, dan pelengkapan Tab per pemain. "aliases" di commands.boards adalah
+# perintah akar tambahan (seluruh server, admin memilih bahasanya: konfigurasi Core commands.localized-aliases); "name" dan
+# "aliases" subperintah diterima di semua bahasa, bahasa Inggris selalu berfungsi.
+# Hari di depan hitung mundur papan ({countdown:2026-12-24T18:00}), mis. "3h 04:12:09".
+countdown-days: "{days}h"
+
+poll-deadline: "<gray>Tenggat jajak pendapat {poll}: {time}"
+poll-deadline-none: "<gray>Jajak pendapat {poll} tidak punya tenggat."
+poll-deadline-invalid: "<red>Gunakan tanggal/waktu masa depan seperti 2026-12-24T18:00 (waktu server), atau clear."
+
+commands:
+  boards:
+    description: "Papan reklame: buat, daftar, dan hapus papan, peringkat, dan jajak pendapat"
+    aliases: []
+    sub:
+      confirm:
+        name: confirm
+        aliases: []
+        description: "Konfirmasi"
+      edit:
+        name: edit
+        aliases: []
+        description: "Editor halaman papan"
+        args:
+          name: NAME
+      create:
+        name: create
+        aliases: []
+        description: "Pasang papan baru di dinding yang kamu lihat (sudut kiri atas); dari konsol dengan dunia, posisi, dan arah hadap"
+        args:
+          name: NAME
+          width: WIDTH
+          height: HEIGHT
+          world: WORLD
+          x: X
+          "y": "Y"
+          z: Z
+          facing: "north|east|south|west"
+      info:
+        name: info
+        aliases: []
+        description: "Ukuran, posisi, elemen, halaman, dan area klik sebuah papan"
+        args:
+          name: NAME
+      list:
+        name: list
+        aliases: []
+        description: "Semua papan beserta ukuran dan posisinya"
+      deadline:
+        name: deadline
+        aliases: []
+        description: "Tampilkan atau atur tenggat jajak pendapat dalam waktu server; clear menghapusnya"
+        args:
+          id: ID
+          time: "TIME|set|clear"
+      poll:
+        name: poll
+        aliases: []
+        description: "Semua jajak pendapat, atau hasil satu jajak pendapat; tutup, buka, atau reset"
+        args:
+          id: ID
+          action: "tutup|buka|reset"
+          confirm: confirm
+      guestbook:
+        name: guestbook
+        aliases: []
+        description: "Entri buku tamu: daftar, hapus satu, atau kosongkan"
+        args:
+          id: ID
+          action: "remove|clear"
+          number: ID
+      photos:
+        name: photos
+        aliases: []
+        description: "Jadikan papan sebagai tayangan slide foto Snapshot"
+        args:
+          name: NAME
+          source: SOURCE
+      import:
+        name: "import"
+        aliases: []
+        description: "Taruh teks hologram DecentHolograms atau FancyHolograms di papan"
+        args:
+          name: NAME
+          source: SOURCE
+          hologram: HOLOGRAM
+      ranking:
+        name: ranking
+        aliases: []
+        description: "Tampilkan peringkat apa pun dari pluginmu di papan"
+        args:
+          name: NAME
+          source: SOURCE
+      reload:
+        name: reload
+        aliases: []
+        description: "Muat ulang berkas config, papan, dan bahasa"
+      remove:
+        name: remove
+        aliases: []
+        description: "Hapus papan beserta bingkai itemnya"
+        args:
+          name: NAME
+      render:
+        name: render
+        aliases: []
+        description: "Mode render yang dipakai dan penghitung paket"
+      top:
+        name: top
+        aliases: []
+        description: "Peringkat yang dipakai, peringkat teratas satu sumber, atau reset nilai tersimpannya"
+        args:
+          source: SOURCE
+          action: reset
+          confirm: confirm
+    values:
+      close: "tutup"
+      open: "buka"
+      reset: "reset"
+      confirm: "konfirmasi"
+navigation-invalid: "<red>Tombol halaman ini punya target yang tidak valid atau papan tidak punya halaman."
+navigation-auto: "<green>Rotasi halaman otomatis dilanjutkan."
+navigation-page: "<gray>Halaman {page} dari {pages}."
+feature-off: "<red>Fitur ini dimatikan di server ini."
+
+# Rilis fitur gratis: editor
+editor:
+  title: "Editor halaman papan"
+  usage: "Gunakan /boards edit NAME untuk mengedit papan."
+  page: "Halaman {page}"
+  elements: "{count} elemen"
+  add-page: "Tambah halaman kosong"
+  interval: "Putar setiap {seconds}d"
+  interval-prompt: "Detik per halaman (1–3600)"
+  save: "Tinjau dan terapkan"
+  discard: "Buang draf"
+  element-hint: "Klik: edit teks. Shift-klik: hapus elemen. Klik kanan untuk memindahkan teks."
+  back: "Kembali ke halaman"
+  add-text: "Tambah teks"
+  text-prompt: "Teks (maksimal 240 karakter)"
+  duplicate: "Gandakan halaman"
+  earlier: "Majukan halaman"
+  later: "Mundurkan halaman"
+  remove-page: "Hapus halaman"
+  preview: "Pratinjau di peta pribadi"
+  preview-item: "Pratinjau draf papan"
+  preview-ready: "<green>Pegang peta pratinjau. Hanya terlihat olehmu selama dua menit. /boards edit membawamu kembali ke drafmu."
+  confirm: "Terapkan draf ini ke papan langsung? Perubahan lain pada boards.yml akan mencegah penyimpanan."
+  save-saved: "<green>Papan disimpan."
+  save-conflict: "<red>boards.yml berubah. Buka editor lagi; tidak ada yang ditimpa."
+  save-failed: "<red>Tidak bisa menyimpan. Drafmu masih terbuka."
+  invalid: "<red>Nilai tidak valid atau batas editor tercapai: 32 halaman, 45 elemen per halaman."
+  inventory-full: "<red>Kosongkan satu slot inventori untuk peta pratinjau."
+  unavailable: "<red>Editor atau pratinjau tidak tersedia. Periksa papan dan log server."
+guestbook:
+  title: "Buku tamu"
+  question: "Tinggalkan pesan singkat (maksimal 60 karakter)."
+  written: "<green>✍ Terima kasih – entrimu ada di papan."
+  empty: "<red>Tulis beberapa kata dulu."
+  cooldown: "<red>Kamu bisa menulis lagi dalam {seconds} d."
+  disabled: "<gray>Buku tamu dimatikan di server ini."
+  none: "<gray>Belum ada buku tamu yang punya entri."
+  list-entry: "<gray>- <yellow>{book}</yellow> – {count} entri"
+  empty-book: "<gray>Buku tamu {book} kosong."
+  header: "<gold>Buku tamu {book} ({count}, terbaru dulu):"
+  line: "<gray>{number}. <white>{player}</white>: {text}"
+  remove-button: "<red>[hapus]"
+  removed: "<green>Entri {number} dihapus dari {book}."
+  no-entry: "<red>{book} tidak punya entri {number}."
+  cleared: "<green>{book} dikosongkan ({count} entri)."
+photos-set: "<green>Papan {name} sekarang menampilkan foto Snapshot ({source})."
+photos-usage: "<gray>/boards photos NAME [gallery | newest | player:NAME]"
+import-usage: "<gray>/boards import BOARD decentholograms|fancyholograms HOLOGRAM"
+import-missing: "<red>Hologram {hologram} tidak ditemukan di plugins/{source}."
+import-empty: "<red>Hologram {hologram} tidak punya baris teks ({skipped} baris item, kepala, atau entitas tidak diimpor)."
+import-done: "<green>Papan {name} sekarang menampilkan {lines} baris di {pages} halaman. Baris dilewati (item, kepala, entitas): {skipped}."
+
+panel:
+  pages: "Halaman"
+  edit-page: "Edit halaman"
+  empty: "Tidak ada elemen di halaman ini."
+  element: "Elemen {number}"
+  type: "Tipe"
+  type-text: "Teks"
+  type-image: "Gambar"
+  type-rect: "Persegi panjang"
+  type-head: "Kepala pemain"
+  type-progress: "Bilah progres"
+  type-bar: "Bilah progres"
+  type-top: "Peringkat"
+  type-leaderboard: "Peringkat"
+  type-other: "Elemen lain"
+  remove-element: "Hapus elemen"
+  remove-element-confirm: "Hapus elemen ini dari draf?"
+  remove-page-confirm: "Hapus halaman ini beserta elemennya dari draf?"
+  discard-confirm: "Buang semua perubahan yang belum disimpan?"
+  move-up: "Naik"
+  move-down: "Turun"
+  duplicate: "Gandakan"
+  interval: "Detik per halaman"
+  text: "Teks"
+  preview: "Pratinjau"
+  tab-edit: "Edit"
+  tab-areas: "Area"
+  tab-fixed: "Tetap"
+feature-needs: "<red>Ini membutuhkan “{name}” ({switch}), yang dimatikan di server ini."
+switches:
+  html-picker: "/boards sebagai layar HTML dengan pratinjau papan (Core 0.90.0); mati: daftar tombol"
+  boards: "Seluruh plugin: papan digambar dan bereaksi terhadap klik"
+  frame-protection: "Perbaiki dan lindungi bingkai tersimpan. Saat mati, bingkai bisa dihapus sampai dinding dipulihkan."
+  images: "Elemen gambar dan tayangan slide foto Snapshot"
+  animations: "GIF animasi diputar (mati: hanya bingkai pertama)"
+  text: "Elemen teks"
+  rectangles: "Persegi panjang berwarna"
+  heads: "Wajah pemain di elemen kepala dan peringkat"
+  progress: "Bilah progres"
+  placeholders: "Placeholder bawaan seperti nama pemain dan jumlah online"
+  countdowns: "Hitung mundur di teks papan"
+  placeholderapi: "Placeholder PlaceholderAPI di teks papan"
+  per-player: "Papan dengan data penonton digambar per pemain"
+  pages: "Papan berputar melalui halamannya"
+  clicks: "Area klik: perintah, pesan, suara, buku tamu, tombol halaman"
+  packets: "Papan paket khusus klien (mati: bingkai benda asli)"
+  rankings: "Peringkat di papan dan /boards top"
+  rankings-menu: "Entri peringkat di menu pemain Core"
+  offline-stats: "Baca statistik tersimpan pemain offline untuk peringkat"
+  polls: "Jajak pendapat: suara di papan dan /boards poll"
+  vote-change: "Pemain boleh memindahkan suaranya"
+  poll-deadlines: "Jajak pendapat menutup sendiri pada tenggatnya"
+  guestbooks: "Buku tamu: pemain meninggalkan satu baris di papan"
+  photos: "Tayangan slide foto Snapshot dan /boards photos"
+  clock: "Jam dalam game di teks papan"
+  navigation: "Navigasi halaman pribadi dengan tombol"
+  editor: "Editor halaman dengan pratinjau pribadi"
+  render-info: "Diagnostik render dengan /boards render"
+  tutorial: "Tutorial di menu utama"
+  glow: "Papan baru memakai bingkai bercahaya"
+placeholder:
+  votes: "Suara sebuah jajak pendapat, atau satu opsi"
+  votes_percent: "Porsi satu opsi dalam persen"
+  vote: "Opsi yang dipilih pemain, atau -"
+  poll_open: "true atau false: jajak pendapat menerima suara"
+  guestbook_count: "Entri di sebuah buku tamu"
+  guestbook_name: "Penulis entri buku tamu terbaru ke-n"
+  guestbook_text: "Teks entri buku tamu terbaru ke-n"
+  rank: "Posisi pemain dalam peringkat"
+  rank_value: "Nilai pemain dalam peringkat"
+  top_name: "Nama di sebuah posisi peringkat"
+  top_value: "Nilai di sebuah posisi peringkat"
+  board_count: "Papan yang dimuat"
+switch-names:
+  html-picker: "Pemilih papan HTML"
+  boards: "Papan"
+  frame-protection: "Perlindungan bingkai"
+  images: "Gambar"
+  animations: "GIF animasi"
+  text: "Teks"
+  rectangles: "Persegi panjang"
+  heads: "Kepala pemain"
+  progress: "Bilah progres"
+  placeholders: "Placeholder bawaan"
+  countdowns: "Hitung mundur"
+  placeholderapi: "PlaceholderAPI"
+  per-player: "Papan per pemain"
+  pages: "Halaman berputar"
+  clicks: "Area klik"
+  packets: "Mode paket"
+  rankings: "Peringkat"
+  rankings-menu: "Peringkat di menu pemain"
+  offline-stats: "Statistik offline untuk peringkat"
+  polls: "Jajak pendapat"
+  vote-change: "Memindahkan suara"
+  poll-deadlines: "Tenggat jajak pendapat"
+  guestbooks: "Buku tamu"
+  photos: "Tayangan slide foto"
+  clock: "Jam dalam game"
+  navigation: "Navigasi halaman pribadi"
+  editor: "Editor halaman"
+  render-info: "Diagnostik render"
+  tutorial: "Tutorial"
+  glow: "Bingkai bercahaya untuk papan baru"
+config-broken: "<red>{file} tidak dimuat ulang: kesalahan YAML di {problem}. Berkas dibiarkan tidak berubah; pengaturan terakhir yang berfungsi tetap dipakai."
+new-board:
+  title: "Papan baru"
+  subtitle: "Nama dan ukuran, lalu dinding"
+  name: "Nama (a-z, 0-9, _ dan -)"
+  width: "Lebar dalam bingkai"
+  height: "Tinggi dalam bingkai"
+  pick: "Pilih dinding"
+  pick-hint: "Pilih dinding, lalu klik kiri blok dinding untuk sudut kiri atas. Garis tepi menunjukkan ukuran papan."
+  look-hint: "Pilih dinding menutup menu ini. Lihat blok dinding untuk sudut kiri atas lalu klik [Buat di sini] di chat."
+  edit-hint: "Untuk mengedit papan yang ada: /boards edit NAME"
+  pick-title: "Dinding untuk papan {name} ({size})"
+  pick-subtitle: "Klik kiri blok dinding untuk sudut kiri atas"
+  look-line: "<gray>Lihat blok dinding untuk sudut kiri atas papan {size}, lalu klik"
+  create-here: "<green>[Buat di sini]"
+  name-none: "belum diatur"
+  chest-name: "Nama: {name}"
+  chest-type: "Klik: ketik nama"
+  chest-width: "Lebar: {width}"
+  chest-height: "Tinggi: {height}"
+  chest-change: "Klik kiri: +1 · Klik kanan: -1"
+  denied: "<red>Kamu tidak boleh membuat papan."
+  apply: "Terapkan"
+  edit-board: "Edit papan"
+
+area-flag:
+  click-boards: "Interaksi papan"
+  click-boards-desc: "Menolak flag ini menonaktifkan tombol papan, jajak pendapat, dan buku tamu pada ubin yang diklik."
+  board-frame-protection: "Perlindungan bingkai papan"
+  board-frame-protection-desc: "Menolak flag ini menghentikan Boards membatalkan upaya memakai, merusak, atau memecahkan bingkai papan di sini."
+  create-boards: "Pembuatan papan"
+  create-boards-desc: "Menolak flag ini mencegah papan baru dipasang dengan blok dinding kiri atasnya di sini."
+
+qol:
+  import: "Ganti isi {name} dengan hologram {hologram} dari {source}?"
+  ranking: "Pilih peringkat"
+  confirm-console: "Jalankan /boards confirm dalam 60 detik."
+  expired: "Permintaan ini kedaluwarsa. Tinjau lagi."
+  clear-book: "Kosongkan {book} dengan {count} entri?"
+  set-deadline: "Atur tenggat ({time}, waktu server)"
+  clear-deadline: "Hapus tenggat"
+  photos: "Pilih sumber foto"
+  player: "Nama pemain"
+  replace: "Ganti {elements} elemen dasar dan {pages} halaman di {name} dengan {source}?"
+  remove: "Hapus {name} beserta bingkainya di {world} ({x}, {y}, {z})?"
+  resume: "Lanjutkan draf"
+  areas: "Area klik"
+  vote: "Pilih (poll:option)"
+  guestbook: "Tanda tangani buku tamu"
+  navigate: "Pindah ke halaman"
+  target: "Target"
+  x: "Kiri (x)"
+  y: "Atas (y)"
+  width: "Lebar dalam piksel"
+  height: "Tinggi dalam piksel"
+  preview-hint: "Pratinjau menandai persegi panjang yang bisa diklik dengan garis kuning."
+  boards: "Papan"
+  edit: "Edit {name}"
+  search: "Cari papan"
+  my-rankings: "Peringkatku"
+  open-rankings: "Buka peringkat"
+  confirm: "Konfirmasi"
+  deadline: "Tenggat jajak pendapat"
+  server-time: "Waktu penutupan dalam zona waktu server"
+  switch-board: "Kamu punya perubahan belum tersimpan di {current}. Simpan atau buang untuk membuka {next}, atau lanjutkan mengedit."
+  previous: "Halaman sebelumnya"
+  next: "Halaman berikutnya"
+  back: "Kembali"
+
+wait-time: "Coba lagi dalam {time}."
+
+guestbook-shorten: "Persingkat entrimu hingga 60 karakter."
+
+board-overlap: "Ubin ini milik {name}."
+
+action-unavailable: "Aksi ini tidak tersedia."
+
+vote-confirm: "Pilih {option}? Pilihanmu bersifat final."
+
+editor-fixed: "Elemen tetap"
+
+preview-capacity: "Semua 256 peta pratinjau sedang dipakai."
+
+board-heading: "Selamat datang"
+
+board-greeting: "Halo"
+
+photo-missing: "Folder foto Snapshot tidak ada. Ambil dan terbitkan foto di Snapshot dulu."
+
+photo-empty: "Tidak ada foto yang cocok dengan {source}. Tambahkan foto yang cocok di Snapshot."
+
+deadline-suspended: "Tenggat ditangguhkan untuk {poll}: {time}"
+
+ranking-empty: "Belum ada skor"
+
+editor-large: "{page} punya {count} entri. Menampilkan hingga {limit} sekaligus."
+
+editor-position: "Pindahkan teks"
+
+poll-reopening: "Menonaktifkan tenggat akan membuka kembali {polls}."
+
+include-private: "Sertakan foto yang belum diterbitkan"
+
+number-locale-name: "Lokal angka"
+
+number-locale-help: "Lokal nilai placeholder numerik, seperti de-DE."
+
+book-global-name: "Tunggu antar buku tamu"
+
+book-global-help: "Detik minimum antar tanda tangan di buku mana pun. Nol menonaktifkan penantian ini."
+
+gif-limit-name: "Pemutaran GIF panjang"
+
+gif-limit-help: "Lebih dari 120 bingkai, truncate menampilkan bagian awal dan sample mencakup seluruh durasi."
+
+editor-no-row: "Tidak ada baris teks terlihat yang kosong. Pindahkan teks atau mulai halaman baru."
+ranking-choice: "{name} ({plugin})"
+ranking-none: "<gray>Belum ada plugin di server ini yang menawarkan peringkat."
+ranking-unknown: "<red>Tidak ada plugin yang menawarkan peringkat {source}. /boards top mendaftar semuanya."
+ranking-set: "<green>Papan {name} sekarang menampilkan peringkat {source}."
+photos-choice-gallery: "galeri"
+photos-choice-newest: "terbaru"
+html-picker:
+  empty: "Belum ada papan tersimpan."

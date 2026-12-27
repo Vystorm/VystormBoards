@@ -1,0 +1,13 @@
+title: 'Boards'
+permission: vystormboards.admin
+pages:
+  - title: 'Hang een bord op'
+    text: |
+      Open /boards, kies Nieuw bord, voer de naam en afmetingen in en kies dan Muur kiezen. Volg de aanwijzing om het linkerbovenblok van de muur te selecteren.
+  - title: 'Pagina''s bewerken'
+    text: |
+      Gebruik /boards edit NAME om een bestaand bord te bewerken. Voeg pagina's toe of wijzig de volgorde, bewerk tekst, stel rotatie in, configureer klikgebieden en bekijk een voorbeeld voor het opslaan.
+  - title: 'Ranglijsten en peilingen'
+    text: |
+      Toon ranglijsten met /boards top en laat spelers direct op het bord stemmen in peilingen.
+      Typ /boards help om alle commando's te zien.

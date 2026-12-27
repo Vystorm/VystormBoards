@@ -1,0 +1,13 @@
+title: 'Boards'
+permission: vystormboards.admin
+pages:
+  - title: 'Treo một bảng'
+    text: |
+      Mở /boards, chọn Bảng mới, nhập tên và kích thước rồi chọn Chọn tường. Làm theo hướng dẫn để chọn khối tường ở góc trên bên trái.
+  - title: 'Chỉnh sửa trang'
+    text: |
+      Dùng /boards edit NAME để sửa một bảng có sẵn. Thêm hoặc sắp xếp lại trang, sửa văn bản, đặt độ xoay, cấu hình vùng nhấn và xem trước trước khi lưu.
+  - title: 'Xếp hạng và bình chọn'
+    text: |
+      Hiển thị bảng xếp hạng bằng /boards top và để người chơi bình chọn ngay trên bảng.
+      Gõ /boards help để xem mọi lệnh.
